@@ -97,24 +97,25 @@ RETRY_CLEAR = 0.8            # when both fail, the second is kept only when its 
 Draw = collections.namedtuple("Draw", "out clean prof ms fid fallback qa tone", defaults=(None,))   # one restoration, from the model call to the measured profile (tone: the note of L.tone_hold, None when it did not run)
 
 
-def _model(base):
+def _model(base, way_out=True):
     """The preview model's restoration (L.PREVIEW_MODEL, L.PROMPT_PREVIEW). When it answers with an error and there is time for another call, the model and the
-    prompt used until 2026-12-02: a preview is not lost to a model that is away."""
+    prompt used until 2026-12-02: a preview is not lost to a model that is away.
+    way_out False: the second restoration of an eye that already has one (_retry) asks no further model."""
     try:
         return L.gemini_image(L.PROMPT_PREVIEW, base, thinking=L.PREVIEW_THINKING, model=L.PREVIEW_MODEL)
     except Exception as e:  # noqa
-        if L.time_left() < OLD_MODEL_MIN_LEFT:
+        if not way_out or L.time_left() < OLD_MODEL_MIN_LEFT:
             raise
         print("snapeyes enhance: preview model failed, the older one is asked:", L._scrub(repr(e))[:200], flush=True)
         return L.gemini_image(L.PROMPT_ARTISTIC, base)
 
 
-def _draw(mode, base, source, r_frac, pad):
+def _draw(mode, base, source, r_frac, pad, way_out=True):
     """One restoration of the deglared crop: the model call, the locks, the pupil repairs, the colour QA, the clean JPEG and its profile.
     The steps /api/enhance has always had; a second restoration makes them again on the same crop."""
     fallback = False
     if mode == "artistic":
-        out = raw = _model(base)
+        out = raw = _model(base, way_out)
         # this is the product now, so the colour is locked all the way to the client's own photo:
         # the model may sculpt structure and light, it may not decide what colour their eye is
         out = L.chroma_lock(out, base)
@@ -172,7 +173,7 @@ def _retry(first, mode, base, source, r_frac, pad):
         return first, {**note, "code": "time"}
     t1 = time.time()
     try:
-        second = _draw(mode, base, source, r_frac, pad)
+        second = _draw(mode, base, source, r_frac, pad, False)
     except Exception as e:  # noqa: the page gets the first restoration
         print("snapeyes enhance: second restoration not made:", L._scrub(repr(e))[:200], flush=True)
         return first, {**note, "code": "error"}
