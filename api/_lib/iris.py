@@ -14,7 +14,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(os.path.dirname(HERE), "_assets")
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 VISION_MODEL = os.environ.get("SNAPEYES_VISION_MODEL", "gemini-3.8-flash")
-IMAGE_MODEL = os.environ.get("SNAPEYES_IMAGE_MODEL", "gemini-3.1-flash-image")
+IMAGE_MODEL = os.environ.get("SNAPEYES_IMAGE_MODEL", "gemini-3.1-flash-image")      # the paid 4K master (it follows the approved preview to 0.98 and more, whichever model drew that) and the preview's way out
+# The free preview's restoration (2026-12-02, the owner: "are we giving it to Gemini wrongly? should the model be updated, so that the person's colour and the
+# iris's pattern come out?"). Eight kept crops of visitors, the photo against the restoration after every lock, pattern match (band-pass correlation in the
+# ring, 2-8 / 6-20 px at 512): the old pair 0.52 / 0.60 on average, this one with PROMPT_PREVIEW 0.61 / 0.68 (two draws each); the pupil stays its own size (the old
+# model opened one from 0.35 to 0.48 of the iris) and the same stitched collarette is no longer drawn into every eye. thinking "minimal": 12 to 16 s, as
+# before; its default took 12 to 30 s and "high" 24 to 36 s, too long for the 52 s budget.
+PREVIEW_MODEL = os.environ.get("SNAPEYES_PREVIEW_MODEL", "gemini-nano-banana-2.1")
+PREVIEW_THINKING = "minimal"
 GLARE_MIN_PCT = 0.4          # below this share of the iris we do not call the de-glare model
 SR_MAX_SIDE = 600            # crops smaller than this get Real-ESRGAN x4 before the enhance step
 FIDELITY_FLOOR = 0.75        # low-frequency SSIM below this = model drifted, fall back to the faithful upscale
@@ -105,6 +112,19 @@ PROMPT_ARTISTIC = (
     "Keep this person's colours, pupil size and position, overall pattern and any pigment spots; do not change the "
     "framing or the black background. Photorealistic macro photograph, no painting style, no text, no added "
     "highlights or reflections."
+)
+# The free preview's prompt (2026-12-02, with PREVIEW_MODEL): the same person's iris first, the studio look second. The artistic prompt above asks for long
+# straight fibres, deep crypts and a clearly drawn collarette whatever the photo shows, and gets one and the same eye for everybody whose photo is soft.
+PROMPT_PREVIEW = (
+    "Restore this photograph of one person's iris on a black background into a clean, sharp macro photograph of the SAME iris. "
+    "It must stay recognisable to its owner: keep every fibre, crypt, furrow, pigment spot and colour zone that can be seen in the "
+    "photograph in exactly its place, shape and size, and keep the collarette where the photograph shows it and in the form the photograph shows. "
+    "Keep the colours of the photograph and, when it is well lit, its brightness; a dim photograph is exposed as in good daylight, its colours "
+    "unchanged. Remove blur, noise and compression blocks. Every white or pale arc, ring, "
+    "dot, rectangle or hazy patch is a reflection of a lamp, a window or a phone, and skin and lashes are the eyelid: none of them is part of "
+    "the iris, so leave them out completely and continue the neighbouring iris there. Where the photograph is too soft to show fibres, draw fine, quiet, straight radial fibres "
+    "that follow its light and dark areas, never a bold invented pattern, no thick white cords, no worm-like wavy threads, no stitched ring. The pupil stays the "
+    "same size, shape and place, a smooth deep black. Same framing. No text, no painting style, no new reflections."
 )
 # The first artistic prompt (until 2026-11-26), kept for the record and for a comparison draw.
 PROMPT_ARTISTIC_V1 = (
@@ -3458,8 +3478,8 @@ def chroma_lock(ai, src, blur=1.6, amount=1.0, r_frac=None):
 TONE_HOLD_ON = (os.environ.get("SNAPEYES_TONEHOLD") or "on").strip().lstrip("\ufeff").strip().lower() not in ("off", "0", "false", "no")
 TONE_HOLD_SIGMA = 16 / 1024     # the lift is read above this scale (a share of the side: 16 px on a 1024 render), the fibres are finer
 TONE_HOLD_RING = (0.45, 0.90)   # the iris ring that is measured (QA_RING)
-TONE_HOLD_LEVEL = 130.0         # a photo's ring may be lifted to this luma...
-TONE_HOLD_LIFT = 1.17           # ...or by this factor, whichever is more
+TONE_HOLD_LEVEL = 105.0         # a photo's ring may be lifted to this luma (130 until 2026-12-02; the owner of that day's previews: "the colours still change a lot")...
+TONE_HOLD_LIFT = 1.08           # ...or by this factor (1.17 until 2026-12-02), whichever is more
 TONE_HOLD_DARK = (20.0, 45.0)   # photo luma (low-passed) where nothing is held / all of it: the pupil keeps the render's own level
 TONE_HOLD_SLACK = 0.02          # a ring lift this much over the allowance is left alone
 

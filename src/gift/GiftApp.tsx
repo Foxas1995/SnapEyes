@@ -4,6 +4,7 @@ import { GIFT_COPY, type GiftKind } from './copy';
 import { DEFAULT_MARKET, money, withMarket } from '../shared/markets';
 import { useMarket } from '../shared/useMarket';
 import { callApi } from '../order/api';
+import { count, note as noteCounter } from '../shared/counter';
 import { livePayment, track, voucherPurchaseId } from '../shared/metaPixel';
 import { CARD, GOLD_BTN, PLAIN_BTN } from '../order/ui';
 import { Dot } from '../motion/Tick';
@@ -76,6 +77,14 @@ export const GiftApp: React.FC = () => {
       document.head.querySelector<HTMLMetaElement>('meta[name="description"]')?.setAttribute('content', C.meta.description);
     } catch { /* no document */ }
   }, [lang, C]);
+
+  // the anonymous counter: /gift was opened to buy (2026-12-02: the gift advertisement leads here and its visits were not seen), not the page after a payment
+  useEffect(() => {
+    if (QUERY.s) return;
+    count('gift', lang, market);
+    fetch('/api/health', { cache: 'no-store' }).then((r) => r.json()).then((h) => noteCounter(h?.counter)).catch(() => noteCounter(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // whether vouchers can be bought here now (the amounts are fixed: no price list is read)
   useEffect(() => {

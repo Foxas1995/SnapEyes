@@ -133,8 +133,8 @@ export async function run(): Promise<Row[]> {
   check('CSV: a semicolon, a decimal comma, quotes around a text with a semicolon or a quote, and a cell that starts like a formula is quoted', toCsv(['a', 'b'], [['x;y', 1.5], ['=SUM(A1)', null], ['q"q', 2]]) === 'a;b\r\n"x;y";1,5\r\n"=SUM(A1)";\r\nq"q;2\r\n'.replace('q"q', '"q""q"'), JSON.stringify(toCsv(['a', 'b'], [['x;y', 1.5], ['=SUM(A1)', null], ['q"q', 2]])));
   const csv = sourcesCsv({ group: 'cmp', rows: [{ key: { src: 'fb', med: 'paid', cmp: 'se-p0-test', trm: '', cnt: '' }, steps: { landing: 5, try: 3 }, orders: 1, revenue: { eur: 1997 } }] });
   const csvLines = csv.split('\r\n');
-  check('the sources CSV has the columns of the page (five codes, eight steps, orders, revenue) and one line per row, revenue in words', csvLines[0].split(';').length === 15 && csvLines[1].split(';').length === 15 && csvLines[0].split(';')[0].normalize('NFC') === 'Šaltinis'.normalize('NFC')
-    && csvLines[1].startsWith('fb;paid;se-p0-test;;;5;3;') && csvLines[1].endsWith(`;1;${eur(1997)}`) && csvLines.length === 3, csv);
+  check('the sources CSV has the columns of the page (five codes, nine steps, orders, revenue) and one line per row, revenue in words', csvLines[0].split(';').length === 16 && csvLines[1].split(';').length === 16 && csvLines[0].split(';')[0].normalize('NFC') === 'Šaltinis'.normalize('NFC')
+    && csvLines[1].startsWith('fb;paid;se-p0-test;;;5;0;3;') && csvLines[1].endsWith(`;1;${eur(1997)}`) && csvLines.length === 3, csv);
 
   // the pages: wiring and words
   const app = read('src/admin/AdminApp.tsx');

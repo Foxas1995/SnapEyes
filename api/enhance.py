@@ -91,9 +91,22 @@ RETRY_MIN_LEFT = 32.0        # seconds left in the invocation (after the first p
                              # 118 flash calls of the bake-off (20.2 s; p90 16.1, p99 19.2), what a draw does after the call (locks, repairs, JPEG, the
                              # profile: 2.3 s at most measured here, 3.8 s at Vercel's slow factor of 1.67), the Reveal and the seals (1.0 s there) and 7 s
                              # of safety. The budget is 52 s and the p90 of a whole enhance about 17 s: a retry starts unless the first draw took over 20 s
+OLD_MODEL_MIN_LEFT = 24.0   # seconds left that a call of the older model needs after the preview model failed (its slowest of 118 calls was 20.2 s)
 RETRY_CLEAR = 0.8            # when both fail, the second is kept only when its severity is at most this share of the first's
 
 Draw = collections.namedtuple("Draw", "out clean prof ms fid fallback qa tone", defaults=(None,))   # one restoration, from the model call to the measured profile (tone: the note of L.tone_hold, None when it did not run)
+
+
+def _model(base):
+    """The preview model's restoration (L.PREVIEW_MODEL, L.PROMPT_PREVIEW). When it answers with an error and there is time for another call, the model and the
+    prompt used until 2026-12-02: a preview is not lost to a model that is away."""
+    try:
+        return L.gemini_image(L.PROMPT_PREVIEW, base, thinking=L.PREVIEW_THINKING, model=L.PREVIEW_MODEL)
+    except Exception as e:  # noqa
+        if L.time_left() < OLD_MODEL_MIN_LEFT:
+            raise
+        print("snapeyes enhance: preview model failed, the older one is asked:", L._scrub(repr(e))[:200], flush=True)
+        return L.gemini_image(L.PROMPT_ARTISTIC, base)
 
 
 def _draw(mode, base, source, r_frac, pad):
@@ -101,7 +114,7 @@ def _draw(mode, base, source, r_frac, pad):
     The steps /api/enhance has always had; a second restoration makes them again on the same crop."""
     fallback = False
     if mode == "artistic":
-        out = raw = L.gemini_image(L.PROMPT_ARTISTIC, base)
+        out = raw = _model(base)
         # this is the product now, so the colour is locked all the way to the client's own photo:
         # the model may sculpt structure and light, it may not decide what colour their eye is
         out = L.chroma_lock(out, base)

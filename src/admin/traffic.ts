@@ -39,7 +39,7 @@ export interface AdsReply extends Base {
 export const GROUP_LT: Record<Group, string> = { src: 'Šaltinis', cmp: 'Kampanija', trm: 'Reklamų rinkinys', cnt: 'Reklama' };
 export const STEP_LT: Record<string, string> = {
   landing: 'Nusileidimai', try: 'Atidarė /try', photo: 'Pasirinko nuotrauką', result: 'Peržiūra parodyta', soon: 'Pirkimo kortelė uždaryta', buy: 'Paspaudė pirkti', order: 'Atidarė užsakymo puslapį',
-  soft_offer: 'Pasiūlyta tęsti su neryškia', soft_go: 'Tęsė su neryškia',
+  soft_offer: 'Pasiūlyta tęsti su neryškia', soft_go: 'Tęsė su neryškia', gift: 'Atidarė dovanų kuponą',
   an: 'Nuotraukų patikros', anok: 'Tinkamos nuotraukos', en: 'Pradėtos peržiūros', rs: 'Užbaigtos peržiūros', sv: 'Stiliaus peržiūros', co: 'Mokėjimo puslapis', pd: 'Apmokėta', help: 'Rašė el. paštu',
 };
 export const SRC_LT: Record<string, string> = {
@@ -100,9 +100,9 @@ export function bars(steps: Steps, order: readonly string[]): { step: string; n:
 }
 
 export const FUNNEL_STEPS = ['landing', 'try', 'photo', 'result', 'buy', 'order'] as const;
-export const SOURCE_STEPS = ['landing', 'try', 'photo', 'result', 'sv', 'buy', 'co', 'pd'] as const;
+export const SOURCE_STEPS = ['landing', 'gift', 'try', 'photo', 'result', 'sv', 'buy', 'co', 'pd'] as const;
 /** The step each column of the Saltiniai table is the share of: the style previews are a count of requests (one visitor asks for several), so they have no share; the buy card follows the preview shown. */
-export const SOURCE_PREV: Record<string, string | null> = { landing: null, try: 'landing', photo: 'try', result: 'photo', sv: null, buy: 'result', co: 'buy', pd: 'co' };
+export const SOURCE_PREV: Record<string, string | null> = { landing: null, gift: null, try: 'landing', photo: 'try', result: 'photo', sv: null, buy: 'result', co: 'buy', pd: 'co' };
 export const SERVER_STEPS = ['an', 'anok', 'en', 'rs', 'sv', 'co', 'pd', 'help'] as const;
 
 /** A time bound the percentile gives: "12 s" or "virš 300 s" for a bucket above the last bound, "-" for none. */

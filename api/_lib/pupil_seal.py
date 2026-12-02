@@ -283,6 +283,10 @@ def zone_measure(out, raw, base, pc, r_frac, P):
     ar = np.asarray(raw.convert("RGB"))
     zr, zl = _lab_med(ar[r0:r0 + h, c0:c0 + w], Zf), _lab_med(ao[r0:r0 + h, c0:c0 + w], Zf)
     orr, ol = _lab_med(ar[1::3, 1::3], Of, 1), _lab_med(ao[1::3, 1::3], Of, 1)
+    # the defect is a COLOURLESS zone on a coloured iris: a zone at least as colourful as the outer ring is the person's own (2026-12-02: the orange round the
+    # pupil of a grey iris, on a photo that is dark there, was taken for it and came back grey)
+    if math.hypot(zl[0], zl[1]) >= math.hypot(ol[0], ol[1]):
+        return src, None
     excess = math.hypot(zl[0] - zr[0], zl[1] - zr[1]) - math.hypot(ol[0] - orr[0], ol[1] - orr[1])
     return src, excess
 
