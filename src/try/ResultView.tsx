@@ -39,6 +39,9 @@ interface Props {
   quota?: Quota | null;          // the day's free previews left, said once a preview was made (./quota.ts)
   onStartOver: () => void;
   purchase: React.ReactNode;     // the price and the way to buy it (./BuyCard.tsx)
+  voucher?: React.ReactNode;     // the link "I have a gift voucher" (./BuyCard.tsx VoucherRow)
+  printsHere?: boolean;          // prints are sold here: the artwork is shown on a wall
+  live?: boolean;                // the live camera takes the photos here: no tip of the phone's own camera (2x)
   enter?: boolean;               // the screen arrives with a transition (the page changed step before: src/try/TryApp.tsx)
   arrive?: boolean;              // the artwork has just been made: its first display opens like a diaphragm (spec 7.5); never for a restored one
   onArrived?: () => void;        // that opening is over
@@ -77,7 +80,7 @@ export const ResultView: React.FC<Props> = (p) => {
   // that only holds back a style which is not shown is not marked (the owner, 2026-10-22: not telling every customer what does not fit)
   const flagged = new Set<number>([...(noPreview ? retakeEyes(p.picker.retake) : []), ...p.picker.advisory]);
 
-  // The before/after leads every eye (the owner, 2026-10-20: "the before and after that slides is the most important thing"). The Reveal (src/reveal, WP9: the
+  // The before/after of the selected eye (the owner, 2026-10-20: "the before and after that slides is the most important thing"; under the styles since 2026-12-02). The Reveal (src/reveal, WP9: the
   // photo left of a line through the pupil, the restored iris right of it) when the server gives its numbers and passes them; every other eye gets the plain
   // slider: the client crop /api/deglare took against the display copy made from it, the same square by construction, so it needs no registration. That is
   // also the eye whose Reveal the server withheld (the colour drifted, or photo and restoration do not register): no strip of thumbnails and no note about a
@@ -108,6 +111,9 @@ export const ResultView: React.FC<Props> = (p) => {
   ) : null;
   // the server measured this eye against its photo (the Reveal's numbers came, shown or withheld for registration): the promise may stand where the colour is fine
   const measured = rev.view !== 'plain';
+
+  // what the customer has chosen opens soon: the style, or (a style that can be bought) the look on screen
+  const soonSelected = soonChoice(sel, p.picker.look);
 
   // every eye on the artwork, each with its own before/after
   const beforeAfter = (
@@ -159,19 +165,19 @@ export const ResultView: React.FC<Props> = (p) => {
       {/* decision 5 speaks about the customer's own photo, so the sample gets its own line instead of the card */}
       {eye.sample
         ? <p className="text-xs text-amber-100 mt-3 bg-amber-950/25 border border-amber-500/30 rounded-xl p-3">{T.result.sampleNote}</p>
-        : <WhatWeDid eye={eye} colourNote={colourNote} promised={measured && !colourNote} soft={measured && !!rev.rv?.soft} />}
+        : <WhatWeDid eye={eye} colourNote={colourNote} promised={measured && !colourNote} soft={measured && !!rev.rv?.soft && !p.live}
+          file={soonSelected || samples ? null : T.result.previewFile(expected.w === expected.h)} />}
       {eye.stored && <p className="text-[11px] text-emerald-400 mt-2 flex items-center gap-1"><Check className="w-3 h-3" /> {T.result.stored}</p>}
-      <div className={`grid gap-2 mt-3 ${n > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-        <button onClick={() => p.onRetake(eye.id)}
-          className={`min-h-[44px] px-3 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 ${(eye.colourOff && !eye.sample) || flagged.has(idx + 1) ? 'border-amber-400/50 bg-amber-500/10 text-amber-100' : 'border-white/10 bg-white/5 text-zinc-200'}`}>
-          <RefreshCcw className="w-4 h-4" /> {retakeLabel}
+      {/* a quiet text button (2026-12-02, the owner: it was the biggest button of the screen, above the price) */}
+      <button data-testid="retake" onClick={() => p.onRetake(eye.id)}
+        className={`mx-auto min-h-[44px] px-3 text-xs underline underline-offset-4 flex items-center justify-center gap-1.5 ${(eye.colourOff && !eye.sample) || flagged.has(idx + 1) ? 'text-amber-100' : 'text-zinc-300'}`}>
+        <RefreshCcw className="w-3.5 h-3.5" /> {retakeLabel}
+      </button>
+      {n > 1 && <div className="grid gap-2 mt-1 grid-cols-2">
+        <button onClick={() => p.onRemove(eye.id)}
+          className="min-h-[44px] px-3 rounded-xl border border-white/10 bg-white/5 text-sm font-semibold text-zinc-300 flex items-center justify-center gap-2">
+          <Trash2 className="w-4 h-4" /> {T.result.remove(idx + 1)}
         </button>
-        {n > 1 && (
-          <button onClick={() => p.onRemove(eye.id)}
-            className="min-h-[44px] px-3 rounded-xl border border-white/10 bg-white/5 text-sm font-semibold text-zinc-300 flex items-center justify-center gap-2">
-            <Trash2 className="w-4 h-4" /> {T.result.remove(idx + 1)}
-          </button>
-        )}
         {/* four to eight eyes: the order on the artwork is the order of the eyes, so an eye moves one place at a time */}
         {n >= 4 && (
           <>
@@ -185,12 +191,10 @@ export const ResultView: React.FC<Props> = (p) => {
           <button type="button" data-testid="centre-eye" disabled={idx === 0} aria-pressed={idx === 0} aria-label={T.picker.options.centreLabel(idx + 1)} onClick={() => p.onCentre(eye.id)}
             className={`fx-pick min-h-[44px] px-3 rounded-xl border text-sm font-semibold ${idx === 0 ? 'border-gold bg-gold/10 text-gold' : 'border-white/10 bg-white/5 text-zinc-200'}`}>{T.picker.options.centre}</button>
         )}
-      </div>
+      </div>}
     </div>
   );
 
-  // what the customer has chosen opens soon: the style, or (a style that can be bought) the look on screen
-  const soonSelected = soonChoice(sel, p.picker.look);
   const soonLook = !!sel && !!p.picker.look && sel.looks[p.picker.look] === 'preview' && sel.stage !== 'preview' ? p.picker.look : null;
   const fallback = shown?.fallback;
   const artwork = (
@@ -232,10 +236,10 @@ export const ResultView: React.FC<Props> = (p) => {
               </div>
             )}
           </div>
-          {/* under a shown artwork only; what the file is, only when this artwork can be bought (not the AI sample alone, not a style that opens soon) */}
+          {/* under a shown artwork only; what the file is stands in the buy card and in "How it works?" (2026-12-02: the price comes right after this line) */}
           {shown && (
             <p data-testid="preview-note" className="text-[11px] text-zinc-300 mt-2">
-              {allSample ? T.result.previewReduced : soonSelected ? `${T.result.previewReduced} ${soonLook ? T.picker.soonLookNote(lookName(soonLook)) : T.picker.soonNote}` : `${T.result.previewReduced} ${T.result.previewFile(expected.w === expected.h)}`}
+              {!allSample && soonSelected ? `${T.result.previewReduced} ${soonLook ? T.picker.soonLookNote(lookName(soonLook)) : T.picker.soonNote}` : T.result.previewReduced}
             </p>
           )}
         </>
@@ -249,8 +253,12 @@ export const ResultView: React.FC<Props> = (p) => {
         </p>
       )}
       {samples > 0 && <p className="text-[11px] text-amber-200/90 mt-2">{allSample ? T.result.sampleArtworkNote : T.result.mixedArtworkNote}</p>}
+    </div>
+  );
 
-      <p className="text-[10px] uppercase tracking-widest text-zinc-300 mt-4">{T.result.style}</p>
+  const styles = (
+    <div>
+      <p className="text-[10px] uppercase tracking-widest text-zinc-300">{T.result.style}</p>
       {/* the styles these eyes can take; a style held back for them is not shown, and nothing under the list asks for a retake (the owner, 2026-10-22) */}
       <StylePicker model={p.picker} />
 
@@ -282,6 +290,26 @@ export const ResultView: React.FC<Props> = (p) => {
         </div>
       )}
 
+    </div>
+  );
+
+  // the artwork on a wall (2026-12-02, the owner): the preview that is on screen, watermark and all, over the panel of the landing's own wall picture. A square artwork of the
+  // customer's own eyes only (the panel is square), and only where prints are sold
+  const wall = p.printsHere && shown && !samples && !soonSelected && !noPreview && expected.w === expected.h ? (
+    <div data-testid="wall">
+      <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/10" {...NO_SAVE_BOX}>
+        {/* the wall picture is a square: its top is cut a little, so that the panel stands in the middle of the 4:3 window */}
+        <div className="absolute inset-x-0 aspect-square" style={{ top: '-10%' }}>
+          <img {...NO_SAVE} src={WALL.src} alt="" width={600} height={600} loading="lazy" decoding="async" className="w-full h-full" />
+          <img {...NO_SAVE} src={shown.src} alt="" style={{ ...NO_SAVE.style, ...WALL.panel }} className="absolute" />
+        </div>
+      </div>
+      <p className="text-[11px] text-zinc-300 mt-2">{T.result.wallLine}</p>
+    </div>
+  ) : null;
+
+  const more = (
+    <div>
       <Words model={p.words} />
 
       <div className={`grid gap-3 mt-3 ${n < MAX_EYES ? 'grid-cols-2' : 'grid-cols-1'}`}>
@@ -305,19 +333,33 @@ export const ResultView: React.FC<Props> = (p) => {
 
   return (
     <section className={`flex flex-col gap-6 ${p.enter ? 'fx-step' : ''}`}>{/* gap-6 then a space: written as gap-6${...} the stylesheet never had the class (the scanner reads gap-6$), so the screen's blocks touched until 2026-11-26 */}
-      {/* One eye: its before/after is the surprise, so it leads. Two or more: the artwork of all of them is
-          what the couple came for, so it leads and the per-eye before/after follows. */}
-      {n > 1 ? <>{artwork}{beforeAfter}</> : <>{beforeAfter}{artwork}</>}
-
+      {/* 2026-12-02, the owner (14 visitors saw an artwork, none went on to pay, the price was three screens down): the artwork first, the price and the pay button right
+          under it, then the styles, the artwork on a wall, the before and after with what was done, the words and the second eye, and at the end the voucher and the
+          feedback. (Until then one eye's before and after led.) While the card is out of the window the bar of ./BuyCard.tsx holds its button */}
+      {artwork}
       {p.purchase}
+      {styles}
+      {wall}
+      {beforeAfter}
+      {more}
 
-      {/* the anonymous feedback box (api/_lib/feedback.py): after the price, never in the way of it, and only once a preview is on screen; it shows itself only when the server keeps the answers */}
-      {p.art && <FeedbackBox where="result" ctx={p.picker.style ?? undefined} eyes={n} />}
+      <div data-testid="result-end" className="flex flex-col gap-6">
+        {p.voucher}
+        {/* the anonymous feedback box (api/_lib/feedback.py): after the price, never in the way of it, and only once a preview is on screen; it shows itself only when the server keeps the answers */}
+        {p.art && <FeedbackBox where="result" ctx={p.picker.style ?? undefined} eyes={n} />}
 
-      <button onClick={p.onStartOver} className="text-xs text-zinc-300 underline underline-offset-4 self-center">{T.result.startOver}</button>
+        <button onClick={p.onStartOver} className="text-xs text-zinc-300 underline underline-offset-4 self-center">{T.result.startOver}</button>
+      </div>
     </section>
   );
 };
+
+/** The wall of the result screen: the landing's m/wall_acrylic60__radiance__sq_600 (src/landing/assets.ts holds the hash; suites/ts/first_screen.test.ts holds the two equal)
+ *  and where its panel is (470 of 900 px from 215, 170), a hair over its edges so that nothing of the landing's artwork shows. */
+export const WALL = {
+  src: '/assets/landing/m/wall_acrylic60__radiance__sq_600.acc3e28ba3.webp',
+  panel: { left: '23.7%', top: '18.7%', width: '52.6%', height: '52.6%' },
+} as const;
 
 /** The day's free previews are counted on screen only from this many left (the owner, 2026-11-26: less text around the price). */
 export const QUOTA_SHOW_AT = 2;
@@ -333,7 +375,7 @@ const DID_MAX = 3;
  *  AI disclosure), the promise where the server measured the eye and the colour is fine, else "nothing painted on top" (never both: they say one thing; neither
  *  beside the colour note), the shared library of plates (the sentence the terms carry, while published), what the photo goes through (the camera's quality),
  *  and the notes of a small photo. Folded, never deleted: what counsel may need stays on the page. */
-const WhatWeDid: React.FC<{ eye: Eye; colourNote: boolean; promised: boolean; soft: boolean }> = ({ eye, colourNote, promised, soft }) => {
+const WhatWeDid: React.FC<{ eye: Eye; colourNote: boolean; promised: boolean; soft: boolean; file: string | null }> = ({ eye, colourNote, promised, soft, file }) => {
   const D = T.result.did;
   const lid = (eye.lidPct ?? 0) > 0;
   const all = [eye.glarePct >= 0.4 ? D.glare : '', D.sharp, colourNote ? '' : D.colour, lid ? D.lid : ''].filter(Boolean);
@@ -356,6 +398,7 @@ const WhatWeDid: React.FC<{ eye: Eye; colourNote: boolean; promised: boolean; so
           {/* the shared library of plates (release review H-M1): the page says "we never hide what the AI does", so the sentence the terms carry is here too */}
           {AI_MATERIAL_PUBLISHED && <p data-testid="ai-material">{T.result.aiMaterial}</p>}
           <p data-testid="quality-note">{D.quality(CROP_MAX_PX)}</p>
+          {file && <p data-testid="file-note">{file}</p>}
           {eye.usedSr && <p>{T.result.upscaled}</p>}
           {soft && <p data-testid="soft-tip">{T.result.reveal.softTip}</p>}
         </div>

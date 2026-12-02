@@ -92,6 +92,8 @@ export const hu: TryCopy = {
     retakeTitle: (n: number) => `${n}. szem újrafotózása`,
     retakeLead: 'Ugyanazok a lépések, mint az előbb. Az új felvételed lecseréli ezt a szemet az alkotáson; addig minden marad, ahogy van.',
     back: (n: number) => `Vissza az alkotásodhoz (${n} szem)`,
+    pairPhoto: 'Telefonos fotó',
+    pairArt: 'Alkotás',
     sampleButton: 'Mintaszem',
     sampleLoadFailed: 'A mintaszemet nem sikerült betölteni.',
     videoPlay: 'Útmutató videó lejátszása',
@@ -295,6 +297,7 @@ export const hu: TryCopy = {
     badgeFallback: 'Csak hű nagyítás',
     artwork: 'Az alkotásod',
     composing: 'Összeállítás…',
+    wallLine: 'Nyomatot akkor rendelhetsz, amikor megkaptad a fájlt.',
     composeFailed: 'Ezt az előnézetet nem sikerült összeállítani.',
     previewReduced: 'Az előnézet kicsinyített és vízjeles.',
     previewFile: (square: boolean): string => (square
@@ -483,8 +486,8 @@ export const hu: TryCopy = {
       print_changed: 'A nyomat ára épp most változott. Nézd meg újra, aztán nyomd meg a gombot.',
       voucher: 'Az ajándékutalványt nem sikerült beváltani: lehet, hogy már felhasználták, vagy lejárt. Ellenőrizd újra.',
     },
-    namesBlocked: 'Először javítsd ki az alkotáson szereplő szavakat (lásd fent).',
-    footnote: 'Digitális fájl, 4096 px, vízjel nélkül.',
+    namesBlocked: 'Először javítsd ki az alkotáson szereplő szavakat (lásd lent).',
+    footnote: 'Digitális fájl, 4096 px, vízjel nélkül. Általában néhány perc alatt elkészül, a linket e-mailben küldjük.',
   },
 
   gift: {

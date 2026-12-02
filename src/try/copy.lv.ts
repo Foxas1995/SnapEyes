@@ -74,6 +74,8 @@ export const lv: TryCopy = {
     retakeTitle: (n: number) => `Nofotografējiet ${n}. aci vēlreiz`,
     retakeLead: 'Tie paši soļi kā iepriekš. Jaunais kadrs aizstās šo aci mākslas darbā; līdz tam tā paliek, kāda ir.',
     back: (n: number) => `Atpakaļ pie jūsu mākslas darba (${acis(n)})`,
+    pairPhoto: 'Telefona foto',
+    pairArt: 'Mākslas darbs',
     sampleButton: 'Parauga acs',
     sampleLoadFailed: 'Parauga aci neizdevās ielādēt.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
@@ -287,6 +289,7 @@ export const lv: TryCopy = {
     badgeFallback: 'Tikai precīzs palielinājums',
     artwork: 'Jūsu mākslas darbs',
     composing: 'Veidojam…',
+    wallLine: 'Izdruku varēsiet pasūtīt pēc faila saņemšanas.',
     composeFailed: 'Šo priekšskatījumu neizdevās izveidot.',
     previewReduced: 'Priekšskatījums ir samazināts un ar ūdenszīmi.',
     previewFile: (square: boolean): string => (square
@@ -479,8 +482,8 @@ export const lv: TryCopy = {
       print_changed: 'Izdrukas cena tikko mainījās. Apskatiet to vēlreiz un pēc tam nospiediet pogu.',
       voucher: 'Jūsu dāvanu karti neizdevās izmantot: iespējams, tā jau ir izmantota vai tai beidzies derīguma termiņš. Pārbaudiet to vēlreiz.',
     },
-    namesBlocked: 'Vispirms izlabojiet vārdus mākslas darbā (skatiet augstāk).',
-    footnote: 'Digitāls fails, 4096 px, bez ūdenszīmes.',
+    namesBlocked: 'Vispirms izlabojiet vārdus mākslas darbā (skatiet zemāk).',
+    footnote: 'Digitāls fails, 4096 px, bez ūdenszīmes. Parasti gatavs dažās minūtēs, saiti nosūtīsim e-pastā.',
   },
 
   gift: {

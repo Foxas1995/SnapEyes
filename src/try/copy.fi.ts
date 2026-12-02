@@ -71,6 +71,8 @@ export const fi: TryCopy = {
     retakeTitle: (n: number) => `Kuvaa silmä ${n} uudelleen`,
     retakeLead: 'Samat vaiheet kuin äsken. Uusi otoksesi korvaa tämän silmän taideteoksessa; siihen asti se pysyy ennallaan.',
     back: (n: number) => `Takaisin taideteokseesi (${silmat(n)})`,
+    pairPhoto: 'Puhelinkuva',
+    pairArt: 'Taideteos',
     sampleButton: 'Näytesilmä',
     sampleLoadFailed: 'Näytesilmää ei voitu ladata.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
@@ -282,6 +284,7 @@ export const fi: TryCopy = {
     badgeFallback: 'Vain uskollinen suurennos',
     artwork: 'Taideteoksesi',
     composing: 'Koostamme…',
+    wallLine: 'Tulosteen voit tilata, kun olet saanut tiedoston.',
     composeFailed: 'Emme saaneet tätä esikatselua koostettua.',
     previewReduced: 'Esikatselu on pienennetty ja vesileimattu.',
     previewFile: (square: boolean): string => (square
@@ -474,8 +477,8 @@ export const fi: TryCopy = {
       print_changed: 'Tulosteen hinta muuttui juuri äsken. Tarkista se uudelleen ja paina sitten painiketta.',
       voucher: 'Lahjakorttiasi ei voitu käyttää: se on ehkä jo käytetty tai vanhentunut. Tarkista se uudelleen.',
     },
-    namesBlocked: 'Korjaa ensin taideteoksen teksti (katso yllä).',
-    footnote: 'Digitaalinen tiedosto, 4096 px, ilman vesileimaa.',
+    namesBlocked: 'Korjaa ensin taideteoksen teksti (katso alla).',
+    footnote: 'Digitaalinen tiedosto, 4096 px, ilman vesileimaa. Valmistuu yleensä muutamassa minuutissa, linkki tulee sähköpostiisi.',
   },
 
   gift: {

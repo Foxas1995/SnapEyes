@@ -87,6 +87,9 @@ const en = {
     retakeTitle: (n: number) => `Retake eye ${n}`,
     retakeLead: 'Same steps as before. Your new shot replaces this eye on the artwork; until then it stays as it is.',
     back: (n: number) => `Back to your artwork (${eyes(n)})`,
+    // the first screen's picture pair (src/shared/EyePair.tsx): the phone photo and the artwork made from it
+    pairPhoto: 'Phone photo',
+    pairArt: 'Artwork',
     sampleButton: 'Sample eye',
     sampleLoadFailed: 'The sample eye could not be loaded.',
     // the two words of the guide video's one button (src/shared/GuideVideo.tsx): the video itself is decorative, the steps below say the same
@@ -327,6 +330,8 @@ const en = {
     badgeFallback: 'Faithful upscale only',
     artwork: 'Your artwork',
     composing: 'Composing…',
+    // under the picture of the artwork on a wall (the result screen, only where prints are sold): prints are offered on the order page, no price here
+    wallLine: 'You can order it as a print once you have the file.',
     composeFailed: 'We could not compose this preview.',
     // under the artwork: the preview is a reduced, watermarked copy (api/compose.py, api/_lib/preview.py), the file is not.
     // previewFile only under an artwork that can be bought (not the AI sample alone); square: the single-eye artwork,
@@ -548,8 +553,8 @@ const en = {
       print_changed: 'The price of the print changed just now. Please look at it again, then press the button.',
       voucher: 'Your gift voucher could not be used: it may have been used already or have expired. Please check it again.',
     },
-    namesBlocked: 'Please fix the words on the artwork first (see above).',
-    footnote: 'Digital file, 4096 px, without watermark.',
+    namesBlocked: 'Please fix the words on the artwork first (see below).',
+    footnote: 'Digital file, 4096 px, without watermark. Usually ready in a few minutes; we email you the link.',
   },
 
   // a gift voucher at the checkout (./GiftField.tsx, api/_lib/voucher.py): only on the euro markets of the EU edition
@@ -660,6 +665,8 @@ const de: TryCopy = {
     retakeTitle: (n: number) => `Auge ${n} neu aufnehmen`,
     retakeLead: 'Dieselben Schritte wie zuvor. Ihre neue Aufnahme ersetzt dieses Auge im Kunstwerk, bis dahin bleibt es, wie es ist.',
     back: (n: number) => `Zurück zu Ihrem Kunstwerk (${augen(n)})`,
+    pairPhoto: 'Handyfoto',
+    pairArt: 'Kunstwerk',
     sampleButton: 'Beispielauge',
     sampleLoadFailed: 'Das Beispielauge konnte nicht geladen werden.',
     videoPlay: 'Anleitungsvideo abspielen',
@@ -859,6 +866,7 @@ const de: TryCopy = {
     badgeFallback: 'Nur originalgetreu vergrößert',
     artwork: 'Ihr Kunstwerk',
     composing: 'Wird gestaltet…',
+    wallLine: 'Als Druck bestellen Sie es, sobald Sie die Datei haben.',
     composeFailed: 'Diese Vorschau konnte nicht erstellt werden.',
     previewReduced: 'Vorschau verkleinert und mit Wasserzeichen.',
     previewFile: (square: boolean): string => (square
@@ -1043,8 +1051,8 @@ const de: TryCopy = {
       print_changed: 'Der Preis des Drucks hat sich gerade geändert. Bitte sehen Sie ihn sich noch einmal an und drücken Sie dann den Knopf.',
       voucher: 'Ihr Geschenkgutschein konnte nicht eingelöst werden: Vielleicht wurde er schon eingelöst oder ist abgelaufen. Bitte prüfen Sie ihn noch einmal.',
     },
-    namesBlocked: 'Bitte korrigieren Sie zuerst die Worte auf dem Kunstwerk (siehe oben).',
-    footnote: 'Digitale Datei, 4096 px, ohne Wasserzeichen.',
+    namesBlocked: 'Bitte korrigieren Sie zuerst die Worte auf dem Kunstwerk (siehe unten).',
+    footnote: 'Digitale Datei, 4096 px, ohne Wasserzeichen. Meist in wenigen Minuten fertig; den Link senden wir Ihnen per E-Mail.',
   },
 
   gift: {

@@ -75,6 +75,8 @@ export const et: TryCopy = {
     retakeTitle: (n: number) => `Pildista silm ${n} uuesti`,
     retakeLead: 'Samad sammud mis enne. Uus võte asendab kunstiteosel selle silma; seni jääb see nii, nagu on.',
     back: (n: number) => `Tagasi sinu kunstiteose juurde (${silmad(n)})`,
+    pairPhoto: 'Telefonifoto',
+    pairArt: 'Kunstiteos',
     sampleButton: 'Näidissilm',
     sampleLoadFailed: 'Näidissilma ei õnnestunud laadida.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
@@ -289,6 +291,7 @@ export const et: TryCopy = {
     badgeFallback: 'Ainult tõetruu suurendus',
     artwork: 'Sinu kunstiteos',
     composing: 'Paneme kokku…',
+    wallLine: 'Trükitud pildi saad tellida, kui fail on käes.',
     composeFailed: 'Meil ei õnnestunud seda eelvaadet kokku panna.',
     previewReduced: 'Eelvaade on vähendatud ja vesimärgiga.',
     previewFile: (square: boolean): string => (square
@@ -481,8 +484,8 @@ export const et: TryCopy = {
       print_changed: 'Trükitud pildi hind muutus äsja. Palun vaata see uuesti üle ja vajuta siis nuppu.',
       voucher: 'Sinu kinkekaarti ei saanud kasutada: see võib olla juba kasutatud või aegunud. Palun kontrolli seda uuesti.',
     },
-    namesBlocked: 'Palun paranda esmalt sõnad kunstiteosel (vt ülal).',
-    footnote: 'Digitaalne fail, 4096 px, ilma vesimärgita.',
+    namesBlocked: 'Palun paranda esmalt sõnad kunstiteosel (vt allpool).',
+    footnote: 'Digitaalne fail, 4096 px, ilma vesimärgita. Tavaliselt valmis mõne minutiga, lingi saadame e-postiga.',
   },
 
   gift: {

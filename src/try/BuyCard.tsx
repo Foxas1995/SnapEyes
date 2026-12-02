@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Lock, RefreshCcw } from 'lucide-react';
 import { T } from './copy';
 import { type Eye, billableEyes } from './multi';
@@ -9,6 +10,9 @@ import { listFor } from '../shared/pricing';
 import { checkoutLegal, legalEdition, ownConsent, consentBox } from '../shared/legal';
 import { LegalParts } from '../shared/LegalLinks';
 import { Dot } from '../motion/Tick';
+import { stillMotion } from '../motion/flow';
+import { INAPP_BOTTOM, inApp } from './livecam/logic';
+import { NO_SAVE } from './noSave';
 import type { Lang } from '../shared/lang';
 import type { ServerPrints } from '../shared/prints';
 import { GiftField, giftMarket, type GiftApplied } from './GiftField';
@@ -67,6 +71,8 @@ interface Props {
   onGift?: (g: GiftApplied | null) => void;
   /** the order this tab made already, if any: the voucher's check leaves out that order's own reservation (a value voucher, api/_lib/voucher.py) */
   giftOrder?: string | null;
+  /** the preview on screen: the small picture of the bar (PayBar) */
+  thumb?: string;
 }
 
 // what a card is told when its caller says nothing of the picker (the card of before the picker existed, and the checks that render it alone): the
@@ -238,13 +244,90 @@ export const BuyCard: React.FC<Props> = (props) => {
         <p role="alert" data-testid="buy-error" className="mt-3 text-xs text-rose-200 bg-rose-950/40 border border-rose-500/40 rounded-xl p-3">{p.error}</p>
       )}
       {/* less text (2026-11-25: the paragraph about Stripe's page went, the file line is one short line, the tax sentences are in the terms' price sections;
-          2026-11-26: the gold button right under the price, then the file line, then in small print the gift voucher and the line with the terms, the privacy
-          policy and the withdrawal information. That line may follow our button: the button only opens Stripe's page, the order is made on Stripe's own pay
+          2026-11-26: the gold button right under the price, then the file line, then in small print the line with the terms, the privacy
+          policy and the withdrawal information (2026-12-02, the owner: the card stands right under the artwork and stays small; the link "I have a gift voucher" is at
+          the end of the screen, VoucherRow, and an accepted voucher shows here, beside the price it changes). That line may follow our button: the button only opens Stripe's page, the order is made on Stripe's own pay
           button (§ 312j Abs. 3 BGB, src/shared/legal.ts continueButton), so the terms are read before anything is bought) */}
       <p data-testid="buy-file" className="text-[11px] text-zinc-300 mt-2">{T.buy.footnote}</p>
-      {giftHere && <GiftField market={market} applied={gift} onApplied={(g) => p.onGift?.(g)} fmt={fmt} busy={p.busy} order={p.giftOrder ?? null} />}
+      {gift && <GiftField market={market} applied={gift} onApplied={(g) => p.onGift?.(g)} fmt={fmt} busy={p.busy} order={p.giftOrder ?? null} />}
       <p data-testid="buy-legal" className="text-[10px] text-zinc-400 mt-2 leading-relaxed"><LegalParts parts={legal.acceptance} lang={lang} /></p>
+      <PayBar thumb={p.thumb} price={fmt(toPay)} label={p.busy && p.step ? p.step : legal.continueButton} busy={p.busy} waits={p.busy || blockedBy === 'composing'}
+        toCard={blockedBy !== null} note={p.error ?? p.priceNote ?? null} onBuy={p.onBuy} legal={<LegalParts parts={legal.acceptance} lang={lang} />} />
     </section>
+  );
+};
+
+/** The link "I have a gift voucher" at the end of the result screen (2026-12-02, the owner's order of the screen), under the same conditions as the card's own pay button.
+ *  It takes the card's props, so that the two cannot disagree; once a voucher is accepted its line stands in the card and this is gone. */
+export const VoucherRow: React.FC<Props> = (p) => {
+  const market = currentMarket();
+  const sellable = !!p.ordering?.open && p.eyes.length > 0 && billableEyes(p.eyes) === p.eyes.length && (p.state ?? NORMAL).kind === 'normal' && !p.loading;
+  if (!sellable || !p.onGift || p.gift || !giftMarket(market)) return null;
+  const onGift = p.onGift;
+  return <GiftField market={market} applied={null} onApplied={onGift} fmt={(c) => money(c, currencyOf(market), T.lang)} busy={p.busy} order={p.giftOrder ?? null} />;
+};
+
+// Facebook's, Messenger's and Instagram's web views hide the bottom of the page they report (src/try/livecam/logic.ts): the bar keeps the camera's own distance there
+const BAR_BOTTOM = typeof navigator !== 'undefined' && inApp(navigator.userAgent || '') ? `${INAPP_BOTTOM}px` : 'max(8px, env(safe-area-inset-bottom))';
+
+/** The slim bar at the bottom of the window while the card is out of it (2026-12-02, the owner: 14 visitors saw an artwork and none went on to pay; the button was three
+ *  screens down): the artwork's small picture (a way back to it), the price, the pay button and the card's own legal line. It is the card's button, nothing more:
+ *  what stops the card's button (the consent box, a photo to take again, words to fix, a preview that failed) brings the customer to the card instead, and an answer that
+ *  has something to say does too. It is never there together with the card, nor over the end of the screen (the voucher, the feedback, the legal links: data-testid
+ *  result-end and everything under it), nor while something is typed. Outside the card's own box (a portal), because the card arrives with a transform, which
+ *  would hold a fixed element. A browser without IntersectionObserver has no bar. */
+const PayBar: React.FC<{ thumb?: string; price: string; label: string; busy: boolean; waits: boolean; toCard: boolean; note: string | null; onBuy: () => void; legal: React.ReactNode }> = (p) => {
+  const anchor = useRef<HTMLSpanElement>(null);
+  const [out, setOut] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const go = (el: Element | null | undefined) => el?.scrollIntoView({ block: 'center', behavior: stillMotion() ? 'auto' : 'smooth' });
+  const card = () => anchor.current?.closest('section');
+  useEffect(() => {
+    const c = anchor.current?.closest('section');
+    if (!c || !('IntersectionObserver' in window)) return;
+    const end = document.querySelector('[data-testid=result-end]');
+    let seen = true, over = false;
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) {
+        if (e.target === c) seen = e.isIntersecting;
+        else over = e.isIntersecting || e.boundingClientRect.top < 0;
+      }
+      setOut(!seen && !over);
+    });
+    io.observe(c);
+    if (end) io.observe(end);
+    // the field that takes the keyboard: focusout says where the focus goes
+    const field = (t: EventTarget | null) => t instanceof Element && /^(INPUT|TEXTAREA)$/.test(t.tagName);
+    const into = (e: FocusEvent) => setTyping(field(e.target));
+    const away = (e: FocusEvent) => setTyping(field(e.relatedTarget));
+    document.addEventListener('focusin', into);
+    document.addEventListener('focusout', away);
+    return () => { io.disconnect(); document.removeEventListener('focusin', into); document.removeEventListener('focusout', away); };
+  }, []);
+  // an answer with something to say (an error, a new price) is said in the card
+  const had = useRef(p.note);
+  useEffect(() => {
+    if (p.note && p.note !== had.current && out) go(card());
+    had.current = p.note;
+  }, [p.note, out]);
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {out && !typing && createPortal(
+        <div data-testid="pay-bar" className="fixed inset-x-2 z-30 mx-auto max-w-xl rounded-2xl border border-gold/40 bg-[#0b0e17] p-2 text-[#f0f3fa] shadow-lg shadow-black/50" style={{ bottom: BAR_BOTTOM }}>
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label={T.result.artwork} onClick={() => go(document.querySelector('[data-testid=artwork]'))} className="shrink-0 flex items-center gap-2 min-h-[44px]">
+              {p.thumb && <img {...NO_SAVE} src={p.thumb} alt="" className="w-11 h-11 rounded-lg object-cover bg-black" />}
+              <span className="font-luxury text-lg font-bold text-gold-light whitespace-nowrap">{p.price}</span>
+            </button>
+            <button type="button" data-testid="pay-bar-buy" disabled={p.waits} onClick={() => (p.toCard ? go(card()) : p.onBuy())}
+              className={`flex-1 min-w-0 min-h-[44px] px-2 rounded-xl text-sm leading-tight font-bold flex items-center justify-center gap-2 ${p.waits ? 'bg-white/10 text-zinc-300' : 'gold-metal'}`}>
+              {p.busy && <Dot />} <span>{p.label}</span>
+            </button>
+          </div>
+          <p className="text-[10px] tracking-tight leading-tight text-zinc-400 mt-1.5 px-1">{p.legal}</p>
+        </div>, document.body)}
+    </>
   );
 };
 

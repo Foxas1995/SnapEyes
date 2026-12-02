@@ -24,6 +24,8 @@ export interface GiftCopy {
   steps: [string, string, string];
   rules: string;
   buy: (price: string) => string;
+  /** the quiet link under the buy button, to /try (the owner, 2026-12-02: the visitor of an advertisement is asked for 30 EUR at once) */
+  tryFirst: string;
   next: string;
   accept: [string, string, string];
   euroOnly: string;
@@ -58,7 +60,7 @@ const en: GiftCopy = {
   lead: 'You buy the voucher now. The person you give it to photographs their eye with their phone later, chooses a style and gets their artwork.',
   choose: 'Choose the amount',
   amounts: {
-    3000: 'For example, an artwork of one eye.',
+    3000: 'For example, an artwork of one eye in any style: a 4096 px file.',
     6000: 'For example, an artwork for two, or an artwork and a keyring.',
     10000: 'For example, an artwork and a 30 cm acrylic or metal print.',
     12000: 'For example, an artwork and a 40 cm acrylic print.',
@@ -77,6 +79,7 @@ const en: GiftCopy = {
   ],
   rules: 'Valid for 12 months.',
   buy: (price) => `Buy the voucher · ${price}`,
+  tryFirst: 'Try it with your own eye first',
   next: "Next is Stripe's secure payment page. There you enter your email; we send the code to it.",
   accept: ['By buying you accept our ', 'terms of sale', '.'],
   euroOnly: 'Gift vouchers are sold and used in euros.',
@@ -120,7 +123,7 @@ const de: GiftCopy = {
   lead: 'Sie kaufen den Gutschein jetzt. Die beschenkte Person fotografiert später ihr Auge mit dem Smartphone, wählt einen Stil und erhält ihr Kunstwerk.',
   choose: 'Wählen Sie den Betrag',
   amounts: {
-    3000: 'Zum Beispiel für ein Kunstwerk mit einem Auge.',
+    3000: 'Zum Beispiel ein Kunstwerk mit einem Auge in jedem Stil: eine Datei mit 4096 px.',
     6000: 'Zum Beispiel für ein Kunstwerk zu zweit oder ein Kunstwerk und einen Schlüsselanhänger.',
     10000: 'Zum Beispiel für ein Kunstwerk und ein Acryl- oder Metallbild, 30 cm.',
     12000: 'Zum Beispiel für ein Kunstwerk und ein Acrylglasbild, 40 cm.',
@@ -139,6 +142,7 @@ const de: GiftCopy = {
   ],
   rules: '12 Monate gültig.',
   buy: (price) => `Gutschein kaufen · ${price}`,
+  tryFirst: 'Zuerst mit dem eigenen Auge ausprobieren',
   next: 'Als Nächstes öffnet sich die sichere Zahlungsseite von Stripe. Dort geben Sie Ihre E-Mail-Adresse ein; dorthin senden wir den Code.',
   accept: ['Mit dem Kauf akzeptieren Sie unsere ', 'AGB', '.'],
   euroOnly: 'Geschenkgutscheine werden in Euro verkauft und eingelöst.',
@@ -182,7 +186,7 @@ const lt: GiftCopy = {
   lead: 'Kuponą perkate dabar. Apdovanotas žmogus vėliau pats nusifotografuoja akį telefonu, pasirenka stilių ir gauna savo kūrinį.',
   choose: 'Pasirinkite sumą',
   amounts: {
-    3000: 'Pavyzdžiui, užtenka vienos akies kūriniui.',
+    3000: 'Pavyzdžiui, vienos akies kūrinys bet kuriuo stiliumi: 4096 px failas.',
     6000: 'Pavyzdžiui, užtenka kūriniui porai arba kūriniui ir raktų pakabukui.',
     10000: 'Pavyzdžiui, užtenka kūriniui ir 30 cm akrilo ar metalo spaudiniui.',
     12000: 'Pavyzdžiui, užtenka kūriniui ir 40 cm akrilo spaudiniui.',
@@ -201,6 +205,7 @@ const lt: GiftCopy = {
   ],
   rules: 'Galioja 12 mėnesių.',
   buy: (price) => `Pirkti kuponą · ${price}`,
+  tryFirst: 'Pirma išbandyti savo akimi',
   next: 'Toliau atsidarys saugus Stripe mokėjimo puslapis. Ten įvesite el. paštą; juo atsiųsime kodą.',
   accept: ['Pirkdami sutinkate su mūsų ', 'pardavimo sąlygomis', '.'],
   euroOnly: 'Dovanų kuponai parduodami ir naudojami eurais.',
@@ -244,7 +249,7 @@ const hu: GiftCopy = {
   lead: 'Az utalványt most veszed meg. A megajándékozott később lefotózza a szemét a telefonjával, stílust választ, és megkapja az alkotását.',
   choose: 'Válaszd ki az összeget',
   amounts: {
-    3000: 'Például egy alkotás egy szemről.',
+    3000: 'Például egy alkotás egy szemről, bármilyen stílusban: 4096 px-es fájl.',
     6000: 'Például egy alkotás két szemről, vagy egy alkotás és egy kulcstartó.',
     10000: 'Például egy alkotás és egy 30 cm-es akril- vagy fémnyomat.',
     12000: 'Például egy alkotás és egy 40 cm-es akrilüveg kép.',
@@ -263,6 +268,7 @@ const hu: GiftCopy = {
   ],
   rules: '12 hónapig érvényes.',
   buy: (price) => `Utalvány megvásárlása · ${price}`,
+  tryFirst: 'Előbb kipróbálom a saját szememmel',
   next: 'Ezután megnyílik a Stripe biztonságos fizetési oldala. Ott megadod az e-mail-címedet; oda küldjük a kódot.',
   accept: ['A vásárlással elfogadod az ', 'általános szerződési feltételeinket', '.'],
   euroOnly: 'Az ajándékutalványokat euróban árusítjuk és euróban lehet beváltani.',
@@ -306,7 +312,7 @@ const hr: GiftCopy = {
   lead: 'Bon kupujete sada. Osoba kojoj ga darujete kasnije fotografira svoje oko mobitelom, odabere stil i dobije svoju sliku.',
   choose: 'Odaberite iznos',
   amounts: {
-    3000: 'Na primjer, umjetnička slika jednog oka.',
+    3000: 'Na primjer, slika jednog oka u bilo kojem stilu: datoteka od 4096 px.',
     6000: 'Na primjer, slika dvaju očiju ili slika i privjesak za ključeve.',
     10000: 'Na primjer, slika i ispis na akrilnom staklu ili metalu od 30 cm.',
     12000: 'Na primjer, slika i ispis na akrilnom staklu od 40 cm.',
@@ -325,6 +331,7 @@ const hr: GiftCopy = {
   ],
   rules: 'Vrijedi 12 mjeseci.',
   buy: (price) => `Kupite bon · ${price}`,
+  tryFirst: 'Najprije isprobajte sa svojim okom',
   next: 'Zatim se otvara Stripeova sigurna stranica za plaćanje. Ondje upisujete adresu e-pošte; na nju šaljemo kod.',
   accept: ['Kupnjom prihvaćate naše ', 'uvjete prodaje', '.'],
   euroOnly: 'Poklon-bonovi se prodaju i koriste u eurima.',
@@ -367,7 +374,7 @@ const fi: GiftCopy = {
   lead: 'Ostat lahjakortin nyt. Lahjan saaja kuvaa silmänsä puhelimellaan myöhemmin, valitsee tyylin ja saa taideteoksensa.',
   choose: 'Valitse summa',
   amounts: {
-    3000: 'Esimerkiksi taideteos yhdestä silmästä.',
+    3000: 'Esimerkiksi taideteos yhdestä silmästä millä tahansa tyylillä: 4096 px:n tiedosto.',
     6000: 'Esimerkiksi taideteos kahdesta silmästä tai taideteos ja avaimenperä.',
     10000: 'Esimerkiksi taideteos ja 30 cm:n akryyli- tai metallitaulu.',
     12000: 'Esimerkiksi taideteos ja 40 cm:n akryylilasitaulu.',
@@ -386,6 +393,7 @@ const fi: GiftCopy = {
   ],
   rules: 'Voimassa 12 kuukautta.',
   buy: (price) => `Osta lahjakortti · ${price}`,
+  tryFirst: 'Kokeile ensin omalla silmälläsi',
   next: 'Seuraavaksi avautuu Stripen turvallinen maksusivu. Siellä annat sähköpostiosoitteesi; lähetämme koodin siihen.',
   accept: ['Ostamalla hyväksyt ', 'myyntiehtomme', '.'],
   euroOnly: 'Lahjakortit myydään ja käytetään euroina.',
@@ -428,7 +436,7 @@ const et: GiftCopy = {
   lead: 'Sina ostad kinkekaardi kohe. Kingisaaja pildistab oma silma hiljem telefoniga, valib stiili ja saab oma kunstiteose.',
   choose: 'Vali summa',
   amounts: {
-    3000: 'Näiteks ühe silma kunstiteos.',
+    3000: 'Näiteks ühe silma kunstiteos mis tahes stiilis: 4096 px fail.',
     6000: 'Näiteks kahe silma kunstiteos või kunstiteos ja võtmehoidja.',
     10000: 'Näiteks kunstiteos ja 30 cm pilt akrüülklaasil või metallil.',
     12000: 'Näiteks kunstiteos ja 40 cm pilt akrüülklaasil.',
@@ -447,6 +455,7 @@ const et: GiftCopy = {
   ],
   rules: 'Kehtib 12 kuud.',
   buy: (price) => `Osta kinkekaart · ${price}`,
+  tryFirst: 'Proovi kõigepealt oma silmaga',
   next: 'Järgmisena avaneb Stripe’i turvaline makseleht. Seal sisestad oma e-posti aadressi; saadame koodi sellele.',
   accept: ['Ostes nõustud meie ', 'müügitingimustega', '.'],
   euroOnly: 'Kinkekaarte müüakse ja kasutatakse eurodes.',
@@ -490,7 +499,7 @@ const lv: GiftCopy = {
   lead: 'Karti jūs pērkat tagad. Apdāvinātais vēlāk ar telefonu nofotografē savu aci, izvēlas stilu un saņem savu mākslas darbu.',
   choose: 'Izvēlieties summu',
   amounts: {
-    3000: 'Piemēram, vienas acs mākslas darbs.',
+    3000: 'Piemēram, vienas acs mākslas darbs jebkurā stilā: 4096 px fails.',
     6000: 'Piemēram, divu acu mākslas darbs vai mākslas darbs un atslēgu piekariņš.',
     10000: 'Piemēram, mākslas darbs un 30 cm izdruka uz akrila stikla vai metāla.',
     12000: 'Piemēram, mākslas darbs un 40 cm izdruka uz akrila stikla.',
@@ -509,6 +518,7 @@ const lv: GiftCopy = {
   ],
   rules: 'Derīga 12 mēnešus.',
   buy: (price) => `Pirkt karti · ${price}`,
+  tryFirst: 'Vispirms izmēģināt ar savu aci',
   next: 'Tālāk atvērsies Stripe drošā maksājuma lapa. Tur ievadāt savu e-pasta adresi; uz to nosūtīsim kodu.',
   accept: ['Pērkot jūs piekrītat mūsu ', 'pārdošanas noteikumiem', '.'],
   euroOnly: 'Dāvanu kartes tiek pārdotas un izmantotas eiro.',

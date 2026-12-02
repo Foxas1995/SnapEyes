@@ -13,6 +13,7 @@ import { LangMenu } from '../shared/LangMenu';
 import { LEGAL_DOCS, LEGAL_LABELS, legalHref } from '../shared/legal';
 import { CONTACT_EMAIL } from '../landing/config';
 import { BrandPicture } from '../shared/BrandLogo';
+import { PAIR_PHOTO, PairArrow } from '../shared/EyePair';
 import { DEFAULT_GIFT_AMOUNT, GIFT_AMOUNTS, giftMarket, type GiftAmount } from '../shared/gift';
 import './gift.css';
 
@@ -226,8 +227,9 @@ export const GiftApp: React.FC = () => {
                 {busy ? <Dot /> : <Lock className="w-4 h-4 shrink-0" />} {C.buy(fmt(amount))}
               </button>
             )}
+          <a data-testid="gift-try" href={withMarket(`/try?lang=${lang}`)} className="mt-2 min-h-[44px] flex items-center justify-center text-center text-sm text-zinc-300 underline underline-offset-4 decoration-white/30 hover:text-white">{C.tryFirst}</a>
           {error && <p role="alert" data-testid="gift-error" className="mt-3 text-xs text-rose-200 bg-rose-950/40 border border-rose-500/40 rounded-xl p-3">{C.errors[error]}</p>}
-          <p className="mt-3 text-[11px] text-zinc-400">{C.next}</p>
+          <p className="mt-1 text-[11px] text-zinc-400">{C.next}</p>
           <p className="mt-1 text-[11px] text-zinc-400">
             {C.accept[0]}<a href={legalHref('terms', lang, 'vouchers')} className="underline underline-offset-2 decoration-white/30 hover:text-white">{C.accept[1]}</a>{C.accept[2]}
           </p>
@@ -251,6 +253,14 @@ export const GiftApp: React.FC = () => {
           {status.state === 'idle' && (
             <>
               <h1 className="font-luxury text-3xl sm:text-4xl font-bold text-center mt-2">{C.title}</h1>
+              {/* the finished artwork first, big, with the phone photo it was made from (2026-12-02, the owner: a visitor of the gift advertisement was asked for 30 EUR at once) */}
+              <div data-testid="gift-hero" className="relative mt-5 max-w-[34rem] mx-auto">
+                <img src={PICTURE} alt={C.kinds.one.alt} width={900} height={900} className="w-full aspect-[4/3] object-cover rounded-2xl border border-gold/40" />
+                <div className="absolute left-3 bottom-3 w-[28%]">
+                  <img src={PAIR_PHOTO} alt="" width={315} height={315} className="w-full h-auto rounded-full border-2 border-white/70" />
+                  <PairArrow className="-right-3 -top-1 -rotate-45" />
+                </div>
+              </div>
               {/* how it works, in three pictures (the owner's word of 2026-11-25: clearer, and no more text): the code on a card, the eye photographed with a
                   phone (the photo the artwork beside it was made from), the artwork */}
               <ol aria-label={C.stepsTitle} data-testid="gift-flow" className="mt-6 grid grid-cols-3 gap-2 sm:gap-4 max-w-[34rem] mx-auto">
@@ -263,7 +273,7 @@ export const GiftApp: React.FC = () => {
                         <span className="font-mono text-[8px] min-[375px]:text-[9px] sm:text-xs tracking-[0.12em] text-zinc-200 border border-dashed border-white/25 rounded px-1 sm:px-2 py-0.5 whitespace-nowrap">XXXX XXXX XXXX</span>
                       </div>
                     ) : (
-                      <img src={i === 1 ? '/assets/atelier/gift-eye-315.webp' : PICTURE} alt="" width={i === 1 ? 315 : 900} height={i === 1 ? 315 : 900} className="w-full aspect-square object-cover rounded-xl border border-white/10" />
+                      <img src={i === 1 ? PAIR_PHOTO : PICTURE} alt="" width={i === 1 ? 315 : 900} height={i === 1 ? 315 : 900} className="w-full aspect-square object-cover rounded-xl border border-white/10" />
                     )}
                     <span className="mt-2 text-[11px] sm:text-sm text-zinc-200 leading-snug"><span className="text-gold-light font-semibold">{i + 1}.</span> {s}</span>
                   </li>

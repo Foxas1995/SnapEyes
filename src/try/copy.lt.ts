@@ -62,6 +62,8 @@ export const lt: TryCopy = {
     retakeTitle: (n: number) => `Fotografuoti akį ${n} iš naujo`,
     retakeLead: 'Tie patys žingsniai kaip anksčiau. Naujas kadras pakeis šią akį kūrinyje; iki tol ji lieka tokia, kokia yra.',
     back: (n: number) => `Grįžti prie kūrinio (${akys(n)})`,
+    pairPhoto: 'Telefono nuotrauka',
+    pairArt: 'Kūrinys',
     sampleButton: 'Pavyzdinė akis',
     sampleLoadFailed: 'Nepavyko įkelti pavyzdinės akies.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
@@ -269,6 +271,7 @@ export const lt: TryCopy = {
     badgeFallback: 'Tik tikslus padidinimas',
     artwork: 'Jūsų kūrinys',
     composing: 'Kuriama…',
+    wallLine: 'Spaudinį galėsite užsisakyti, kai gausite failą.',
     composeFailed: 'Nepavyko sukurti šios peržiūros.',
     previewReduced: 'Peržiūra sumažinta ir su vandens ženklu.',
     previewFile: (square: boolean): string => (square
@@ -462,8 +465,8 @@ export const lt: TryCopy = {
       print_changed: 'Spaudinio kaina ką tik pasikeitė. Peržiūrėkite ją dar kartą ir paspauskite mygtuką.',
       voucher: 'Dovanų kupono panaudoti nepavyko: galbūt jis jau panaudotas arba baigėsi jo galiojimas. Patikrinkite jį dar kartą.',
     },
-    namesBlocked: 'Pirmiausia ištaisykite žodžius ant kūrinio (žr. aukščiau).',
-    footnote: 'Skaitmeninis failas, 4096 px, be vandens ženklo.',
+    namesBlocked: 'Pirmiausia ištaisykite žodžius ant kūrinio (žr. žemiau).',
+    footnote: 'Skaitmeninis failas, 4096 px, be vandens ženklo. Nuorodą gausite el. paštu, paprastai per kelias minutes.',
   },
 
   gift: {

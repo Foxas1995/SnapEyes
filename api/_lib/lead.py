@@ -496,7 +496,7 @@ TEXTS = {
           ["Toks paveikslas gražiai tinka dovanai. O jei šalia Jūsų akies atsidurtų ir artimo žmogaus akis, abi taptų vienu paveikslu.", "PIC",
            "Antrą akį galėsite pridėti atvėrę savo paveikslą."], BTN),
     "4": ("Jūsų akies paveikslas dar iki Kalėdų",
-          ["Jei dar ieškote kalėdinės dovanos, Jūsų akies paveikslas laukia. Failas ateina tą pačią dieną, tad spėsite iki švenčių.", "PIC"], BTN),
+          ["Jei dar ieškote kalėdinės dovanos, Jūsų akies paveikslas laukia. Failą paprastai gausite per kelias minutes, tad spėsite iki švenčių.", "PIC"], BTN),
     "later": ("Pabandykite dar kartą dienos šviesoje",
               ["Štai nuoroda, kai turėsite minutę. Trys dalykai, kurie padeda:",
                "1. Dienos šviesa prie lango.\n2. Galinė telefono kamera, maždaug 15 cm nuo akies.\n3. Akis ir telefonas nejuda."], "Fotografuoti akį"),
@@ -538,6 +538,11 @@ def _send(rec, n, key, url, pic, send_at=None):
         if res == "transient" and L.time_left() > 8.0:
             time.sleep(1.2)                      # the mail service's own rate limit: once more
             res = pay.send_mail(rec["email"], subject, text, idem, html, extra=extra, got=got)
+        if res == "failed" and send_at and pic:
+            # Resend's documents do not say whether a letter for later may carry a picture (2026-12-02): refused, it goes without one, under a key of its own
+            subject, text, html, extra = letter(key, url, eh)
+            extra["scheduled_at"] = pay.iso(send_at)
+            res = pay.send_mail(rec["email"], subject, text, idem + "-np", html, extra=extra, got=got)
     finally:
         pay._mark(claim, "sent" if res == "sent" else "retry" if res in ("transient", "off") else "failed", result=res, lead=rec["id"],
                   mail=got.get("id"), at=int(send_at or time.time()))

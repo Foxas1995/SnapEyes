@@ -44,8 +44,8 @@ export async function run(): Promise<Row[]> {
       && g.rules.length < 30 && !!g.valueFor && !DASH.test(g.valueFor + g.choose);
   }), LANGS.map((l) => GIFT_COPY[l].rules).join(' | '));
   const lt = GIFT_COPY.lt;
-  check('the Lithuanian lines are plain and short: "Pavyzdžiui, užtenka ..." (30 an artwork; 60 for two or with a keyring; 100 a 30 cm acrylic or metal print; 120 and 170 acrylic of 40 and 60 cm), "Galioja 12 mėnesių."',
-    lt.amounts[3000] === 'Pavyzdžiui, užtenka vienos akies kūriniui.' && lt.amounts[6000] === 'Pavyzdžiui, užtenka kūriniui porai arba kūriniui ir raktų pakabukui.'
+  check('the Lithuanian lines are plain and short: "Pavyzdžiui, ..." (30 an artwork of one eye, its file named since 2026-12-02; 60 for two or with a keyring; 100 a 30 cm acrylic or metal print; 120 and 170 acrylic of 40 and 60 cm), "Galioja 12 mėnesių."',
+    lt.amounts[3000] === 'Pavyzdžiui, vienos akies kūrinys bet kuriuo stiliumi: 4096 px failas.' && lt.amounts[6000] === 'Pavyzdžiui, užtenka kūriniui porai arba kūriniui ir raktų pakabukui.'
       && lt.amounts[10000] === 'Pavyzdžiui, užtenka kūriniui ir 30 cm akrilo ar metalo spaudiniui.' && lt.amounts[12000] === 'Pavyzdžiui, užtenka kūriniui ir 40 cm akrilo spaudiniui.'
       && lt.amounts[17000] === 'Pavyzdžiui, užtenka kūriniui ir 60 cm akrilo spaudiniui.' && lt.rules === 'Galioja 12 mėnesių.', JSON.stringify(lt.amounts));
   check('every line says "for example" in its language (never a promise that differs by country)', LANGS.every((l) => GIFT_AMOUNTS.every((a) =>
