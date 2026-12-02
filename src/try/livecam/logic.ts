@@ -1,7 +1,7 @@
 // The live camera inside /try (2026-11-26, the owner: "everything must happen in the page", and can the page's photo be as good as the phone
 // camera's?). Hidden behind ?cam=1 until the owner has tried it on his own phones. This file is the pure part (no DOM, no React), so the ts
 // tests can hold it: when the camera is on, which zoom we use, how a failure is classed, the anonymous codes the 'photo' beacon and the
-// analysis carry, and the plain line the owner reads on the camera view.
+// analysis carry, and the plain line the owner reads on the camera view. Since 2026-12-02 it is on for Android without asking (camMode); ?cam=1 is the owner's test.
 
 /** How the photo reached the page: our own live camera, the phone's camera through the capture input, or the gallery. */
 export type How = 'live' | 'native' | 'gallery';
@@ -67,17 +67,37 @@ export const circleCentre = (h: number, top: number, bottom: number): number => 
 
 interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
-/** Is the live camera on for this tab? ?cam=1 turns it on (kept in the tab's sessionStorage), ?cam=0 off; otherwise what the tab kept. */
+/** The owner's test switch: ?cam=1 turns it on for this tab (kept in sessionStorage), ?cam=0 off (kept too); otherwise what the tab kept. With it the
+ *  camera view shows its facts line and the capture screen says why the camera gave way. */
 export function camOn(search: string, store: KV | null): boolean {
+  return camChoice(search, store) === '1';
+}
+
+/** What the address or the tab says of the camera: '1' (the owner's test), '0' (off), null (nothing said). */
+function camChoice(search: string, store: KV | null): '1' | '0' | null {
   let q: string | null = null;
   try { q = new URLSearchParams(search).get('cam'); } catch { /* no address */ }
+  const said = q === '1' || q === '0' ? q : null;
   try {
-    if (q === '1') { store?.setItem(CAM_KEY, '1'); return true; }
-    if (q === '0') { store?.removeItem(CAM_KEY); return false; }
-    return store?.getItem(CAM_KEY) === '1';
+    if (said) { store?.setItem(CAM_KEY, said); return said; }
+    const kept = store?.getItem(CAM_KEY);
+    return kept === '1' || kept === '0' ? kept : null;
   } catch {
-    return q === '1';
+    return said;
   }
+}
+
+/** Who gets the live camera without asking (2026-12-02, the owner: "turn our camera on for everybody"): Android phones and tablets, where he tried it
+ *  himself (Chrome and Messenger's browser). Not iPhones (never tried on one: no stills there, only frames of the video, and no close-up lens switch as in
+ *  the phone's own camera) and not computers (a webcam is no camera for an iris): they keep the capture input. */
+export const camDefault = (ua: string): boolean => /Android/i.test(ua);
+
+/** The live camera for this page: 'test' (?cam=1, with the owner's lines), 'on' (the default of this device), 'off' (?cam=0, or a device without the default). */
+export function camMode(search: string, store: KV | null, ua: string): 'test' | 'on' | 'off' {
+  const c = camChoice(search, store);
+  if (c === '1') return 'test';
+  if (c === '0') return 'off';
+  return camDefault(ua) ? 'on' : 'off';
 }
 
 /** Can this browser try at all? (Checked at the tap, so the fallback can still open the capture input inside the same gesture.) */

@@ -5,7 +5,7 @@
 // CAPTURE). Loaded through Vite's module runner by scripts/run_ts_tests.mjs; returns its results.
 import { readFileSync } from 'node:fs';
 import {
-  BURST, CAM_KEY, DARK_LUMA, INAPP_BOTTOM, INAPP_TOP, MAX_TAKES, camOn, centreCrop, chooseStill, chooseZoom, circleCentre, debugLine, failClass, inApp, liveCap, liveSupported,
+  BURST, CAM_KEY, DARK_LUMA, INAPP_BOTTOM, INAPP_TOP, MAX_TAKES, camDefault, camMode, camOn, centreCrop, chooseStill, chooseZoom, circleCentre, debugLine, failClass, inApp, liveCap, liveSupported,
   meanLuma, photoSettings, resClass, stillVerdict, takeBurst, tooDark, viewInsets, zoomCode, DONE_BUZZ, DONE_TONES, TICK_TONE, burstMethod } from '../../src/try/livecam/logic';
 import { capText } from '../../src/admin/Previews';
 import { T, setCopyLang } from '../../src/try/copy';
@@ -19,11 +19,24 @@ export async function run(): Promise<Row[]> {
   const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m }; };
   const s1 = mem();
   const on1 = camOn('?cam=1&lang=lt', s1), kept = camOn('?lang=lt', s1), off = camOn('?cam=0', s1), after = camOn('', s1);
-  check('on only with ?cam=1, kept for the tab in sessionStorage, ?cam=0 turns it off, and nobody else gets it',
-    on1 && kept && !off && !after && !camOn('', mem()) && !camOn('?cam=2', mem()) && camOn('?cam=1', null) && s1.m.get(CAM_KEY) === undefined,
+  check('the owner\'s test switch: on only with ?cam=1, kept for the tab in sessionStorage, ?cam=0 turns it off (kept too), and nobody else gets it',
+    on1 && kept && !off && !after && !camOn('', mem()) && !camOn('?cam=2', mem()) && camOn('?cam=1', null) && s1.m.get(CAM_KEY) === '0',
     JSON.stringify([on1, kept, off, after]));
+  // 2026-12-02 (the owner: "turn our camera on for everybody"): Android gets the live camera without asking; iPhones and computers keep the capture input
+  const AND = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+  const AND_FB = 'Mozilla/5.0 (Linux; Android 13; SM-S918B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/118.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/430.0.0.31.108;]';
+  const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+  const WIN = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  check('the default: Android (Chrome and Facebook\'s browser) gets the live camera without asking, iPhones and computers do not',
+    camDefault(AND) && camDefault(AND_FB) && !camDefault(IOS) && !camDefault(WIN) && !camDefault('')
+      && camMode('?lang=lt', mem(), AND) === 'on' && camMode('', mem(), AND_FB) === 'on' && camMode('', mem(), IOS) === 'off' && camMode('', mem(), WIN) === 'off' && camMode('', null, AND) === 'on');
+  const s2 = mem();
+  const m = [camMode('?cam=0', s2, AND), camMode('?lang=lt', s2, AND), camMode('?cam=1', s2, AND), camMode('', s2, AND), camMode('?cam=1', mem(), IOS), camMode('?cam=1', mem(), WIN), camMode('?cam=2', mem(), AND)];
+  check('the address wins over the default and the tab keeps it: ?cam=0 turns an Android off, ?cam=1 is the owner\'s test on any device',
+    m.join() === 'off,off,test,test,test,test,on', m.join());
   const throwing = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); }, removeItem: () => { throw new Error('x'); } };
-  check('a storage that throws (a private window) still follows the address', camOn('?cam=1', throwing) && !camOn('', throwing));
+  check('a storage that throws (a private window) still follows the address and the default',
+    camOn('?cam=1', throwing) && !camOn('', throwing) && camMode('', throwing, AND) === 'on' && camMode('?cam=0', throwing, AND) === 'off' && camMode('', throwing, IOS) === 'off');
 
   check('the browser can try only with getUserMedia on a secure page',
     liveSupported({ mediaDevices: { getUserMedia: () => 0 } }, true) && !liveSupported({ mediaDevices: { getUserMedia: () => 0 } }, false)
@@ -79,10 +92,11 @@ export async function run(): Promise<Row[]> {
 
   // the page's wiring
   const app = readFileSync('src/try/TryApp.tsx', 'utf8');
-  check('/try loads the camera lazily (a chunk of its own), only with ?cam=1, and the gold button keeps the capture input for everybody else',
+  check('/try loads the camera lazily (a chunk of its own), only where it is on (CAM_MODE), and the gold button keeps the capture input for everybody else',
     app.includes("const loadCamera = () => import('./livecam/LiveCamera');") && app.includes('const LiveCamera = lazy(loadCamera);') && !/from '\.\/livecam\/LiveCamera'/.test(app)
       && app.includes('useEffect(() => { if (CAM) void loadCamera().catch(() => undefined); }, []);') && app.includes('if (CAM && !liveFailRef.current && liveSupported(navigator, window.isSecureContext))')
-      && app.includes("nativeCamera(CAM ? { how: 'native', lfail: liveFailRef.current ?? 'unsupported' } : { how: 'native' })"));
+      && app.includes("nativeCamera(CAM ? { how: 'native', lfail: liveFailRef.current ?? 'unsupported' } : { how: 'native' })")
+      && app.includes("const CAM = CAM_MODE !== 'off';") && app.includes("const CAM_TEST = CAM_MODE === 'test';") && app.includes('camMode(window.location.search, '));
   check('a failure of the live camera opens the capture input by itself, with the failure\'s class in the codes and no error text',
     app.includes("const onLiveFail = (why: LiveFail) => { liveFailRef.current = why; setLiveFail(why); setLive(false); nativeCamera({ how: 'native', lfail: why }); };") && !/onLiveFail[^\n]*setError/.test(app));
   const start = app.slice(app.indexOf('const startCamera = () => {'), app.indexOf('const onLiveFail'));
@@ -90,7 +104,7 @@ export async function run(): Promise<Row[]> {
     start.includes('try { asked = navigator.mediaDevices.getUserMedia(VIDEO); }') && !/\bawait\b/.test(start) && start.indexOf('getUserMedia') < start.indexOf('setLive(true)')
       && app.includes('<LiveCamera stream={liveStreamRef.current'));
   check('?cam=1 only: the capture screen says in one small grey line why the live camera gave way on this page',
-    app.includes('{CAM && liveFail && <p data-testid="cam-fail" className="text-[10px] text-zinc-400 text-center">cam: {liveFail}</p>}'));
+    app.includes('{CAM_TEST && liveFail && <p data-testid="cam-fail" className="text-[10px] text-zinc-400 text-center">cam: {liveFail}</p>}') && app.includes('debug={CAM_TEST}'));
   check('after one failure every later tap on this page goes straight to the capture input (a late programmatic open may be refused by the browser)',
     app.includes('const liveFailRef = useRef<LiveFail | null>(null);'));
   check('the burst goes into the multi-photo path of a gallery pick, as live, and the codes ride on the photo beacon and on every analysis',

@@ -48,7 +48,7 @@ import { BrandPicture } from '../shared/BrandLogo';
 import { LegalParts } from '../shared/LegalLinks';
 import { NO_SAVE } from './noSave';
 import { parseReveal } from '../reveal/revealMath';
-import { type Cap, type LiveFail, BURST, LIVE_DONE_MS, VIDEO, camOn, liveSupported } from './livecam/logic';
+import { type Cap, type LiveFail, BURST, LIVE_DONE_MS, VIDEO, camMode, liveSupported } from './livecam/logic';
 import { wideFrame, type WideFrame } from '../reveal/wideFrame';
 
 type Step = 'capture' | 'analyzing' | 'quality' | 'processing' | 'result';
@@ -64,9 +64,13 @@ const ANALYZE_CONCURRENCY = 3;
 
 // The owner's capture study (?study=1): two questions after each analysed shot, sent with the next analyze.
 const STUDY = typeof window !== 'undefined' && studyOn(window.location.search);
-// the live camera inside the page (2026-11-26): only with ?cam=1 in the address (kept for the tab), until the owner has tried it on his phones;
-// a chunk of its own, loaded at the first tap, so the page of everybody else does not grow (src/try/livecam)
-const CAM = typeof window !== 'undefined' && camOn(window.location.search, (() => { try { return window.sessionStorage; } catch { return null; } })());
+// the live camera inside the page (2026-11-26; since 2026-12-02 on for Android without asking, the owner's word; ?cam=1 is his test with its two grey lines,
+// ?cam=0 turns it off for the tab; iPhones and computers keep the capture input): a chunk of its own, so the page of everybody else does not grow (src/try/livecam)
+const CAM_MODE = typeof window !== 'undefined'
+  ? camMode(window.location.search, (() => { try { return window.sessionStorage; } catch { return null; } })(), (() => { try { return navigator.userAgent || ''; } catch { return ''; } })())
+  : 'off';
+const CAM = CAM_MODE !== 'off';
+const CAM_TEST = CAM_MODE === 'test';
 const loadCamera = () => import('./livecam/LiveCamera');
 const LiveCamera = lazy(loadCamera);
 
@@ -314,7 +318,7 @@ export const TryApp: React.FC = () => {
   // ?cam=1 only: why the live camera gave way on this page (one small grey line on the capture screen, for the owner's tests), and the camera asked in the tap
   const [liveFail, setLiveFail] = useState<LiveFail | null>(null);
   const liveStreamRef = useRef<Promise<MediaStream> | null>(null);
-  // ?cam=1 only: the camera's chunk is fetched while the capture screen shows, so the view opens at once after the tap (nobody else loads it)
+  // where the live camera is on: its chunk is fetched while the capture screen shows, so the view opens at once after the tap (nobody else loads it)
   useEffect(() => { if (CAM) void loadCamera().catch(() => undefined); }, []);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const photoUrlRef = useRef<string | null>(null);
@@ -723,7 +727,7 @@ export const TryApp: React.FC = () => {
     fileRef.current?.click();
   };
 
-  /** The gold button. Without ?cam=1: the capture input, as before. With it: our own camera, which gives way to the capture input by
+  /** The gold button. Where the live camera is off (CAM_MODE): the capture input, as before. Where it is on: our own camera, which gives way to the capture input by
    *  itself (no error text) when the browser has no camera API (here, still inside the tap) or when it fails (onLiveFail). */
   const nativeCamera = (cap: Cap) => { capRef.current = cap; clearShots(); fileRef.current?.click(); };
   const startCamera = () => {
@@ -1152,7 +1156,7 @@ export const TryApp: React.FC = () => {
         {live && (
           <Suspense fallback={<div className="fixed inset-0 z-50 bg-black" />}>
             <LiveCamera stream={liveStreamRef.current ?? Promise.reject(new Error('no camera asked'))} hint={T.capture.liveHint}
-              darkLine={T.capture.liveDark} burstLine={T.capture.liveBurst(BURST)} holdStill={T.capture.liveStill} done={T.capture.liveDone} light={T.capture.liveLight} shutter={T.capture.liveShutter} close={T.buy.close} debug={CAM}
+              darkLine={T.capture.liveDark} burstLine={T.capture.liveBurst(BURST)} holdStill={T.capture.liveStill} done={T.capture.liveDone} light={T.capture.liveLight} shutter={T.capture.liveShutter} close={T.buy.close} debug={CAM_TEST}
               onFrames={onLiveFrames} onFail={onLiveFail} onClose={() => setLive(false)} />
           </Suspense>
         )}
@@ -1235,7 +1239,7 @@ export const TryApp: React.FC = () => {
 
             {/* whose eye may be photographed (the terms of sale), and where the photo goes */}
             {/* ?cam=1 only: why the live camera gave way on this page (the owner reads it out from his phone's test) */}
-            {CAM && liveFail && <p data-testid="cam-fail" className="text-[10px] text-zinc-400 text-center">cam: {liveFail}</p>}
+            {CAM_TEST && liveFail && <p data-testid="cam-fail" className="text-[10px] text-zinc-400 text-center">cam: {liveFail}</p>}
             <p data-testid="photo-notice" className="text-[10px] leading-relaxed text-zinc-400 text-center">
               <LegalParts parts={checkoutLegal(lang).photoNotice} lang={lang} />
             </p>

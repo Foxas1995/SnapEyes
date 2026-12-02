@@ -9,7 +9,8 @@
 //   inapp     in Messenger's browser the hint and the close button keep 72 px below the view's top, the shutter 100 px above its bottom
 //   still     where the camera offers photo sizes the page asks the largest up to 4096 px and 12 MP
 //   dark      a fake camera filming black: the second line says it is too dark, the shutter stays usable
-//   off       without ?cam=1 the gold button opens the capture input as before and the camera's chunk is never loaded
+//   off       on a computer and on an iPhone, and on an Android with ?cam=0, the gold button opens the capture input as before and the camera's chunk is never loaded
+//   default   (2026-12-02) an Android without ?cam=1 gets the camera view by itself, with no facts line; a refusal opens the capture input with no grey line
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -52,6 +53,8 @@ const site = await serve(dist, { vercelFile: join(ROOT, 'vercel.json'), handler:
 const origin = `http://127.0.0.1:${site.port}`;
 const chrome = await launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 const waitFor = async (page, expr, ms = 15000) => { const t0 = Date.now(); for (;;) { let v = false; try { v = await page.eval(expr); } catch { /* busy */ } if (v) return true; if (Date.now() - t0 > ms) return false; await sleep(80); } };
+const AND_UA = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const FB_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 [FB_IAB/MESSENGER;FBAV/480.0.0.0;]';
 async function open(url, gum = 'fake', ua = null, size = [390, 844]) {
   const page = await chrome.page({ width: size[0], height: size[1], mobile: true });
@@ -202,14 +205,45 @@ try {
     await page.close();
   }
 
-  // ---- off
-  {
-    const page = await open('/try?lang=lt');
+  // ---- off: a computer (this browser's own user agent), an iPhone, and an Android that said ?cam=0
+  for (const [who, url, ua] of [['a computer', '/try?lang=lt', null], ['an iPhone', '/try?lang=lt', IOS_UA], ['an Android with ?cam=0', '/try?lang=lt&cam=0', AND_UA]]) {
+    const page = await open(url, 'fake', ua);
     await tap(page, 'camera-direct');
     await sleep(800);
     const st = await j(page, "({ view: !!document.querySelector('[data-testid=live-camera]'), clicks: window.__clicks, chunk: performance.getEntriesByType('resource').some((r) => /LiveCamera/.test(r.name)), streams: window.__streams.length, line: !!document.querySelector('[data-testid=cam-fail]') })");
     ok('off', !st.view && st.clicks.length === 1 && st.clicks[0].capture === 'environment' && !st.chunk && st.streams === 0 && !st.line,
-      `without ?cam=1 the gold button opens the capture input and the camera's chunk is never loaded (${JSON.stringify(st)})`);
+      `${who}: the gold button opens the capture input and the camera's chunk is never loaded (${JSON.stringify(st)})`);
+    await page.close();
+  }
+
+  // ---- default (2026-12-02): an Android gets the camera view without ?cam=1, in Chrome and in Facebook's browser, with no facts line; the burst goes out as live
+  for (const [who, ua] of [['Android Chrome', AND_UA], ["Facebook's Android browser", FB_UA]]) {
+    const page = await open('/try?lang=lt', 'fake', ua);
+    const step = await page.eval("[...document.querySelectorAll('[data-testid=capture-guide] li')].map((e) => e.textContent).join(' | ')");
+    await tap(page, 'camera-direct');
+    const opened = await waitFor(page, "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled", 10000);
+    const st = await j(page, "({ facts: !!document.querySelector('[data-testid=live-facts]'), clicks: window.__clicks.length, hint: (document.querySelector('[data-testid=live-camera]') || {}).textContent || '' })");
+    ok('default', opened && !st.facts && st.clicks === 0 && st.hint.includes('Laikykite akį apskritime') && /apie 15\scm/.test(step),
+      `${who} without ?cam=1: the gold button opens the camera view, no facts line, no input opened, the tips say the live distance (${JSON.stringify(st)}; ${step})`);
+    await tap(page, 'live-shutter');
+    const sent = await waitFor(page, "window.__sent.filter((b) => b.device && b.device.source === 'live').length >= 4 && !document.querySelector('[data-testid=live-camera]')", 30000);
+    const caps = await j(page, "window.__sent.map((b) => b.device && b.device.cap && b.device.cap.how)");
+    ok('default', sent && caps.length === 4 && caps.every((h) => h === 'live'), `${who}: one tap sent 4 live pictures (${JSON.stringify(caps)})`);
+    await page.close();
+  }
+  for (const gum of ['deny', 'none']) {
+    const page = await open('/try?lang=lt', gum, AND_UA);
+    await tap(page, 'camera-direct');
+    const got = await waitFor(page, "window.__clicks.some((c) => c.capture === 'environment')", 8000);
+    await sleep(300);
+    const st = await j(page, "({ view: !!document.querySelector('[data-testid=live-camera]'), clicks: window.__clicks.length, alert: [...document.querySelectorAll('[role=alert]')].map((e) => e.textContent).join('|'), line: !!document.querySelector('[data-testid=cam-fail]') })");
+    ok('default', got && !st.view && !st.alert && !st.line && st.clicks === 1,
+      `an Android whose camera is ${gum === 'deny' ? 'refused' : 'missing'}: the capture input opens instead, no view, no error text and no grey line (${JSON.stringify(st)})`);
+    // the second tap goes straight to the capture input
+    await tap(page, 'camera-direct');
+    await sleep(500);
+    const again = await j(page, "({ view: !!document.querySelector('[data-testid=live-camera]'), clicks: window.__clicks.length })");
+    ok('default', !again.view && again.clicks === 2, `the next tap goes straight to the capture input (${JSON.stringify(again)})`);
     await page.close();
   }
 } finally {
@@ -217,5 +251,5 @@ try {
   site.close?.();
 }
 if (problems.length) { console.log(`\nlive camera check FAILED (${problems.length} of ${n}):\n  ${problems.join('\n  ')}`); process.exit(1); }
-console.log(`\nlive camera check ok: ${n} checks (the burst with Chrome's fake camera, the fallback to the capture input, nothing for a page without ?cam=1)`);
+console.log(`\nlive camera check ok: ${n} checks (the burst with Chrome's fake camera, the fallback to the capture input, on by itself on Android, nothing for an iPhone or a computer)`);
 process.exit(0);
