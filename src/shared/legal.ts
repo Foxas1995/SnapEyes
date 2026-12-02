@@ -42,8 +42,10 @@ export type LegalLang = Lang;
  *  business days" and "2 to 9 business days" with four examples. No other sentence of a legal text changed, and the consent version is as it was.
  *  2026-11-25 (the owner's decision): the privacy policy says that the site uses the Meta pixel and reports payments to Meta from the server (a section
  *  "meta", and the sentences that said there were no cookies and no tools of other companies: website, orders, services, retention, storage, and the US
- *  edition's own section), in every language of every edition. The terms, the withdrawal page, the legal notice and the consent version are as they were. */
-export const LEGAL_UPDATED = '2026-11-26';
+ *  edition's own section), in every language of every edition. The terms, the withdrawal page, the legal notice and the consent version are as they were.
+ *  2026-12-02 (the owner's decision): the privacy policy says what the e-mail before the result on the Lithuanian /try and its letters keep (api/_lib/lead.py:
+ *  the sections preview, operations, services, retention, storage and required), in every language of every edition; nothing else moved. */
+export const LEGAL_UPDATED = '2026-12-02';
 
 /** Which edition of the legal texts a market's customers read. "au" (the Australian market, api/_lib/markets.py): the
  *  terms with the Australian Consumer Law ("Your rights in Australia"), prices in A$ without GST, the withdrawal right

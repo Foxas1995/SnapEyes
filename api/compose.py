@@ -679,14 +679,17 @@ def _jpeg(img, q=90):
     return L.pil_to_b64(img, "JPEG", q)
 
 
-def _kept_art(req, jpg, style, n, layout, gate):
+def _kept_art(req, jpg, style, n, layout, gate, metas=()):
     """Keep the large preview a visitor is shown (api/_lib/keep.py): the picture as it goes back, with the style, the eye count, the layout and the set's
     gate beside it. The keeper was made by compose() (none for the owner's lab, the sample eye, a clean render or another size). Returns the event's code."""
     kp = req.get("kp")
     if kp is None:
         return None
     kp.image("art", lambda: KP.b64_bytes(jpg))
-    return kp.done({"outcome": "shown", "style": style, "eyes": n, "layout": layout, "gate": gate, "size": req["size"]})
+    # for the letters (api/_lib/lead.py): which sealed eyes the picture is of, and whether nothing else of the visitor's is in it (no word, no unsealed picture)
+    eids = [m.get("eye_id") if isinstance(m, dict) else None for m in metas]
+    plain = bool(eids) and all(eids) and not (_engine_names(req["names"]) or _engine_date(req["date"]) or _engine_date(req["family"]) or req["title"])
+    return kp.done({"outcome": "shown", "style": style, "eyes": n, "layout": layout, "gate": gate, "size": req["size"], "plain": plain, "eids": eids if plain else None})
 
 
 # ----------------------------------------------------------------------------- the reply's shared parts
@@ -800,7 +803,7 @@ def _one_engine(req, style, n, plains, metas, cat, admin, clean, t0):
     pick_id = cat["pick"]
     jpg = _jpeg(img)
     if not admin:
-        kept = _kept_art(req, jpg, style, n, layout, _gate_code(style, n, metas))
+        kept = _kept_art(req, jpg, style, n, layout, _gate_code(style, n, metas), metas)
         E.record("compose", tiles=1, kept=kept, **_event_fields(req, style, n, layout, word, size, _gate_code(style, n, metas), qa.get("ok"), pick_id,
                                                                opts.get("look"), fallback, clean, cls=_set_cls(metas)))
     return {"ok": True, "style": style, "layout": layout, "layouts": list(layouts), "format": word, "canvas": canvas,
@@ -833,7 +836,7 @@ def _one_legacy(req, style, n, body, opened, metas, cat, admin, clean, t0):
         qa = L.colour_qa("compose", graded=graded)
     jpg = _jpeg(out)
     if not admin:
-        kept = _kept_art(req, jpg, style, n, layout, _gate_code(style, n, metas))
+        kept = _kept_art(req, jpg, style, n, layout, _gate_code(style, n, metas), metas)
         E.record("compose", tiles=1, kept=kept, **_event_fields(req, style, n, layout, fmt, size, _gate_code(style, n, metas), qa.get("ok"), cat["pick"], None, None, clean,
                                                                cls=_set_cls(metas)))
     return {"ok": True, "style": style, "layout": layout, "layouts": list(layouts), "format": fmt,

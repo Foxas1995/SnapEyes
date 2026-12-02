@@ -127,8 +127,9 @@ FIELDS = {
     "hit": {"step": "c", "src": "c", "med": "c", "cmp": "c", "trm": "c", "cnt": "c", "lang": "c", "market": "c", "dev": "c", "br": "c", "cc": "c",
             "took": "n", "eyes": "n", "style": "c"},
     "fb": {"w": "c", "c": "c", "x": "c", "eyes": "n", "txt": "c", "src": "c", "med": "c", "cmp": "c", "trm": "c", "cnt": "c", "lang": "c", "market": "c", "dev": "c", "br": "c", "cc": "c"},
+    "letter": {"what": "c"},       # a letter of api/_lib/lead.py went (l1, l2, l2b, l3, l4, later): a count, nothing of whom it went to (2026-12-02)
 }
-HIT_STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift")      # api/_lib/counter.py STEPS (a test holds the two equal)
+HIT_STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift", "mail", "later", "back")      # api/_lib/counter.py STEPS (a test holds the two equal)
 FB_PLACES = ("result", "retake")                                               # api/_lib/feedback.py PLACES (a test holds the two equal)
 # The events the endpoints write for a visitor's request carry, besides their own fields, where the request came from as codes (api/_lib/counter.py context, put in by record()): the campaign
 # (src, med, cmp, trm, cnt), the device class (dev), the browser family (br), the country (cc) and the page's language and price market. Nothing else of the request.

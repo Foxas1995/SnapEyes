@@ -1745,6 +1745,8 @@ def record_paid(order, rec, sess, source, event_id=None):
             prints.on_paid(order, paid)  # print.json (waiting until the artwork is delivered) and the print index of the daily run
         if paid["livemode"]:
             _mark_sold(order)
+        from . import lead
+        lead.on_paid(paid["email"])        # the reminders to this address stop (api/_lib/lead.py); never raises
         abtest.note_paid(paid)             # the anonymous event of a price experiment's payment, once
         note_checkout("paid", spec, rec, sess)         # the style's own funnel after the preview (api/_lib/events.py kind checkout), once per order
         if withdrawn(order):
@@ -1867,8 +1869,9 @@ def verify_signature(payload, header, secrets_list, now=None, tolerance=WEBHOOK_
 
 
 # ----------------------------------------------------------------------------- email (Resend)
-def send_mail(to, subject, text, idem, html_body=None):
-    """One email through Resend: plain text, and the same content as simple HTML when html_body is given. Returns
+def send_mail(to, subject, text, idem, html_body=None, extra=None, got=None):
+    """One email through Resend: plain text, and the same content as simple HTML when html_body is given. extra: fields of Resend's request besides
+    (headers, attachments, scheduled_at: api/_lib/lead.py alone); got: a dict that gets the email's id. Returns
     "sent", "off" (no key), "bad_address", "transient" (try again later) or "failed" (Resend refused: the domain,
     the key or the request)."""
     key = resend_key()
@@ -1883,6 +1886,8 @@ def send_mail(to, subject, text, idem, html_body=None):
     body = {"from": mail_from(), "to": [to], "subject": subject, "text": text, "reply_to": CONTACT}
     if html_body:
         body["html"] = html_body
+    if extra:
+        body.update({k: v for k, v in extra.items() if k in ("headers", "attachments", "scheduled_at")})
     try:
         r = requests.post(_base("RESEND_API_BASE", RESEND_API) + "/emails", json=body, timeout=t,
                           headers={"Authorization": "Bearer " + key, "Idempotency-Key": idem[:256]})
@@ -1893,9 +1898,28 @@ def send_mail(to, subject, text, idem, html_body=None):
         log(f"mail {idem}: {type(e).__name__}")
         return "failed"
     if r.status_code in (200, 201, 202):
+        if got is not None:
+            try:
+                mid = r.json().get("id")
+                got["id"] = mid if isinstance(mid, str) and re.fullmatch(r"[A-Za-z0-9_-]{4,80}", mid) else None
+            except Exception:  # noqa: the email went all the same
+                pass
         return "sent"
     log(f"mail {idem}: HTTP {r.status_code} {r.text[:200]}")
     return "transient" if r.status_code in (429, 500, 502, 503, 504) else "failed"
+
+
+def cancel_mail(mail_id):
+    """Cancel an email Resend holds for later (send_mail scheduled_at). True when it was cancelled; never raises."""
+    t = min(8.0, L.time_left() - 2.0)
+    if not resend_key() or t < 2.0 or not re.fullmatch(r"[A-Za-z0-9_-]{4,80}", str(mail_id)):
+        return False
+    try:
+        r = requests.post(_base("RESEND_API_BASE", RESEND_API) + f"/emails/{mail_id}/cancel", timeout=t, headers={"Authorization": "Bearer " + resend_key()})
+        return r.status_code in (200, 201, 202)
+    except Exception as e:  # noqa
+        log(f"mail cancel: {type(e).__name__}")
+        return False
 
 
 def claim_once(path, stale=CLAIM_STALE):
@@ -2139,7 +2163,11 @@ def render_mail(blocks, lang, title):
       ("link", url)          a link on its own line
       ("quote", text)        the customer's consent, set off
       ("rule",)              a separator before the attached legal texts
-      ("doc", text)          a legal text as plain text (the build's own line breaks kept)"""
+      ("doc", text)          a legal text as plain text (the build's own line breaks kept)
+    and, for the letters of api/_lib/lead.py:
+      ("pic", cid, alt, url) an inline picture the mail carries as an attachment, with a link on it (the text part has none)
+      ("btn", label, url)    a button with its link
+      ("small", text, label, url)  the quiet last line with the unsubscribe link"""
     esc = lambda s: html.escape(str(s), quote=True)
     t, h = [], []
     after_heading = False
@@ -2168,6 +2196,17 @@ def render_mail(blocks, lang, title):
             part = b[1]
             hp = (f'<div style="white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-size:13px;'
                   f'line-height:1.5;color:#333">{esc(b[1])}</div>')
+        elif kind == "pic":
+            h.append(f'<p style="margin:0 0 12px"><a href="{esc(b[3])}"><img src="cid:{esc(b[1])}" alt="{esc(b[2])}" width="320" '
+                     f'style="display:block;width:320px;max-width:100%;height:auto;border-radius:12px"></a></p>')
+            continue
+        elif kind == "btn":
+            part = f"{b[1]}:\n{b[2]}"
+            hp = (f'<p style="margin:18px 0 18px"><a href="{esc(b[2])}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#d4af37;'
+                  f'color:#1a1a1a;font-weight:bold;text-decoration:none">{esc(b[1])}</a></p>')
+        elif kind == "small":
+            part = f"{b[1]}\n{b[2]}: {b[3]}"
+            hp = (f'<p style="margin:24px 0 0;font-size:12px;color:#777">{esc(b[1])} <a href="{esc(b[3])}" style="color:#777">{esc(b[2])}</a></p>')
         else:
             continue
         if t:

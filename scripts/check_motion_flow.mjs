@@ -722,7 +722,10 @@ async function checkGuide() {
 // The soft photo and the camera-first blur refusal (2026-11-26: src/try/soft.ts, the offer under the retake after the visit's second blur refusal, its line and
 // button and the back camera sentence in eight languages, all in the page's own chunk) moved the base of /try by +1,138 B JS (207,057 to 208,195 B), measured on
 // 981a8d1 against the tree with it (the CSS and /order did not move). A product and words, not motion.
-const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 } };
+// The e-mail before the result on the Lithuanian page (2026-12-02, the owner's decision: src/try/lead.ts, MailGate.tsx and mailCopy.ts, the card of the waiting screen,
+// the gate of the result, the line on a refused photo and the way back by a letter's link, all in the page's own chunk) moved the base of /try by +3,478 B JS (208,475 to
+// 211,953 B), measured on 7f3f796 against the tree with it (the CSS +14 B of both pages and /order -74 B JS are left in the budget). A product, not motion.
+const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 } };
 function firstLoad(page) {
   const html = readFileSync(join(dist, page), 'utf8');
   const seen = new Map();

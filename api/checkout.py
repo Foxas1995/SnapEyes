@@ -104,6 +104,9 @@ POST /api/checkout {addon: {order, key}, print: {product, country}, consent_prin
      Nothing of the order's own checkout is touched: no session of the artwork is closed or made, order.json is not written.
 GET /api/checkout?addon=<session id>&o=<order>&k=<key>: the order page's question after that payment, until the print is on record: {ok, state: paid (with print, the order
      page's print block) | extra | pending | processing | expired | unknown}. A paid session is recorded by this call when the webhook has not arrived yet.
+The e-mail before the result on the Lithuanian /try and its letters (2026-12-02, the owner; api/_lib/lead.py, switch SNAPEYES_LEADS): POST /api/checkout
+     {lead: {do: "start" | "eye" | "art" | "open", ...}, lang, market} stores the e-mail, the sealed eyes and opens a letter's link; GET or POST
+     /api/checkout?unsub=<token> takes an address off the letters and answers a tiny page.
 Every other POST of the site may carry camp too (analyze, deglare, enhance, compose, this route's checkout): iris.run turns it, with the user agent and the country header, into the classes the usage
 events carry (iris.ctx()). The order record keeps the code (checkout.camp, and camp in paid.json) and the Stripe session's metadata `src`, so an order and its revenue are tied to a source.
 The Meta pixel (the owner's decision of 2026-11-25, api/_lib/meta.py): the three checkouts (the artwork, {gift}, {addon}) may carry fbp and fbc, the values of the
@@ -120,6 +123,7 @@ from _lib import abtest
 from _lib import catalogue
 from _lib import counter
 from _lib import feedback
+from _lib import lead
 from _lib import prints
 from _lib import voucher
 from _lib import meta as MC
@@ -241,6 +245,8 @@ def checkout(body):
         return counter.hit(body)
     if "feedback" in body:       # the feedback box of /try: six chips and an optional text, no order, no Stripe, always answered 200 (api/_lib/feedback.py)
         return feedback.submit(body)
+    if "lead" in body:           # the e-mail before the result on the Lithuanian /try (api/_lib/lead.py): no order, no Stripe
+        return lead.submit(body)
     if "gift" in body:           # a gift voucher's payment page (api/_lib/voucher.py): no order
         return voucher.buy(body)
     if "addon" in body:          # a print for an order that is paid and delivered (api/_lib/prints.py addon_buy): a payment page of its own, nothing of the order's checkout below
@@ -366,8 +372,15 @@ def checkout(body):
     return out
 
 
+def _unsub(req):
+    """The token of /api/checkout?unsub=<token> (a letter's unsubscribe link, api/_lib/lead.py), or None."""
+    return (parse_qs(urlsplit(getattr(req, "path", "") or "").query).get("unsub") or [None])[0]
+
+
 def handle_get(req):
     q = {k: v[0] for k, v in parse_qs(urlsplit(getattr(req, "path", "") or "").query).items() if v}
+    if "unsub" in q:
+        return lead.serve_unsub(req, q["unsub"])
     if "voucher" in q:
         # the checkout's look at a typed gift voucher code (api/_lib/voucher.py check)
         return pay.serve(req, "voucher", lambda body: voucher.check(q["voucher"], q.get("m"), q.get("o"), q.get("u")), gate=False)
@@ -383,6 +396,8 @@ def handle_get(req):
 
 
 def handle_post(req):
+    if _unsub(req) is not None:          # a mail program's one-click button posts a form here (RFC 8058): its own signed token, not the page's gates
+        return lead.serve_unsub(req, _unsub(req))
     pay.serve(req, "checkout", checkout)
 
 

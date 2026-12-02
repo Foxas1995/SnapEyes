@@ -180,7 +180,13 @@ const PRINT_TIMES = { js: 775 + 782, css: 0 };
 // two cookie values a checkout sends). What every visitor of the landing loads moved by +7 B (the names of chunks in import lists) and is held to the budget.
 // Re-measure it when those texts or the module change: build both trees, gzip each chunk, take the differences named here.
 const PIXEL = { js: 14225 + 1459 + 46, css: 0 };
-const BASE = { js: MOTIONLESS.js + INTEGRATION.js + TOOLS.js + PHONE.js + COUNTER.js + LEGAL_TEXT.js + ADMIN_VIEWS.js + FEEDBACK.js + GUIDE.js + BRAND.js + PALETTE.js + GLOBE.js + HR.js + PRINTS.js + VOUCHERS.js + LANGS3.js + PRINT_LATER.js + LANDING_PRINTS.js + BLOCK.js + PRINTS2.js + PRINT_TIMES.js + PIXEL.js, css: MOTIONLESS.css + INTEGRATION.css + TOOLS.css + PHONE.css + COUNTER.css + ADMIN_VIEWS.css + FEEDBACK.css + GUIDE.css + BRAND.css + PALETTE.css + GLOBE.css + HR.css + PRINTS.css + VOUCHERS.css + LANGS3.css + PRINT_LATER.css + LANDING_PRINTS.css + BLOCK.css + PRINTS2.css + PRINT_TIMES.css + PIXEL.css };
+// The e-mail before the result on the Lithuanian /try (the owner's decision of 2026-12-02: src/try/lead.ts, src/try/MailGate.tsx, in the chunk of /try, left out here;
+// the privacy policy's paragraphs about it in eight languages) is a product and its legal text, not motion, and the landing loads none of it. LEAD is only the legal
+// pages' entry (main-*.js 206,492 to 213,166 B, +6,674 B), measured per chunk, gzip level 6, on the tree with it against its parent (7f3f796). Everything else this
+// script counts moved by +134 B of JavaScript (the chunks /try, /order and the gift page share, regrouped, and the names in import lists) and +14 B of CSS (the
+// utilities of the card and the field in the tools' stylesheet), held to the budget. Re-measure it when those texts change.
+const LEAD = { js: 6674, css: 0 };
+const BASE = { js: MOTIONLESS.js + INTEGRATION.js + TOOLS.js + PHONE.js + COUNTER.js + LEGAL_TEXT.js + ADMIN_VIEWS.js + FEEDBACK.js + GUIDE.js + BRAND.js + PALETTE.js + GLOBE.js + HR.js + PRINTS.js + VOUCHERS.js + LANGS3.js + PRINT_LATER.js + LANDING_PRINTS.js + BLOCK.js + PRINTS2.js + PRINT_TIMES.js + PIXEL.js + LEAD.js, css: MOTIONLESS.css + INTEGRATION.css + TOOLS.css + PHONE.css + COUNTER.css + ADMIN_VIEWS.css + FEEDBACK.css + GUIDE.css + BRAND.css + PALETTE.css + GLOBE.css + HR.css + PRINTS.css + VOUCHERS.css + LANGS3.css + PRINT_LATER.css + LANDING_PRINTS.css + BLOCK.css + PRINTS2.css + PRINT_TIMES.css + PIXEL.css };
 const BUDGET = { js: 6000, css: 7000 };
 const HARD = { js: 8000, css: 7500 };
 const OTHER_PAGES = /^(try|order|admin|gift|terms|privacy|imprint|withdrawal)(-|\.)/;

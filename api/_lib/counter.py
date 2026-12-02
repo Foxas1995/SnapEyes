@@ -37,7 +37,7 @@ _UTM = {"utm_source": "src", "utm_medium": "med", "utm_campaign": "cmp", "utm_te
 PARTS = ("src", "med", "cmp", "trm", "cnt")        # utm_source, utm_medium, utm_campaign, utm_term (the ad set), utm_content (the advertisement)
 LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv")
 MARKETS = ("eu", "lt", "hu", "au", "us", "uk", "hr")  # api/_lib/markets.py keys; a copy so that this file imports nothing (a test holds the two equal)
-STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift")     # soft_*: /try offered a soft photo, and it was gone on with (2026-11-26)
+STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift", "mail", "later", "back")     # soft_*: /try offered a soft photo, and it was gone on with (2026-11-26); mail, later, back: an e-mail given before the result, after a refused photo, a visit by a letter's link (2026-12-02, api/_lib/lead.py)
 REFERRERS = ("facebook", "instagram", "tiktok", "google", "direct", "other")
 TOOK_MAX_MS = 900_000       # a client measured time to a preview above fifteen minutes is not a time
 BEACON_WAIT = 0.6           # seconds a beacon waits for its event to be written
@@ -178,7 +178,7 @@ def context(req, body):
         b = body if isinstance(body, dict) else {}
         return {"camp": parse(b.get("camp")), "dev": dev, "br": br, "bot": bot, "cc": country(get("x-vercel-ip-country")),
                 "lang": _one(b.get("lang"), LANGS), "market": _one(b.get("market"), MARKETS),
-                "tag": _tag(req) if ("hit" in b or "feedback" in b) else None}
+                "tag": _tag(req) if ("hit" in b or "feedback" in b or "lead" in b) else None}
     except Exception:  # noqa: the context is a convenience; a request never fails for it
         return None
 

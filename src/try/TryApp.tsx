@@ -47,6 +47,9 @@ import { STYLES as REGISTRY, isStyle } from '../shared/styles';
 import { BrandPicture } from '../shared/BrandLogo';
 import { LegalParts } from '../shared/LegalLinks';
 import { NO_SAVE } from './noSave';
+import { GatedResult, LaterLine, MailCard, ReturnNote, useLead } from './MailGate';
+import { type Opened, eyeOf, noteLeads } from './lead';
+import { MAIL } from './mailCopy';
 import { parseReveal } from '../reveal/revealMath';
 import { type Cap, type LiveFail, BURST, LIVE_DONE_MS, VIDEO, camMode, liveSupported } from './livecam/logic';
 import { wideFrame, type WideFrame } from '../reveal/wideFrame';
@@ -401,6 +404,7 @@ export const TryApp: React.FC = () => {
         if (!alive) return;
         noteCounter(h.counter);        // the anonymous counter (src/shared/counter.ts) sends its beacons only when the server says it counts
         noteFeedback(h.feedback);      // the feedback box (src/shared/feedback.ts) is shown only when the server says it keeps the answers
+        noteLeads(h.leads);            // the e-mail before the result, the Lithuanian page alone (src/try/lead.ts): asked for only when the server takes it
         setStorageOn(!!h.blob_store);
         // live payments only with the delivery email: it carries the confirmation of the withdrawal waiver that the
         // law asks for (src/shared/legal.ts), so a live key without Resend sells nothing yet. Test mode may try it.
@@ -919,6 +923,19 @@ export const TryApp: React.FC = () => {
   });
   const { catalog, art, style } = previews;
   const selectedTile = previews.selected;
+
+  // the e-mail before the result and the way back by a letter's link (the Lithuanian page alone, the owner's decision of 2026-12-02: ./MailGate.tsx)
+  const onOpened = async (o: Opened) => {
+    const list: Eye[] = [];
+    for (const e of o.eyes.slice(0, MAX_EYES)) list.push(eyeOf(e, newEyeId(), await thumbOf(e.image), T.lang));
+    if (eyesRef.current.length) return;
+    if (isStyle(o.style)) setWant(o.style);
+    if (o.layout) setLayoutWant(o.layout);
+    commitEyes(list); setSelectedId(list[0]?.id ?? null);
+    setStep('result'); toTop();
+  };
+  const lead = useLead({ lang, eyes, art, style, restored: RESTORED.length > 0, onOpened });
+  const gatedEye = lead.asking ? eyes.find((e) => e.id === selectedId && !e.sample) ?? eyes.find((e) => !e.sample) : undefined;
   const wordProblems = problems(namesList, date, family);
 
   // a preview was made: once per visitor and price experiment the server hears it (anonymously; src/shared/pricing.ts)
@@ -939,7 +956,7 @@ export const TryApp: React.FC = () => {
   const buying = buyState({ n: eyes.length, tiles: catalog?.tiles ?? [], selected: selectedTile, look: lookNow });
   // the anonymous counter: the buy card showed that this cannot be bought yet (ordering is not open, or the style or the number of eyes opens soon), once per page load
   const soonRef = useRef(false);
-  const buyClosed = step === 'result' && eyes.some((e) => !e.sample) && ordering !== null && (buying.kind === 'soon' || buying.kind === 'countSoon' || (buying.kind === 'normal' && !ordering.open));
+  const buyClosed = step === 'result' && !gatedEye && eyes.some((e) => !e.sample) && ordering !== null && (buying.kind === 'soon' || buying.kind === 'countSoon' || (buying.kind === 'normal' && !ordering.open));
   useEffect(() => {
     if (buyClosed && !soonRef.current) { soonRef.current = true; count('soon', T.lang, currentMarket(), { eyes: eyes.length, ...(style ? { style } : {}) }); }
   }, [buyClosed, eyes.length, style]);
@@ -1163,7 +1180,8 @@ export const TryApp: React.FC = () => {
         <input ref={galleryRef} type="file" accept="image/*" multiple className="hidden"
           onChange={(e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; if (fs.length) onFiles(fs); }} />
 
-        {step === 'capture' && (
+        {step === 'capture' && lead.back && <ReturnNote state={lead.back} />}
+        {step === 'capture' && lead.back !== 'opening' && (
           <section className={`flex flex-col gap-5${stepped ? ' fx-step' : ''}`}>
             {adding ? (
               <div className="text-center mt-2">
@@ -1261,7 +1279,7 @@ export const TryApp: React.FC = () => {
         {step === 'quality' && analysis?.quality && shots.length > 0 && (
           <>
             <ShotCollector shots={shots} t={targetsOf(analysis)} note={shotNote} onTakeAnother={takeAnother} enter={stepped}
-              canUse={usable(analysis)} soft={softOffer ? <SoftOffer onGo={goSoft} /> : null}
+              canUse={usable(analysis)} soft={<>{softOffer && <SoftOffer onGo={goSoft} />}{!usable(analysis) && <LaterLine lang={lang} />}</>}
               onContinue={() => imgRef.current && process(imgRef.current, analysis)} onStartOver={retake} />
             {backLink && <div className="flex justify-center mt-4">{backLink}</div>}
           </>
@@ -1291,6 +1309,7 @@ export const TryApp: React.FC = () => {
               )}
             </div>
             {softOffer && <SoftOffer onGo={goSoft} />}
+            {!usable(analysis) && <LaterLine lang={lang} />}
             </>)}
             {backLink}
           </section>
@@ -1301,6 +1320,8 @@ export const TryApp: React.FC = () => {
             caption={working.sample ? T.working.sampleCaption : undefined} enter={stepped}
             note={calmNote(analysis?.quality) ?? undefined} />
         )}
+        {step === 'processing' && !working.sample && lead.asking && <div className="mb-6"><MailCard button={MAIL.save} onGive={lead.give} /></div>}
+        {step === 'processing' && lead.thanked && !eyes.length && <p role="status" data-testid="mail-thanks" className="mb-6 text-center text-sm text-zinc-200">{MAIL.thanks}</p>}
         {/* finished artworks while the page waits (the owner, 2026-11-26): one element for both waiting steps, so the show goes on from analysing to restoring;
             under the progress, its square shrinks on a short screen so the heading and the progress stay on the first screen */}
         {(step === 'analyzing' || step === 'processing') && <Slideshow size="min(84vw, 320px, max(140px, calc(100svh - 520px)))" />}
@@ -1311,7 +1332,8 @@ export const TryApp: React.FC = () => {
           </p>
         )}
 
-        {step === 'result' && eyes.length > 0 && (
+        {step === 'result' && gatedEye && <GatedResult eye={gatedEye} enter={stepped} onGive={lead.give} />}
+        {step === 'result' && eyes.length > 0 && !gatedEye && (
           <ResultView
             eyes={eyes} selectedId={selectedId} onSelect={setSelectedId} onRemove={removeEye} onRetake={retakeEye} onAdd={addEye} onMove={moveEye} onCentre={centreEye}
             art={art} staleArt={previews.staleArt} composeError={previews.composeError} onRetryCompose={previews.retryCompose}
