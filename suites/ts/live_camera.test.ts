@@ -22,21 +22,27 @@ export async function run(): Promise<Row[]> {
   check('the owner\'s test switch: on only with ?cam=1, kept for the tab in sessionStorage, ?cam=0 turns it off (kept too), and nobody else gets it',
     on1 && kept && !off && !after && !camOn('', mem()) && !camOn('?cam=2', mem()) && camOn('?cam=1', null) && s1.m.get(CAM_KEY) === '0',
     JSON.stringify([on1, kept, off, after]));
-  // 2026-12-02 (the owner: "turn our camera on for everybody"): Android gets the live camera without asking; iPhones and computers keep the capture input
+  // 2026-12-02 (the owner: "turn our camera on for everybody", then "turn it on for the iPhone too"): Android and iPhones get the live camera without asking;
+  // computers and iPads (whose address says Macintosh) keep the capture input
   const AND = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
   const AND_FB = 'Mozilla/5.0 (Linux; Android 13; SM-S918B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/118.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/430.0.0.31.108;]';
   const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
   const WIN = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-  check('the default: Android (Chrome and Facebook\'s browser) gets the live camera without asking, iPhones and computers do not',
-    camDefault(AND) && camDefault(AND_FB) && !camDefault(IOS) && !camDefault(WIN) && !camDefault('')
-      && camMode('?lang=lt', mem(), AND) === 'on' && camMode('', mem(), AND_FB) === 'on' && camMode('', mem(), IOS) === 'off' && camMode('', mem(), WIN) === 'off' && camMode('', null, AND) === 'on');
+  const IOS_FB = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/21F90 [FBAN/FBIOS;FBAV/470.0.0.30.109;FBDV/iPhone15,2;]';
+  const IOS_CHROME = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1';
+  const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15';
+  check('the default: Android and iPhones (their own browsers and Facebook\'s) get the live camera without asking, computers and iPads do not',
+    camDefault(AND) && camDefault(AND_FB) && camDefault(IOS) && camDefault(IOS_FB) && camDefault(IOS_CHROME) && !camDefault(WIN) && !camDefault(IPAD) && !camDefault('')
+      && camMode('?lang=lt', mem(), AND) === 'on' && camMode('', mem(), AND_FB) === 'on' && camMode('', mem(), IOS) === 'on' && camMode('?lang=lt', mem(), IOS_FB) === 'on'
+      && camMode('', mem(), WIN) === 'off' && camMode('', mem(), IPAD) === 'off' && camMode('', null, AND) === 'on' && camMode('', null, IOS) === 'on');
   const s2 = mem();
-  const m = [camMode('?cam=0', s2, AND), camMode('?lang=lt', s2, AND), camMode('?cam=1', s2, AND), camMode('', s2, AND), camMode('?cam=1', mem(), IOS), camMode('?cam=1', mem(), WIN), camMode('?cam=2', mem(), AND)];
-  check('the address wins over the default and the tab keeps it: ?cam=0 turns an Android off, ?cam=1 is the owner\'s test on any device',
-    m.join() === 'off,off,test,test,test,test,on', m.join());
+  const m = [camMode('?cam=0', s2, AND), camMode('?lang=lt', s2, AND), camMode('?cam=1', s2, AND), camMode('', s2, AND), camMode('?cam=1', mem(), IOS), camMode('?cam=1', mem(), WIN), camMode('?cam=2', mem(), AND),
+    camMode('?cam=0', mem(), IOS)];
+  check('the address wins over the default and the tab keeps it: ?cam=0 turns an Android or an iPhone off, ?cam=1 is the owner\'s test on any device',
+    m.join() === 'off,off,test,test,test,test,on,off', m.join());
   const throwing = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); }, removeItem: () => { throw new Error('x'); } };
   check('a storage that throws (a private window) still follows the address and the default',
-    camOn('?cam=1', throwing) && !camOn('', throwing) && camMode('', throwing, AND) === 'on' && camMode('?cam=0', throwing, AND) === 'off' && camMode('', throwing, IOS) === 'off');
+    camOn('?cam=1', throwing) && !camOn('', throwing) && camMode('', throwing, AND) === 'on' && camMode('?cam=0', throwing, AND) === 'off' && camMode('', throwing, IOS) === 'on' && camMode('', throwing, WIN) === 'off');
 
   check('the browser can try only with getUserMedia on a secure page',
     liveSupported({ mediaDevices: { getUserMedia: () => 0 } }, true) && !liveSupported({ mediaDevices: { getUserMedia: () => 0 } }, false)

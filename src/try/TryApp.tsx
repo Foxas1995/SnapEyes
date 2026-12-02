@@ -64,7 +64,7 @@ const ANALYZE_CONCURRENCY = 3;
 
 // The owner's capture study (?study=1): two questions after each analysed shot, sent with the next analyze.
 const STUDY = typeof window !== 'undefined' && studyOn(window.location.search);
-// the live camera inside the page (2026-11-26; since 2026-12-02 on for Android without asking, the owner's word; ?cam=1 is his test with its two grey lines,
+// the live camera inside the page (2026-11-26; since 2026-12-02 on for Android and iPhones without asking, the owner's word; ?cam=1 is his test with its two grey lines,
 // ?cam=0 turns it off for the tab; iPhones and computers keep the capture input): a chunk of its own, so the page of everybody else does not grow (src/try/livecam)
 const CAM_MODE = typeof window !== 'undefined'
   ? camMode(window.location.search, (() => { try { return window.sessionStorage; } catch { return null; } })(), (() => { try { return navigator.userAgent || ''; } catch { return ''; } })())

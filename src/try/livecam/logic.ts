@@ -1,7 +1,7 @@
 // The live camera inside /try (2026-11-26, the owner: "everything must happen in the page", and can the page's photo be as good as the phone
 // camera's?). Hidden behind ?cam=1 until the owner has tried it on his own phones. This file is the pure part (no DOM, no React), so the ts
 // tests can hold it: when the camera is on, which zoom we use, how a failure is classed, the anonymous codes the 'photo' beacon and the
-// analysis carry, and the plain line the owner reads on the camera view. Since 2026-12-02 it is on for Android without asking (camMode); ?cam=1 is the owner's test.
+// analysis carry, and the plain line the owner reads on the camera view. Since 2026-12-02 it is on for Android and iPhones without asking (camMode); ?cam=1 is the owner's test.
 
 /** How the photo reached the page: our own live camera, the phone's camera through the capture input, or the gallery. */
 export type How = 'live' | 'native' | 'gallery';
@@ -88,9 +88,10 @@ function camChoice(search: string, store: KV | null): '1' | '0' | null {
 }
 
 /** Who gets the live camera without asking (2026-12-02, the owner: "turn our camera on for everybody"): Android phones and tablets, where he tried it
- *  himself (Chrome and Messenger's browser). Not iPhones (never tried on one: no stills there, only frames of the video, and no close-up lens switch as in
- *  the phone's own camera) and not computers (a webcam is no camera for an iris): they keep the capture input. */
-export const camDefault = (ua: string): boolean => /Android/i.test(ua);
+ *  himself (Chrome and Messenger's browser), and, the same day on his word ("turn it on for the iPhone too"), iPhones, where nobody has tried it yet: no
+ *  stills there, only frames of the video, and no close-up lens switch as in the phone's own camera, so the admin's "Kaip nufotografuota" is read by
+ *  device on 2026-12-05. Not computers (a webcam is no camera for an iris) and not iPads (their address says Macintosh): they keep the capture input. */
+export const camDefault = (ua: string): boolean => /Android|iPhone/i.test(ua);
 
 /** The live camera for this page: 'test' (?cam=1, with the owner's lines), 'on' (the default of this device), 'off' (?cam=0, or a device without the default). */
 export function camMode(search: string, store: KV | null, ua: string): 'test' | 'on' | 'off' {
