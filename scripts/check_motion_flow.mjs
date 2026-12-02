@@ -278,6 +278,8 @@ async function checkTryWithMotion() {
   const first_ = byColour.get(withImg[0][1].border), end_ = byColour.get(withImg.at(-1)[1].border), warmest = rgba.reduce((m, p) => (p[0] - p[2] > m[0] - m[2] ? p : m), rgba[0]);
   expect('aperture', first_ && end_ && Math.abs(first_[3] - end_[3]) <= 1 && Math.abs(first_[0] - end_[0]) <= 2 && warmest[3] > first_[3] + 20 && warmest[0] - warmest[2] > 40 && warmest[3] <= 0.30 * 255, `the border: start ${first_}, end ${end_}, warmest ${warmest}`, 'the frame\'s border warms (to the gold ring colour, alpha at most .28) while it opens and is back at rest at the end');
   // the slider: once, from 92 to 50
+  await page.eval(`document.querySelector('.cursor-ew-resize').scrollIntoView({ block: 'center' })`);   // since 2026-12-02 it is under the styles, and it waits for the customer
+  await sleep(2400);
   const sl = await page.eval(`(() => { const s = document.querySelector('.cursor-ew-resize'); return s ? s.querySelectorAll('img')[1].style.clipPath : null; })()`);
   expect('aperture', sl === 'inset(0px 0px 0px 50%)' || sl === 'inset(0 0 0 50%)', `the plain slider after its one sweep rests at 50: ${sl}`, 'the plain slider has swept once (92 to 50) and rests at 50');
   // a second style: crossfade, no aperture
@@ -386,9 +388,17 @@ async function checkSlider() {
     expect('slider', came, `${label}: the slider did not come`);
     if (!came) { await page.close(); continue; }
     const geo = JSON.parse(await page.eval(`JSON.stringify((() => { const r = document.querySelector('.cursor-ew-resize').getBoundingClientRect(); return { h: Math.round(r.height), top: Math.round(r.top), vh: innerHeight }; })())`));
-    await sleep(2400);   // 400 ms to wait, 1 s to sweep, and a margin
-    const at = pct(await page.eval(CLIP));
-    if (atOnce) expect('slider', at === 50, `${label} (${w}x${h}, slider ${geo.h} px tall, its top at ${geo.top}, window ${geo.vh}): the handle is at ${at} 2.4 s after the slider came, with no scrolling`, `${label} (${w}x${h}, slider ${geo.h} px in a window ${geo.vh} px tall): it sweeps by itself and rests at 50`);
+    await sleep(2400);
+    // 2026-12-02 (the owner's order of the result screen): the artwork, the price and the styles come before the slider, so no window has it at once: it waits at 92, and
+    // sweeps when the customer comes to it (until then `atOnce` windows swept by themselves; there the sweep is now asked for within 2.4 s of the scroll)
+    const waits = pct(await page.eval(CLIP));
+    expect('slider', geo.top >= geo.vh && waits === 92, `${label} (${w}x${h}): the slider's top is at ${geo.top} of a window ${geo.vh} px tall and its handle at ${waits} before anybody came to it`, `${label} (${w}x${h}): the slider is under the first screen and waits at 92`);
+    if (atOnce) {
+      await page.eval(`document.querySelector('.cursor-ew-resize').scrollIntoView({ block: 'center' })`);
+      await sleep(2400);   // 400 ms to wait, 1 s to sweep, and a margin
+      const at = pct(await page.eval(CLIP));
+      expect('slider', at === 50, `${label} (${w}x${h}, slider ${geo.h} px tall, window ${geo.vh}): the handle is at ${at} 2.4 s after the slider was scrolled to`, `${label} (${w}x${h}, slider ${geo.h} px in a window ${geo.vh} px tall): once the customer comes to it, it sweeps and rests at 50`);
+    }
     // the customer scrolls the slider into the middle of the window and looks at it: it rests at 50 (it never stays at 92)
     await page.eval(`document.querySelector('.cursor-ew-resize').scrollIntoView({ block: 'center' })`);
     const rests = await waitFor(page, `(() => { const s = document.querySelector('.cursor-ew-resize'); return !!s && /(^|[^0-9.])50%/.test(s.querySelectorAll('img')[1].style.clipPath); })()`, 6000, 100);
@@ -417,6 +427,7 @@ async function checkSlider() {
     const page = await open('/try?lang=en', { width: 375, height: 220 });
     await walkTry(page, 'result');
     expect('slider', await waitFor(page, "!!document.querySelector('.cursor-ew-resize')", 40000, 50), 'the small window: the slider did not come');
+    await page.eval(`window.scrollTo(0, Math.round(document.querySelector('.cursor-ew-resize').getBoundingClientRect().top + scrollY) - 110)`);   // about 110 px of it are in the window (2026-12-02: it is far down the page now)
     await sleep(300);
     const small = pct(await page.eval(CLIP));
     await page.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
@@ -722,7 +733,11 @@ async function checkGuide() {
 // The soft photo and the camera-first blur refusal (2026-11-26: src/try/soft.ts, the offer under the retake after the visit's second blur refusal, its line and
 // button and the back camera sentence in eight languages, all in the page's own chunk) moved the base of /try by +1,138 B JS (207,057 to 208,195 B), measured on
 // 981a8d1 against the tree with it (the CSS and /order did not move). A product and words, not motion.
-const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 } };
+// The pages an advertisement leads to (2026-12-02, the owner: the picture pair of the first screen, the price and the pay button right under the artwork with the bar that
+// holds them, PayBar of src/try/BuyCard.tsx, the artwork on a wall, the tips that agree with the live camera, their words in eight languages) moved the base of /try by
+// +2,527 B JS (208,475 to 211,002 B) and of both pages by +71 B CSS (14,592 to 14,663 B), measured on 7f3f796 against the tree with it (/order -3 B JS, left in the
+// budget). A product and words, not motion.
+const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 2527, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 } };
 function firstLoad(page) {
   const html = readFileSync(join(dist, page), 'utf8');
   const seen = new Map();

@@ -18,6 +18,7 @@ import { quotaOf, type Quota } from './quota';
 import { Working } from './Working';
 import { Slideshow, analyzeSent } from './Slideshow';
 import { GuideVideo } from '../shared/GuideVideo';
+import { EyePair } from '../shared/EyePair';
 import { usePreviews } from './usePreviews';
 import { sendHelp } from './composeApi';
 import { type Opts, type ServerTile, NO_OPTS, advisoryEyes, buyState, lookOf, retakeView, showsPrice } from './picker';
@@ -25,9 +26,9 @@ import type { PickerModel } from './StylePicker';
 import type { WordsModel } from './Words';
 import { DATE_MAX, FAMILY_MAX, NAME_MAX, drawsFamilyName, namesFromWire, namesOf, problems, typed, wireNames } from './names';
 import { StudyCard } from './StudyCard';
-import { RetakeGuide } from './RetakeGuide';
+import { RetakeGuide, ZOOM_WORDS } from './RetakeGuide';
 import { type SoftPick, isBlur, keepSoft, offerSoft, softAnalysis } from './soft';
-import { BuyCard, type Ordering } from './BuyCard';
+import { BuyCard, VoucherRow, type Ordering } from './BuyCard';
 import type { GiftApplied } from './GiftField';
 import {
   type CheckoutError, type CheckoutOutcome, type CheckoutStep, type OrderRef, type Snapshot, TICKET_MARGIN_MS, TICKET_MS,
@@ -832,7 +833,7 @@ export const TryApp: React.FC = () => {
     // model would invent the iris. No ticket either.
     const block = blockOf(a);
     if (block) {
-      setError(block.error);
+      setError(camHere && ZOOM_WORDS.test(block.error) ? block.title : block.error);
       setStep('quality'); return;
     }
     const replaceId = replacingRef.current && eyesRef.current.some((x) => x.id === replacingRef.current) ? replacingRef.current : null;
@@ -1045,8 +1046,8 @@ export const TryApp: React.FC = () => {
     if (s.kind === 'upload') return T.buy.steps.upload(s.i, s.n);
     return T.buy.steps[s.kind];
   };
-  const purchase = (
-    <BuyCard
+  const card = (Card: typeof BuyCard) => (
+    <Card
       eyes={eyes} style={style ?? ''} styleName={selectedTile?.name ?? style ?? ''} ordering={ordering}
       preview={art ? 'ready' : previews.composeError !== null ? 'failed' : 'composing'}
       state={buying} loading={!catalog && !previews.catalogError}
@@ -1056,10 +1057,12 @@ export const TryApp: React.FC = () => {
       waiver={waiver} onWaiver={setWaiver}
       gift={gift} onGift={(g) => { setGift(g); setBuy((b) => (b.error === 'voucher' ? { ...b, error: null } : b)); }} giftOrder={orderRef?.order ?? null}
       busy={buy.busy} step={stepText(buy.step)} error={buy.error ? T.buy.errors[buy.error] : null}
-      priceNote={priceNote}
+      priceNote={priceNote} thumb={(art ?? previews.staleArt)?.src}
       onBuy={onBuy} />
   );
 
+  // the live camera is the way to take the photo here (it has not given way to the phone's own): what the page says of zoom and distance follows it (2026-12-02)
+  const camHere = CAM && !liveFail;
   const adding = eyes.length > 0;   // the capture screens are for eye n + 1 of an artwork that already exists
   const replaceNo = replacing ? eyes.findIndex((e) => e.id === replacing) + 1 : 0;   // 0: not retaking an eye
   // The AI-generated sample is a demo for someone without a photo at hand. It is never offered once a real
@@ -1185,34 +1188,9 @@ export const TryApp: React.FC = () => {
               </div>
             )}
 
-            {/* the guide video (2026-10-22, the owner: "make something like irisblink ... the clearer the better"): our own animation in the page's language, the
-                square cut the landing shows too (one file, cached for both; the 9:16 cut is for phones full screen and social posts). At most 40 percent of the
-                window tall, so the steps and the photo button stay on the first screen of a 412 x 915 phone; it loads and plays only on screen (src/shared/GuideVideo.tsx) */}
-            <GuideVideo key={lang} src={`/assets/howto/howto-11-${lang}.mp4`} poster={`/assets/howto/howto-11-${lang}.jpg`} w={720} h={720}
-              play={T.capture.videoPlay} pause={T.capture.videoPause} className="mx-auto rounded-2xl overflow-hidden border border-white/10"
-              style={{ width: 'min(100%, 40vh, calc(100vh - 400px))' }} />{/* 2026-11-25: the line about the phone's own camera stands above the gold button, the guide is at most
-                36 percent of the window tall (40 before) and on a screen under about 600 px less still (the button stays on the first screen of a 320 x 568 phone, check:polish fold)
-                2026-11-26: on a phone the four steps come after the buttons, so the gold button and the quiet row are on the first screen of 360 x 740, 390 x 844 and 412 x 915 */}
-
-            {/* on a phone (under 768 px wide, since 2026-11-26: the buttons on the first screen of 360 x 740, 390 x 844 and 412 x 915) and on a short screen (under
-                820 px tall) the steps come after the buttons: the way to take the photo is on the first screen, the steps are one scroll away (QA of 2026-10-20: at 360 x 740 the button was below the fold) */}
-            {/* the four steps, one line each (the video shows them); the open eye, the 3-5 shots and the pair are one tap away in a closed disclosure (the owner, 2026-10-20: "a lot of text before the photo") */}
-            <div data-testid="capture-guide" className="max-md:order-last [@media(max-height:820px)]:order-last bg-[#0b0e17] border border-white/10 rounded-2xl p-4 text-sm text-zinc-300 flex flex-col gap-2">
-              <ol className="flex flex-col gap-2">
-                {(CAM ? T.capture.steps.map((s, i) => (i === 1 ? T.capture.liveStep : s)) : T.capture.steps).map((s, i) => (
-                  <li key={i}><span className="text-gold font-bold">{i + 1}.</span> {s}</li>
-                ))}
-              </ol>
-              {/* the browser's own disclosure triangle: no stylesheet rule of its own (the landing's CSS budget is shared with the tools) */}
-              <details data-testid="more-tips" className="border-t border-white/10 text-xs">
-                <summary className="cursor-pointer py-3 min-h-[44px] font-semibold text-zinc-200">{T.capture.moreTips}</summary>
-                <div className="flex flex-col gap-2 pb-1">
-                  <p>{T.capture.cameraTip}</p>
-                  <p><span className="text-gold font-bold">{T.capture.stepsOpen}</span>{T.capture.stepsOpenMore}</p>
-                  <p><span className="text-gold font-bold">{T.capture.stepsShots}</span>{T.capture.stepsShotsMore}</p>
-                </div>
-              </details>
-            </div>
+            {/* what one gets, before how to do it (src/shared/EyePair.tsx): only for a visitor's first eye. The width keeps the gold button and the quiet row on the first screen
+                (check:polish fold, 390 x 660 is an in-app browser) */}
+            {!adding && <EyePair photo={T.capture.pairPhoto} art={T.capture.pairArt} style={{ width: 'min(100%, 30rem, calc((100vh - 430px) * 1.65))' }} />}
 
             {/* which button comes first: 2026-11-25, the owner: the gallery first, because the same eye taken with the page's camera button (the phone's reduced
                 capture mode of capture="environment") came out visibly softer than with the phone's own camera app, and a grey line asked for that app first.
@@ -1251,6 +1229,34 @@ export const TryApp: React.FC = () => {
             </label>
             )}
             {backLink}
+
+            {/* the guide comes after the buttons everywhere (2026-12-02, the owner: the first screen taught how to photograph and never showed what one gets): the pair
+                leads, the buttons follow, the video and the steps are under them. Where the live camera is on there is no video: its film says 2x and 10 cm, while our
+                camera zooms by itself and wants about 15 cm, so nothing here says 2x or 10 cm (the steps' second line is liveStep, the camera tip stays away) */}
+            {/* the guide video (2026-10-22, the owner: "make something like irisblink ... the clearer the better"): our own animation in the page's language, the
+                square cut the landing shows too (one file, cached for both; the 9:16 cut is for phones full screen and social posts); it loads and plays only on screen
+                (src/shared/GuideVideo.tsx), at most 40 percent of the window tall */}
+            {!camHere && <GuideVideo key={lang} src={`/assets/howto/howto-11-${lang}.mp4`} poster={`/assets/howto/howto-11-${lang}.jpg`} w={720} h={720}
+              play={T.capture.videoPlay} pause={T.capture.videoPause} className="mx-auto rounded-2xl overflow-hidden border border-white/10"
+              style={{ width: 'min(100%, 40vh)' }} />}
+
+            {/* the four steps, one line each (the video shows them); the open eye, the 3-5 shots and the pair are one tap away in a closed disclosure (the owner, 2026-10-20: "a lot of text before the photo") */}
+            <div data-testid="capture-guide" className="bg-[#0b0e17] border border-white/10 rounded-2xl p-4 text-sm text-zinc-300 flex flex-col gap-2">
+              <ol className="flex flex-col gap-2">
+                {(camHere ? T.capture.steps.map((s, i) => (i === 1 ? T.capture.liveStep : s)) : T.capture.steps).map((s, i) => (
+                  <li key={i}><span className="text-gold font-bold">{i + 1}.</span> {s}</li>
+                ))}
+              </ol>
+              {/* the browser's own disclosure triangle: no stylesheet rule of its own (the landing's CSS budget is shared with the tools) */}
+              <details data-testid="more-tips" className="border-t border-white/10 text-xs">
+                <summary className="cursor-pointer py-3 min-h-[44px] font-semibold text-zinc-200">{T.capture.moreTips}</summary>
+                <div className="flex flex-col gap-2 pb-1">
+                  {!camHere && <p>{T.capture.cameraTip}</p>}
+                  <p><span className="text-gold font-bold">{T.capture.stepsOpen}</span>{T.capture.stepsOpenMore}</p>
+                  <p><span className="text-gold font-bold">{T.capture.stepsShots}</span>{T.capture.stepsShotsMore}</p>
+                </div>
+              </details>
+            </div>
           </section>
         )}
 
@@ -1280,7 +1286,7 @@ export const TryApp: React.FC = () => {
             {/* the best of a gallery pick still cannot be used: never say "used" */}
             {analysis.picked && !usable(analysis) && <p className="text-xs text-rose-200/90 bg-rose-950/25 border border-rose-500/30 rounded-xl p-3">{T.quality.noneUsable(analysis.picked.of)}</p>}
             {/* the buttons stand above the feedback box of a blocked photo (inside the guide, between its card and the box) */}
-            {((actions: React.ReactNode) => (blockOf(analysis) ? <RetakeGuide block={blockOf(analysis)!} code={blockCode(analysis)}>{actions}</RetakeGuide> : actions))(<>
+            {((actions: React.ReactNode) => (blockOf(analysis) ? <RetakeGuide block={blockOf(analysis)!} code={blockCode(analysis)} live={camHere}>{actions}</RetakeGuide> : actions))(<>
             <div className={`grid gap-3 ${usable(analysis) ? 'grid-cols-2' : 'grid-cols-1'}`}>
               {/* with the soft offer under it, the retake is the gold one */}
               <button onClick={retake} className={`py-3 rounded-xl text-sm flex items-center justify-center gap-2 ${softOffer ? 'gold-metal font-bold' : 'bg-white/5 border border-white/10 font-semibold'}`}><RefreshCcw className="w-4 h-4" /> {T.quality.retake}</button>
@@ -1315,9 +1321,9 @@ export const TryApp: React.FC = () => {
           <ResultView
             eyes={eyes} selectedId={selectedId} onSelect={setSelectedId} onRemove={removeEye} onRetake={retakeEye} onAdd={addEye} onMove={moveEye} onCentre={centreEye}
             art={art} staleArt={previews.staleArt} composeError={previews.composeError} onRetryCompose={previews.retryCompose}
-            picker={picker} layout={previews.layout} layoutOptions={selectedTile?.layouts ?? []} onLayout={setLayoutWant}
+            live={camHere} printsHere={!!ordering?.open && ordering.prints?.on === true && (ordering.prints.markets ?? []).includes(market)} picker={picker} layout={previews.layout} layoutOptions={selectedTile?.layouts ?? []} onLayout={setLayoutWant}
             opts={opts} onOpts={setOpts} words={words} quota={quota}
-            onStartOver={startOver} purchase={purchase} enter={stepped} arrive={arriving} onArrived={() => setArriving(false)} />
+            onStartOver={startOver} purchase={card(BuyCard)} voucher={card(VoucherRow)} enter={stepped} arrive={arriving} onArrived={() => setArriving(false)} />
         )}
       </main>
 

@@ -5,7 +5,7 @@
 // voucher sections of the EU edition; the Hungarian edition keeps its four languages).
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { BuyCard } from '../../src/try/BuyCard';
+import { BuyCard, VoucherRow } from '../../src/try/BuyCard';
 import { tidyCode } from '../../src/try/GiftField';
 import { giftMarket } from '../../src/shared/gift';
 import { COPY, setCopyLang } from '../../src/try/copy';
@@ -39,16 +39,21 @@ export async function run(): Promise<Row[]> {
   setCopyLang('en');
   const eyeObj = (id: string): Eye => ({ id, before: 'data:,b', image: 'D', thumb: 'data:,t', pad: 1.12, fallback: false, usedSr: false, stored: false, glarePct: 0, sample: false, colourOff: false }) as Eye;
   const prices = { one_eye_studio_black: 1997, one_eye_art: 2497, two_eyes: 3997, each_further_eye: 1500 };
-  const buy = (o: Record<string, unknown> = {}) => renderToStaticMarkup(createElement(BuyCard, {
+  const buy = (o: Record<string, unknown> = {}, Card: typeof BuyCard = BuyCard) => renderToStaticMarkup(createElement(Card, {
     eyes: [eyeObj('e1')], style: 'solo.powder', styleName: 'Powder Burst', ordering: { open: true, prices, maxEyes: 8 },
     preview: 'ready', stale: [], onRetake: noop, waiver: true, onWaiver: noop, busy: false, step: null, error: null, onBuy: noop,
     state: { kind: 'normal' }, loading: false, advisory: [], wordsBlocked: false, ...o,
   } as never));
   const h0 = buy();
   check('a card without onGift offers no voucher (the card of before vouchers)', !has(h0, 'gift-open') && !has(h0, 'gift-applied'), text(h0).slice(0, 200));
+  // 2026-12-02 (the owner's order of the result screen): the closed link stands at the end of the screen (VoucherRow), an accepted voucher in the card
   const h1 = buy({ onGift: noop, gift: null });
-  check('with onGift on a euro market: the closed link "I have a gift voucher", the button the full price', has(h1, 'gift-open') && text(h1).includes(COPY.en.gift.open)
+  const r1 = buy({ onGift: noop, gift: null }, VoucherRow);
+  check('with onGift on a euro market: the closed link "I have a gift voucher" at the end of the screen and not in the card, the button the full price', has(r1, 'gift-open') && text(r1).includes(COPY.en.gift.open) && !has(h1, 'gift-open')
     && text(h1).includes(sp(`Continue to payment · ${money(2497, 'eur', 'en')}`)), text(h1).slice(0, 400));
+  check('the link is not there without onGift, with a voucher on already, while ordering is closed, for a style that cannot be bought or for the AI sample',
+    [{}, { onGift: noop, gift: { code: 'K7MWQ2XH9PRD', value: 1000 } }, { onGift: noop, ordering: { open: false } }, { onGift: noop, ordering: null }, { onGift: noop, state: { kind: 'soon' } }, { onGift: noop, loading: true },
+      { onGift: noop, eyes: [{ ...eyeObj('e1'), sample: true }] }].every((o) => buy(o, VoucherRow) === ''));
   const h2 = buy({ onGift: noop, gift: { code: 'K7MWQ2XH9PRD', value: 2497 } });
   check('an accepted voucher of the full price: its line with the value and Remove, the button says 0', has(h2, 'gift-applied') && has(h2, 'gift-remove')
     && text(h2).includes(sp(COPY.en.gift.applied(money(2497, 'eur', 'en')))) && text(h2).includes(sp(`Continue to payment · ${money(0, 'eur', 'en')}`)), text(h2).slice(0, 500));

@@ -73,6 +73,8 @@ export const hr: TryCopy = {
     retakeTitle: (n: number) => `Ponovno snimite ${n}. oko`,
     retakeLead: 'Isti koraci kao i prije. Nova snimka zamijenit će ovo oko na umjetničkom djelu; do tada ono ostaje kakvo jest.',
     back: (n: number) => `Natrag na vaše umjetničko djelo (${oci(n)})`,
+    pairPhoto: 'Fotografija mobitelom',
+    pairArt: 'Umjetničko djelo',
     sampleButton: 'Uzorak oka',
     sampleLoadFailed: 'Uzorak oka nije se mogao učitati.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
@@ -285,6 +287,7 @@ export const hr: TryCopy = {
     badgeFallback: 'Samo vjerno povećanje',
     artwork: 'Vaše umjetničko djelo',
     composing: 'Slažemo…',
+    wallLine: 'Ispis možete naručiti čim dobijete datoteku.',
     composeFailed: 'Ovaj pregled nismo uspjeli složiti.',
     previewReduced: 'Pregled je smanjen i ima vodeni žig.',
     previewFile: (square: boolean): string => (square
@@ -477,8 +480,8 @@ export const hr: TryCopy = {
       print_changed: 'Cijena ispisa upravo se promijenila. Pogledajte je ponovno, a zatim pritisnite gumb.',
       voucher: 'Poklon-bon nije moguće iskoristiti: možda je već iskorišten ili mu je istekla valjanost. Provjerite ga ponovno.',
     },
-    namesBlocked: 'Najprije ispravite riječi na umjetničkom djelu (vidi gore).',
-    footnote: 'Digitalna datoteka, 4096 px, bez vodenog žiga.',
+    namesBlocked: 'Najprije ispravite riječi na umjetničkom djelu (vidi dolje).',
+    footnote: 'Digitalna datoteka, 4096 px, bez vodenog žiga. Obično je gotova za nekoliko minuta, a poveznicu šaljemo e-poštom.',
   },
 
   gift: {

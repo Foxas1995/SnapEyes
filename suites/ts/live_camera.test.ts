@@ -169,7 +169,7 @@ export async function run(): Promise<Row[]> {
       && capText({ how: 'live', dark: 'yes' }).includes('tamsu yra') && liveCap('frame', 100, 100, 'css', false, false, 3).zv === 'z3' && capText({ how: 'live', zoom: 'css', zv: 'z3' }).includes('3x'));
   check('the live tab tips: its second line says only the distance, about 15 cm (it zooms by itself); the page without ?cam=1 keeps 2x and 10 cm',
     LANGS.every((l) => { setCopyLang(l); const ok = T.capture.liveStep.includes('15') && !T.capture.liveStep.includes('10') && T.capture.steps[1].includes('10') && T.capture.steps[1].includes('2'); setCopyLang('en'); return ok; })
-      && app.includes('(CAM ? T.capture.steps.map((s, i) => (i === 1 ? T.capture.liveStep : s)) : T.capture.steps)'));
+      && app.includes('(camHere ? T.capture.steps.map((s, i) => (i === 1 ? T.capture.liveStep : s)) : T.capture.steps)') && app.includes('const camHere = CAM && !liveFail;') && app.includes('{!camHere && <p>{T.capture.cameraTip}</p>}'));
   const darks = LANGS.map((l) => { setCopyLang(l); return [T.capture.liveDark, T.capture.liveBurst(4), T.capture.liveStill, T.capture.liveDone, T.capture.steps[0]]; });
   setCopyLang('en');
   check('the new words in every language: the darkness warning, the burst line with its number, hold still, done, and the mirror tip first among the four steps',
