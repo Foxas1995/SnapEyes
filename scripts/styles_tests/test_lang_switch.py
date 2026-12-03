@@ -369,6 +369,18 @@ check("the blur refusal and the soft tip start with the back camera sentence in 
       and all(sq[SOFT_RAD]["words"][l]["message"].startswith(CAMERA_FIRST[l]) for l in LANGS) and all(len(v) <= 1 for v in soft_tips.values()),
       {l: sq[SOFT_RAD]["words"][l]["tips"][:2] for l in ("en", "lt")})
 
+# the vision model's lid cover as a block of its own (2026-12-04, api/analyze.py OCCL_BLOCK_PCT): a fifth or more under the lids is refused with the eyelid retake,
+# under it nothing changes; the rule never blocks a circle that did not lock, and never replaces a reason found before it
+c_l, lid = analyze("lt", occl=28)
+c_k, keep_ = analyze("lt", occl=13)
+check("a photo the vision model reads 28 percent under the lids is refused as eyelid with no ticket; at 13 percent it keeps its ticket and its verdict",
+      c_l == c_k == 200 and lid["quality"].get("blocked") is True and lid["quality"].get("block_reason") == "eyelid" and not lid.get("ticket")
+      and not keep_["quality"].get("blocked") and bool(keep_.get("ticket")),
+      (lid["quality"].get("block_reason"), keep_["quality"].get("block_reason")))
+check("the rule itself: only a locked circle nothing refused yet, from OCCL_BLOCK_PCT up",
+      A.vision_lid_blocked(True, False, 20.0) and not A.vision_lid_blocked(True, False, 19.9) and not A.vision_lid_blocked(False, False, 50)
+      and not A.vision_lid_blocked(True, True, 50) and not A.vision_lid_blocked(True, False, None))
+
 ok = sum(RESULTS)
 print(f"\n{ok} of {len(RESULTS)} passed")
 sys.exit(0 if ok == len(RESULTS) else 1)

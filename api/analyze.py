@@ -564,6 +564,17 @@ def iris_share(locked, r, box, W, H):
 # live fit locks, so 11.0 keeps a margin of 1.0 below the lids and above the clean photos (wave-lid/lab robust2: at 11.0
 # 138 of 256 altered lid copies block against 113 at 12.0, and 2 of 176 altered clean copies against 0).
 EYELID_BLOCK_PCT = 11.0
+# The vision model's own reading of the lid cover (iris_occluded_by_eyelids_percent), as a block of its own (2026-12-04, the owner looking at a visitor's preview
+# that was not her eye: "ar neatrodo ypač efektus darant kaip jos akis?"). Of the 33 photos accepted 11-26 to 12-03, the ones whose restoration was another
+# eye (the model drew a pattern the photo does not have) read 28, 38, 42, 68 and 28 here, every one that came back as the person's own read 0 to 13;
+# the measured lid wedge above missed all five (lids in shadow, lashes, a dark photo). A photo the model says is a fifth or more under the lids is refused
+# with the eyelid retake.
+OCCL_BLOCK_PCT = 20.0
+
+
+def vision_lid_blocked(locked, blocked, occl):
+    """True when a photo nothing else refused is covered by the lids to OCCL_BLOCK_PCT or more by the vision model's reading."""
+    return bool(locked and not blocked and isinstance(occl, (int, float)) and occl >= OCCL_BLOCK_PCT)
 BLOCK_EYELID_MESSAGE = ("Your eyelid covers part of your iris in this photo, so we have not used it: the studio would "
                         "have to paint iris over the lid, and that looks fake. Please retake it looking straight into "
                         "the lens, not at an angle, with the eye open wide: lift the upper lid gently with a fingertip, "
@@ -843,6 +854,8 @@ def _analyze(body, box):
         cover = None
         print("snapeyes lid_cover " + json.dumps({"error": L._scrub(repr(e))[:160]}), flush=True)
     if cover is not None and not blocked and cover["wedge_pct"] >= EYELID_BLOCK_PCT:
+        blocked, block_by, reason = True, "eyelid", "eyelid"
+    if vision_lid_blocked(locked, blocked, occl):
         blocked, block_by, reason = True, "eyelid", "eyelid"
     # a dark curtain of lashes and lid shadow with a lid margin behind it (_lib/lashblock.py: lid_geometry's own margins, read before
     # its weak-margin rule drops them; 29, 09, 26): nothing under it to repair it from, so the same retake as a lid. Only read where
