@@ -77,6 +77,7 @@ export const et: TryCopy = {
     back: (n: number) => `Tagasi sinu kunstiteose juurde (${silmad(n)})`,
     pairPhoto: 'Telefonifoto',
     pairArt: 'Kunstiteos',
+    easyTip: 'Kõige lihtsam, kui pildistab keegi teine',
     sampleButton: 'Näidissilm',
     sampleLoadFailed: 'Näidissilma ei õnnestunud laadida.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
@@ -98,9 +99,11 @@ export const et: TryCopy = {
     liveStill: 'Ära liiguta',
     liveDone: 'Valmis',
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
-    liveStep: 'Tagakaamera, umbes 15 cm silmast',
+    liveStep: 'Tagakaamera, umbes 10-15 cm silmast',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
     liveDark: 'Liiga pime. Mine akna juurde või lülita valgus sisse.',
+    liveCount: 'Pärast vajutust on sul 3 sekundit, et telefon silma poole pöörata.',
+    liveCancel: 'Tühista',
     takePhoto: 'Pildista silma',
     pickShots: 'Laadi foto üles',
     consent: 'Salvesta minu silmafoto ja tulemus SnapEyesi õppemällu, et taastamine muutuks ajaga paremaks. Anonüümselt, ilma nime ja näota. Võid igal ajal paluda meil selle kustutada.',

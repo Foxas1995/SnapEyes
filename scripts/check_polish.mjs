@@ -8,7 +8,8 @@
 //   targets   the language buttons, the logo, the quiet link and the footer's links of the landing (390 px) and of /try (360 px) answer a touch 22 px above and below their
 //             centre (their hit area is 44 px high; elementFromPoint says what a finger would hit), without the layout moving
 //   fold      on a phone (360 x 740, 390 x 844, 412 x 915, 375 x 667, 320 x 568) the gold camera button is on the first screen of /try in every language, on 360 x 740,
-//             390 x 844, 412 x 915 and 390 x 660 (an in-app browser) the quiet row (upload, sample eye) too and the steps after it (2026-11-26)
+//             390 x 844, 412 x 915 and 390 x 660 (an in-app browser) the quiet row (upload, sample eye) too and the steps after it (2026-11-26); there the tip
+//             about two people (2026-12-10) is on the first screen too, right above the gold button
 //   heic      a photo the browser cannot open (a .heic file) gets a sentence that says what to do (JPEG or PNG, or the phone), in all four languages
 import { mkdtempSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -144,8 +145,9 @@ try {
       await page.loaded();
       await waitFor(page, "[...document.querySelectorAll('main button')].some((b) => b.className.includes('fx-gold'))", 20000);
       await sleep(3200);
-      const r = JSON.parse(await page.eval(`(() => { const s = document.querySelector('main section'); const box = (e) => { const q = e.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.bottom)]; }; const b = [...s.querySelectorAll('button')].find((x) => x.className.includes('fx-gold')); return JSON.stringify({ gold: box(b), camera: b.dataset.testid, row: [...s.querySelectorAll('.grid button')].map(box), guide: box(s.querySelector('[data-testid=capture-guide]')), h: innerHeight }); })()`));
+      const r = JSON.parse(await page.eval(`(() => { const s = document.querySelector('main section'); const box = (e) => { const q = e.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.bottom)]; }; const b = [...s.querySelectorAll('button')].find((x) => x.className.includes('fx-gold')); return JSON.stringify({ gold: box(b), camera: b.dataset.testid, row: [...s.querySelectorAll('.grid button')].map(box), guide: box(s.querySelector('[data-testid=capture-guide]')), tip: s.querySelector('[data-testid=two-people-tip]') ? box(s.querySelector('[data-testid=two-people-tip]')) : null, h: innerHeight }); })()`));
       ok('fold', r.camera === 'camera-direct' && r.gold[0] >= 0 && r.gold[1] <= r.h, `${l} ${w}x${h}: the gold camera button (${r.camera}) is at ${r.gold.join('-')}, the screen is ${r.h} px high`);
+      if (row) ok('fold', !!r.tip && r.tip[0] >= 0 && r.tip[1] <= r.gold[0], `${l} ${w}x${h}: the tip ${JSON.stringify(r.tip)} on the first screen, above the gold button (${r.gold.join('-')})`);
       if (row) ok('fold', r.row.length >= 1 && r.row.every(([t, b]) => t >= 0 && b <= r.h) && r.guide[0] > Math.max(...r.row.map(([, b]) => b)), `${l} ${w}x${h}: the quiet row ${JSON.stringify(r.row)} on the first screen of ${r.h} px and the steps after it (${r.guide.join('-')})`);
       await page.close();
     }

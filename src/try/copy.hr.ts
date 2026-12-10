@@ -75,6 +75,7 @@ export const hr: TryCopy = {
     back: (n: number) => `Natrag na vaše umjetničko djelo (${oci(n)})`,
     pairPhoto: 'Fotografija mobitelom',
     pairArt: 'Umjetničko djelo',
+    easyTip: 'Najlakše je kad fotografira netko drugi',
     sampleButton: 'Uzorak oka',
     sampleLoadFailed: 'Uzorak oka nije se mogao učitati.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
@@ -96,9 +97,11 @@ export const hr: TryCopy = {
     liveStill: 'Ne mičite se',
     liveDone: 'Gotovo',
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
-    liveStep: 'Stražnja kamera, oko 15 cm od oka',
+    liveStep: 'Stražnja kamera, oko 10-15 cm od oka',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
     liveDark: 'Premračno. Priđite prozoru ili upalite svjetlo.',
+    liveCount: 'Nakon dodira imate 3 sekunde da okrenete mobitel prema oku.',
+    liveCancel: 'Odustani',
     takePhoto: 'Fotografirajte oko',
     pickShots: 'Učitajte fotografiju',
     consent: 'Spremiti fotografiju mojeg oka i rezultat u SnapEyes memoriju za učenje kako bi obnove s vremenom bile sve bolje. Anonimno, bez imena i lica. Brisanje možete zatražiti u bilo kojem trenutku.',

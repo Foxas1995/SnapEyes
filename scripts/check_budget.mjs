@@ -186,7 +186,13 @@ const PIXEL = { js: 14225 + 1459 + 46, css: 0 };
 // script counts moved by +134 B of JavaScript (the chunks /try, /order and the gift page share, regrouped, and the names in import lists) and +14 B of CSS (the
 // utilities of the card and the field in the tools' stylesheet), held to the budget. Re-measure it when those texts change.
 const LEAD = { js: 6674, css: 0 };
-const BASE = { js: MOTIONLESS.js + INTEGRATION.js + TOOLS.js + PHONE.js + COUNTER.js + LEGAL_TEXT.js + ADMIN_VIEWS.js + FEEDBACK.js + GUIDE.js + BRAND.js + PALETTE.js + GLOBE.js + HR.js + PRINTS.js + VOUCHERS.js + LANGS3.js + PRINT_LATER.js + LANDING_PRINTS.js + BLOCK.js + PRINTS2.js + PRINT_TIMES.js + PIXEL.js + LEAD.js, css: MOTIONLESS.css + INTEGRATION.css + TOOLS.css + PHONE.css + COUNTER.css + ADMIN_VIEWS.css + FEEDBACK.css + GUIDE.css + BRAND.css + PALETTE.css + GLOBE.css + HR.css + PRINTS.css + VOUCHERS.css + LANGS3.css + PRINT_LATER.css + LANDING_PRINTS.css + BLOCK.css + PRINTS2.css + PRINT_TIMES.css + PIXEL.css };
+// The photo step of 2026-12-10 (the owner, after the live site of 12-02..12-04: the countdown before the live camera's burst, the tip about two people above /try's
+// gold button, the short guide video) is a product, not motion, and the landing loads none of it. COUNTDOWN is what this script still counts, measured per chunk,
+// gzip level 6, on the tree with it against its parent (6420895, both built the same way): the live camera's own chunk, which only /try loads when the camera opens
+// (LiveCamera-*.js 4,472 to 4,861 B, +389 B), and in the stylesheet the tools share the utilities of the tip and of the big number (markets-*.css +64 B). Every other
+// chunk moved by -9 B to +3 B (the names of chunks in import lists), held to the budget. Re-measure it when the camera view or the tip change.
+const COUNTDOWN = { js: 389, css: 64 };
+const BASE = { js: MOTIONLESS.js + INTEGRATION.js + TOOLS.js + PHONE.js + COUNTER.js + LEGAL_TEXT.js + ADMIN_VIEWS.js + FEEDBACK.js + GUIDE.js + BRAND.js + PALETTE.js + GLOBE.js + HR.js + PRINTS.js + VOUCHERS.js + LANGS3.js + PRINT_LATER.js + LANDING_PRINTS.js + BLOCK.js + PRINTS2.js + PRINT_TIMES.js + PIXEL.js + LEAD.js + COUNTDOWN.js, css: MOTIONLESS.css + INTEGRATION.css + TOOLS.css + PHONE.css + COUNTER.css + ADMIN_VIEWS.css + FEEDBACK.css + GUIDE.css + BRAND.css + PALETTE.css + GLOBE.css + HR.css + PRINTS.css + VOUCHERS.css + LANGS3.css + PRINT_LATER.css + LANDING_PRINTS.css + BLOCK.css + PRINTS2.css + PRINT_TIMES.css + PIXEL.css + COUNTDOWN.css };
 const BUDGET = { js: 6000, css: 7000 };
 const HARD = { js: 8000, css: 7500 };
 const OTHER_PAGES = /^(try|order|admin|gift|terms|privacy|imprint|withdrawal)(-|\.)/;

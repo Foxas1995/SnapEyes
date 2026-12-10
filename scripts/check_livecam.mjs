@@ -3,6 +3,8 @@
 //   npm run build && node scripts/check_livecam.mjs [--dist dist]
 //   burst     with ?cam=1 the gold button opens our camera view (its facts line shows what the camera gave), one tap on the shutter sends the frames to
 //             /api/analyze as live photos with their codes, the view closes and the camera is stopped; the tab remembers ?cam=1
+//   countdown (2026-12-10) the line under the hint says the 3 seconds; after the tap a big 3, 2, 1 with the shutter as its cancel button, then the burst;
+//             a second tap during it cancels (nothing sent, the view stays ready)
 //   fallback  getUserMedia refused (NotAllowedError) or missing: the capture input is opened instead, with no error text and no camera view
 //             (the owner's grey line names the class: cam: denied, cam: unsupported)
 //   lock      the page behind is at its top and does not scroll while the view is open, and is given back on close
@@ -99,18 +101,28 @@ try {
     ok('burst', ready && /^vv \d+\/\d+ in \d+ sc \d+ . video \d+x\d+ . zoom/.test(facts) && hint.includes('Laikykite akį apskritime'), `the view is ready, shows the hint and the camera's facts: "${facts}"`);
     const before = await page.eval("(document.querySelector('[data-testid=live-burst]') || {}).textContent || ''");
     ok('burst', before === 'Padarysime 4 kadrus. Nejudėkite iki signalo.', `before the tap the second line says how many pictures one tap takes: "${before}"`);
+    const countLine = await page.eval("(document.querySelector('[data-testid=live-countline]') || {}).textContent || ''");
+    ok('countdown', countLine === 'Paspaudę turėsite 3 sekundes atsukti telefoną į akį.', `before the tap a line under the hint says the 3 seconds: "${countLine}"`);
     const clicksBefore = (await j(page, 'window.__clicks')).length;
     await tap(page, 'live-shutter');
     // what the person sees during the burst, sampled until the view closes: the count, the shutter, the "Done"
     const seen = { counts: [], disabled: true, done: false, ring: false };
+    const down = { numbers: [], enabled: true, labels: new Set(), line: false, sentEarly: false };
     for (let t0 = Date.now(); Date.now() - t0 < 30000;) {
-      const s = await j(page, "(() => { const v = document.querySelector('[data-testid=live-camera]'); if (!v) return null; const c = v.querySelector('[data-testid=live-count]'); const b = v.querySelector('[data-testid=live-shutter]'); return { c: c ? c.textContent : null, d: !!(b && b.disabled), done: !!v.querySelector('[data-testid=live-done]'), ring: !!v.querySelector('[data-testid=live-ring]') }; })()");
+      const s = await j(page, "(() => { const v = document.querySelector('[data-testid=live-camera]'); if (!v) return null; const c = v.querySelector('[data-testid=live-count]'); const b = v.querySelector('[data-testid=live-shutter]'); const n = v.querySelector('[data-testid=live-countdown]'); return { c: c ? c.textContent : null, d: !!(b && b.disabled), done: !!v.querySelector('[data-testid=live-done]'), ring: !!v.querySelector('[data-testid=live-ring]'), n: n ? n.textContent : null, label: b && b.getAttribute('aria-label'), line: !!v.querySelector('[data-testid=live-countline]'), sent: window.__sent.length }; })()");
       if (!s) break;
+      if (s.n) {
+        if (down.numbers[down.numbers.length - 1] !== s.n) down.numbers.push(s.n);
+        if (s.d) down.enabled = false;
+        down.labels.add(s.label); down.line = down.line || s.line; down.sentEarly = down.sentEarly || s.sent > 0;
+      }
       if (s.c && seen.counts[seen.counts.length - 1] !== s.c) seen.counts.push(s.c);
       if ((s.c || s.done) && !s.d) seen.disabled = false;
       seen.done = seen.done || s.done; seen.ring = seen.ring || s.ring;
       await sleep(60);
     }
+    ok('countdown', down.numbers.join() === '3,2,1' && down.enabled && [...down.labels].join() === 'Atšaukti' && !down.line && !down.sentEarly,
+      `after the tap a big 3, 2, 1, the shutter usable as its cancel button, the 3 seconds line gone, nothing sent before the burst (${JSON.stringify({ ...down, labels: [...down.labels] })})`);
     ok('burst', seen.counts.join() === '1 / 4,2 / 4,3 / 4,4 / 4' && seen.disabled && seen.done && seen.ring,
       `during the burst the count goes 1 / 4 to 4 / 4 with the ring, the shutter stays disabled, then "Done" shows and the view closes (${JSON.stringify(seen)})`);
     const sent = await waitFor(page, "window.__sent.filter((b) => b.device && b.device.source === 'live').length >= 4 && !document.querySelector('[data-testid=live-camera]')", 30000);
@@ -129,6 +141,29 @@ try {
     ok('burst', clicks === clicksBefore, 'no input was opened on the way');
     await page.close();
   }
+  // a second tap during the countdown cancels it: no burst, nothing sent, the view stays open and ready with its lines back; the close button during a
+  // countdown stops it too
+  {
+    const page = await open('/try?lang=lt&cam=1');
+    await tap(page, 'camera-direct');
+    await waitFor(page, "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled", 10000);
+    await tap(page, 'live-shutter');
+    const counting = await waitFor(page, "!!document.querySelector('[data-testid=live-countdown]')", 2000);
+    await sleep(500);
+    await tap(page, 'live-shutter');
+    await sleep(3500);
+    const st = await j(page, "({ view: !!document.querySelector('[data-testid=live-camera]'), n: !!document.querySelector('[data-testid=live-countdown]'), count: !!document.querySelector('[data-testid=live-count]'), sent: window.__sent.length, line: !!document.querySelector('[data-testid=live-countline]'), label: document.querySelector('[data-testid=live-shutter]').getAttribute('aria-label'), ready: !document.querySelector('[data-testid=live-shutter]').disabled })");
+    ok('countdown', counting && st.view && !st.n && !st.count && st.sent === 0 && st.line && st.label === 'Fotografuoti' && st.ready,
+      `a second tap during the countdown cancels it: no burst, nothing sent, the view ready again (${JSON.stringify(st)})`);
+    await tap(page, 'live-shutter');
+    await waitFor(page, "!!document.querySelector('[data-testid=live-countdown]')", 2000);
+    await page.eval("document.querySelector('[data-testid=live-close]').click()");
+    await sleep(3200);
+    const st2 = await j(page, "({ view: !!document.querySelector('[data-testid=live-camera]'), sent: window.__sent.length, live: window.__streams.flatMap((s) => s.getTracks()).filter((t) => t.readyState !== 'ended').length })");
+    ok('countdown', !st2.view && st2.sent === 0 && st2.live === 0, `the close button during a countdown closes the view, stops the camera and sends nothing (${JSON.stringify(st2)})`);
+    await page.close();
+  }
+
   // the close button stops the camera too (a hidden page does the same in the code: not drivable in a headless tab)
   {
     const page = await open('/try?lang=en&cam=1');
@@ -227,7 +262,7 @@ try {
     await tap(page, 'camera-direct');
     const opened = await waitFor(page, "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled", 10000);
     const st = await j(page, "({ facts: !!document.querySelector('[data-testid=live-facts]'), clicks: window.__clicks.length, hint: (document.querySelector('[data-testid=live-camera]') || {}).textContent || '' })");
-    ok('default', opened && !st.facts && st.clicks === 0 && st.hint.includes('Laikykite akį apskritime') && /apie 15\scm/.test(step),
+    ok('default', opened && !st.facts && st.clicks === 0 && st.hint.includes('Laikykite akį apskritime') && /apie 10-15\scm/.test(step),
       `${who} without ?cam=1: the gold button opens the camera view, no facts line, no input opened, the tips say the live distance (${JSON.stringify(st)}; ${step})`);
     await tap(page, 'live-shutter');
     const sent = await waitFor(page, "window.__sent.filter((b) => b.device && b.device.source === 'live').length >= 4 && !document.querySelector('[data-testid=live-camera]')", 30000);

@@ -73,6 +73,7 @@ export const fi: TryCopy = {
     back: (n: number) => `Takaisin taideteokseesi (${silmat(n)})`,
     pairPhoto: 'Puhelinkuva',
     pairArt: 'Taideteos',
+    easyTip: 'Helpointa, kun joku toinen ottaa kuvan',
     sampleButton: 'Näytesilmä',
     sampleLoadFailed: 'Näytesilmää ei voitu ladata.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
@@ -94,9 +95,11 @@ export const fi: TryCopy = {
     liveStill: 'Pysy paikallaan',
     liveDone: 'Valmis',
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
-    liveStep: 'Takakamera, noin 15 cm silmästä',
+    liveStep: 'Takakamera, noin 10-15 cm silmästä',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
     liveDark: 'Liian pimeää. Mene ikkunan luo tai sytytä valo.',
+    liveCount: 'Napautuksen jälkeen sinulla on 3 sekuntia aikaa kääntää puhelin silmää kohti.',
+    liveCancel: 'Peruuta',
     takePhoto: 'Kuvaa silmä',
     pickShots: 'Lataa kuva',
     consent: 'Tallenna silmäni kuva ja tulos SnapEyesin koulutusmuistiin, jotta entisöinnit paranevat ajan myötä. Nimetön, ei nimeä eikä kasvoja. Voit pyytää meitä poistamaan sen milloin tahansa.',

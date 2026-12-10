@@ -90,6 +90,8 @@ const en = {
     // the first screen's picture pair (src/shared/EyePair.tsx): the phone photo and the artwork made from it
     pairPhoto: 'Phone photo',
     pairArt: 'Artwork',
+    // the one big tip above the gold button, for everybody, beside a still of the guide video's two people (2026-12-10)
+    easyTip: 'Easiest when someone else takes the photo',
     sampleButton: 'Sample eye',
     sampleLoadFailed: 'The sample eye could not be loaded.',
     // the two words of the guide video's one button (src/shared/GuideVideo.tsx): the video itself is decorative, the steps below say the same
@@ -119,9 +121,12 @@ const en = {
     liveStill: 'Hold still',
     liveDone: 'Done',
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
-    liveStep: 'Back camera, about 15 cm from the eye',
+    liveStep: 'Back camera, about 10-15 cm from the eye',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
     liveDark: 'Too dark. Go to a window or turn on a light.',
+    // the countdown before the burst (2026-12-10, livecam/logic.ts COUNT_FROM): under the hint before the tap, and the shutter's label while it runs (a tap cancels)
+    liveCount: 'After the tap you have 3 seconds to turn the phone to your eye.',
+    liveCancel: 'Cancel',
     takePhoto: 'Photograph your eye',
     pickShots: 'Upload a photo',
     consent: "Save my eye photo and result to SnapEyes' training memory so restorations get better over time. Anonymous, no name or face. You can ask us to delete it any time.",
@@ -667,6 +672,7 @@ const de: TryCopy = {
     back: (n: number) => `Zurück zu Ihrem Kunstwerk (${augen(n)})`,
     pairPhoto: 'Handyfoto',
     pairArt: 'Kunstwerk',
+    easyTip: 'Am einfachsten, wenn jemand anderes das Foto macht',
     sampleButton: 'Beispielauge',
     sampleLoadFailed: 'Das Beispielauge konnte nicht geladen werden.',
     videoPlay: 'Anleitungsvideo abspielen',
@@ -687,9 +693,11 @@ const de: TryCopy = {
     liveStill: 'Stillhalten',
     liveDone: 'Fertig',
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
-    liveStep: 'Rückkamera, etwa 15 cm vor dem Auge',
+    liveStep: 'Rückkamera, etwa 10-15 cm vor dem Auge',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
     liveDark: 'Zu dunkel. Gehen Sie ans Fenster oder machen Sie Licht.',
+    liveCount: 'Nach dem Tippen haben Sie 3 Sekunden, um das Handy zum Auge zu drehen.',
+    liveCancel: 'Abbrechen',
     takePhoto: 'Auge fotografieren',
     pickShots: 'Foto hochladen',
     consent: 'Mein Augenfoto und das Ergebnis im Trainingsspeicher von SnapEyes sichern, damit Restaurierungen mit der Zeit besser werden. Anonym, ohne Namen oder Gesicht. Sie können jederzeit die Löschung verlangen.',

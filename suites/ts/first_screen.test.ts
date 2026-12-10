@@ -30,6 +30,18 @@ export async function run(): Promise<Row[]> {
   check('what one gets, in one line: the file, its size and that the link comes by email (the terms say a few minutes, never "the same day")',
     LANGS.every((l) => /4096 px/.test(COPY[l].buy.footnote) && /mail|pašt|pošt|sähköpost|e-post|e-past/i.test(COPY[l].buy.footnote) && COPY[l].buy.footnote.length < 130), LANGS.map((l) => COPY[l].buy.footnote.length).join());
 
+  // the one big tip above the gold button (2026-12-10, the owner, after the live site of 12-02..12-04: alone with the rear camera at the eye, people caught the room)
+  const app = read('src/try/TryApp.tsx');
+  const tipFile = /const TIP_PHOTO = '(\/assets\/atelier\/[a-z0-9-]+\.webp)';/.exec(app)?.[1] ?? '';
+  const tip = app.indexOf('data-testid="two-people-tip"');
+  check('the tip: a still of the guide video\'s two people (a file of the build, under 25 kB), right above the gold button and under the pair, for everybody (not only where the live camera is on)',
+    !!tipFile && existsSync(`public${tipFile}`) && readFileSync(`public${tipFile}`).length < 25_000 && tip > app.indexOf('<EyePair ') && tip < app.indexOf('data-testid="camera-direct"')
+      && app.includes('{!adding && (\n              <div data-testid="two-people-tip"') && !/camHere && \(\s*<div data-testid="two-people-tip"/.test(app) && app.includes('{T.capture.easyTip}</p>'), tipFile);
+  const tips = LANGS.map((l) => COPY[l].capture.easyTip);
+  check('the tip\'s words in every language: short, no dash, no two the same', tips.every((w) => !!w && w.length <= 55 && !DASH.test(w)) && new Set(tips).size === LANGS.length
+    && COPY.lt.capture.easyTip === 'Lengviausia, kai nufotografuoja kitas žmogus', tips.join(' | '));
+  check('the pair leaves room for the tip: its width counts 532 px of the window for the rest of the first screen', app.includes("calc((100vh - 532px) * 1.65)"));
+
   // the tips agree with the live camera
   const left: string[] = [];
   for (const l of LANGS) {

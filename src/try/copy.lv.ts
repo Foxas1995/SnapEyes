@@ -76,6 +76,7 @@ export const lv: TryCopy = {
     back: (n: number) => `Atpakaļ pie jūsu mākslas darba (${acis(n)})`,
     pairPhoto: 'Telefona foto',
     pairArt: 'Mākslas darbs',
+    easyTip: 'Visvieglāk, ja fotografē kāds cits',
     sampleButton: 'Parauga acs',
     sampleLoadFailed: 'Parauga aci neizdevās ielādēt.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
@@ -97,9 +98,11 @@ export const lv: TryCopy = {
     liveStill: 'Nekustieties',
     liveDone: 'Gatavs',
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
-    liveStep: 'Aizmugurējā kamera, apmēram 15 cm no acs',
+    liveStep: 'Aizmugurējā kamera, apmēram 10-15 cm no acs',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
     liveDark: 'Par tumšu. Pieejiet pie loga vai ieslēdziet gaismu.',
+    liveCount: 'Pēc pieskāriena būs 3 sekundes, lai pagrieztu tālruni pret aci.',
+    liveCancel: 'Atcelt',
     takePhoto: 'Fotografēt aci',
     pickShots: 'Augšupielādēt foto',
     consent: 'Saglabāt manas acs fotogrāfiju un rezultātu SnapEyes mācību atmiņā, lai atjaunošana ar laiku kļūtu arvien labāka. Anonīmi, bez vārda un sejas. Dzēšanu varat lūgt jebkurā brīdī.',

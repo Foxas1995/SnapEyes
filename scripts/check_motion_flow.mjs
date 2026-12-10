@@ -39,6 +39,7 @@
 //   guide      (2026-10-22) the guide video of the capture screen (src/shared/GuideVideo.tsx): with motion it asks for the page language's file and plays by itself, muted,
 //              inline and in a loop, at most 40 percent of the window tall so that the photo button stays on the first screen of a 412 x 915 phone (the steps come after the buttons since 2026-11-26); its
 //              button pauses it and it stays paused; a hidden tab stops it. (Under reduced motion it waits with its poster and asks for nothing: the `reduced` check.)
+//              2026-12-10: the short cut howto-12, below the tip about two people, so the check brings it into view before it expects it to play
 import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -635,17 +636,21 @@ async function checkGuide() {
   console.log('guide');
   const page = await open('/try?lang=lt', { width: 412, height: 915 });
   expect('guide', await walkTry(page, 'capture'), 'the capture screen did not come');
-  const ok = await waitFor(page, "(() => { const v = document.querySelector('[data-guide] video'); return !!v && !v.paused && v.currentTime > 0.3; })()", 10000);
-  const st = JSON.parse(await page.eval(`JSON.stringify((() => { const g = document.querySelector('[data-guide]'), v = g.querySelector('video'), b = g.querySelector('button'), r = g.getBoundingClientRect(); return { state: g.dataset.guide, src: v.getAttribute('src'), muted: v.muted, inline: v.playsInline, loop: v.loop, label: b.getAttribute('aria-label'), frame: v.readyState >= 2, w: Math.round(r.width), h: Math.round(r.height) }; })())`));
-  expect('guide', ok && st.state === 'auto' && st.src === '/assets/howto/howto-11-lt.mp4' && st.muted && st.inline && st.loop && st.frame, `playing: ${JSON.stringify(st)}`, `the Lithuanian guide plays by itself, muted, inline, in a loop (${st.w} x ${st.h} px)`);
+  // the first screen as it opens: the photo button on it, the steps after it (measured before the guide is brought into view)
   const shot = await page.eval("(() => { const b = [...document.querySelectorAll('button')].find((x) => /fx-gold/.test(x.className)); return b ? Math.round(b.getBoundingClientRect().bottom) : -1; })()");
   const steps = await page.eval("Math.round(document.querySelector('[data-testid=capture-guide]').getBoundingClientRect().top)");
+  // since 2026-12-10 the tip about two people stands above the gold button, so the guide starts lower and less than half of it may be on the first screen of
+  // 412 x 915: it plays when it is in view (its own rule), so the check brings it there
+  await page.eval("document.querySelector('[data-guide]').scrollIntoView({ block: 'center' })");
+  const ok = await waitFor(page, "(() => { const v = document.querySelector('[data-guide] video'); return !!v && !v.paused && v.currentTime > 0.3; })()", 10000);
+  const st = JSON.parse(await page.eval(`JSON.stringify((() => { const g = document.querySelector('[data-guide]'), v = g.querySelector('video'), b = g.querySelector('button'), r = g.getBoundingClientRect(); return { state: g.dataset.guide, src: v.getAttribute('src'), muted: v.muted, inline: v.playsInline, loop: v.loop, label: b.getAttribute('aria-label'), frame: v.readyState >= 2, w: Math.round(r.width), h: Math.round(r.height) }; })())`));
+  expect('guide', ok && st.state === 'auto' && st.src === '/assets/howto/howto-12-lt.mp4' && st.muted && st.inline && st.loop && st.frame, `playing: ${JSON.stringify(st)}`, `the Lithuanian short guide (howto-12, 2026-12-10) plays by itself, muted, inline, in a loop (${st.w} x ${st.h} px)`);
   expect('guide', st.h <= Math.round(915 * 0.4) + 1 && shot > 0 && shot <= 915 && steps >= shot, `the guide is ${st.h} px tall, the photo button ends at ${shot} px of 915, the steps start at ${steps} px`,
     `the guide is ${st.h} px tall and the photo button ends at ${shot} px: both on the first screen, the steps come after the buttons (${steps} px)`);
   await page.eval("document.querySelector('[data-guide] button').click()");
   await sleep(400);
   const p1 = JSON.parse(await page.eval(`JSON.stringify((() => { const g = document.querySelector('[data-guide]'), v = g.querySelector('video'); return { state: g.dataset.guide, paused: v.paused, label: g.querySelector('button').getAttribute('aria-label') }; })())`));
-  await page.eval('window.scrollTo(0, 2000)'); await sleep(300); await page.eval('window.scrollTo(0, 0)'); await sleep(700);
+  await page.eval('window.scrollTo(0, 2000)'); await sleep(300); await page.eval("document.querySelector('[data-guide]').scrollIntoView({ block: 'center' })"); await sleep(700);
   const p2 = await page.eval("document.querySelector('[data-guide] video').paused");
   expect('guide', p1.state === 'held' && p1.paused && p2 && p1.label !== st.label, `pause: ${JSON.stringify(p1)}, paused after a scroll: ${p2}`, 'its button pauses it, the label turns to play, and it stays paused after a scroll');
   await page.eval("document.querySelector('[data-guide] button').click()");
@@ -740,7 +745,11 @@ async function checkGuide() {
 // holds them, PayBar of src/try/BuyCard.tsx, the artwork on a wall, the tips that agree with the live camera, their words in eight languages) moved the base of /try by
 // +2,527 B JS (208,475 to 211,002 B) and of both pages by +71 B CSS (14,592 to 14,663 B), measured on 7f3f796 against the tree with it (/order -3 B JS, left in the
 // budget). A product and words, not motion.
-const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 } };
+// The photo step of 2026-12-10 (the owner, after the live site of 12-02..12-04: the tip about two people above the gold button with its still, the short guide
+// video shown to everybody, the countdown's words in eight languages in the page's own chunk; the countdown itself is in the camera's chunk, not a first load)
+// moved the base of /try by +608 B JS (214,574 to 215,182 B) and of both pages by +64 B CSS (14,677 to 14,741 B: the utilities of the tip and of the big
+// number), measured on 6420895 against the tree with it. A product and words, not motion.
+const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 } };
 function firstLoad(page) {
   const html = readFileSync(join(dist, page), 'utf8');
   const seen = new Map();

@@ -141,6 +141,8 @@ const SAMPLE_EYE = '/assets/sample_eye_blue_1789706902835.jpg';   // AI-generate
 const SAMPLE_BEFORE = '/assets/sample_eye_blue_before.jpg';
 const SAMPLE_RESTORED = '/assets/sample_eye_blue_restored.jpg';
 const SAMPLE_PAD = 1.12;
+// the first screen's tip (2026-12-10): a still of the guide video's two people by the window (no words in it, so one file for every language), 288 x 192, about 4 kB
+const TIP_PHOTO = '/assets/atelier/two-people-tip-288.webp';
 // A gallery selection is measured photo by photo (one vision call each): more than this many of the same eye adds
 // cost and waiting, not a better pick.
 const GALLERY_MAX = 8;
@@ -1176,7 +1178,7 @@ export const TryApp: React.FC = () => {
         {live && (
           <Suspense fallback={<div className="fixed inset-0 z-50 bg-black" />}>
             <LiveCamera stream={liveStreamRef.current ?? Promise.reject(new Error('no camera asked'))} hint={T.capture.liveHint}
-              darkLine={T.capture.liveDark} burstLine={T.capture.liveBurst(BURST)} holdStill={T.capture.liveStill} done={T.capture.liveDone} light={T.capture.liveLight} shutter={T.capture.liveShutter} close={T.buy.close} debug={CAM_TEST}
+              darkLine={T.capture.liveDark} burstLine={T.capture.liveBurst(BURST)} countLine={T.capture.liveCount} cancel={T.capture.liveCancel} holdStill={T.capture.liveStill} done={T.capture.liveDone} light={T.capture.liveLight} shutter={T.capture.liveShutter} close={T.buy.close} debug={CAM_TEST}
               onFrames={onLiveFrames} onFail={onLiveFail} onClose={() => setLive(false)} />
           </Suspense>
         )}
@@ -1206,9 +1208,18 @@ export const TryApp: React.FC = () => {
               </div>
             )}
 
-            {/* what one gets, before how to do it (src/shared/EyePair.tsx): only for a visitor's first eye. The width keeps the gold button and the quiet row on the first screen
-                (check:polish fold, 390 x 660 is an in-app browser) */}
-            {!adding && <EyePair photo={T.capture.pairPhoto} art={T.capture.pairArt} style={{ width: 'min(100%, 30rem, calc((100vh - 430px) * 1.65))' }} />}
+            {/* what one gets, before how to do it (src/shared/EyePair.tsx): only for a visitor's first eye. The width keeps the tip, the gold button and the quiet row on the
+                first screen (check:polish fold, 390 x 660 is an in-app browser; 2026-12-10: 430 px became 532 px for the tip under it, about 82 px and its gap) */}
+            {!adding && <EyePair photo={T.capture.pairPhoto} art={T.capture.pairArt} style={{ width: 'min(100%, 30rem, calc((100vh - 532px) * 1.65))' }} />}
+
+            {/* one big tip right above the gold button, for everybody (2026-12-10, the owner, after the live site of 12-02..12-04: alone, with the rear camera at
+                the eye, people tapped while looking at the screen and caught the room). The picture is a still of the guide video's two people by the window */}
+            {!adding && (
+              <div data-testid="two-people-tip" className="flex items-center gap-3 bg-gold/5 border border-gold/20 rounded-xl p-2">
+                <img src={TIP_PHOTO} width={288} height={192} alt="" className="w-24 h-16 shrink-0 rounded-lg object-cover" />
+                <p className="text-sm font-semibold text-zinc-100">{T.capture.easyTip}</p>
+              </div>
+            )}
 
             {/* which button comes first: 2026-11-25, the owner: the gallery first, because the same eye taken with the page's camera button (the phone's reduced
                 capture mode of capture="environment") came out visibly softer than with the phone's own camera app, and a grey line asked for that app first.
@@ -1249,14 +1260,15 @@ export const TryApp: React.FC = () => {
             {backLink}
 
             {/* the guide comes after the buttons everywhere (2026-12-02, the owner: the first screen taught how to photograph and never showed what one gets): the pair
-                leads, the buttons follow, the video and the steps are under them. Where the live camera is on there is no video: its film says 2x and 10 cm, while our
-                camera zooms by itself and wants about 15 cm, so nothing here says 2x or 10 cm (the steps' second line is liveStep, the camera tip stays away) */}
+                leads, the buttons follow, the video and the steps are under them. Where the live camera is on the steps' second line is liveStep (it zooms by itself,
+                so no 2x) and the camera tip stays away. 2026-12-10, the owner: the video is shown to everybody again, the short cut howto-12 (about 11 s, cut from
+                howto-11: two people, about 10 cm, no lamp and no flash, the restored iris; the 2x and back camera scenes left out), and liveStep says 10-15 cm with it */}
             {/* the guide video (2026-10-22, the owner: "make something like irisblink ... the clearer the better"): our own animation in the page's language, the
                 square cut the landing shows too (one file, cached for both; the 9:16 cut is for phones full screen and social posts); it loads and plays only on screen
                 (src/shared/GuideVideo.tsx), at most 40 percent of the window tall */}
-            {!camHere && <GuideVideo key={lang} src={`/assets/howto/howto-11-${lang}.mp4`} poster={`/assets/howto/howto-11-${lang}.jpg`} w={720} h={720}
+            <GuideVideo key={lang} src={`/assets/howto/howto-12-${lang}.mp4`} poster={`/assets/howto/howto-12-${lang}.jpg`} w={720} h={720}
               play={T.capture.videoPlay} pause={T.capture.videoPause} className="mx-auto rounded-2xl overflow-hidden border border-white/10"
-              style={{ width: 'min(100%, 40vh)' }} />}
+              style={{ width: 'min(100%, 40vh)' }} />
 
             {/* the four steps, one line each (the video shows them); the open eye, the 3-5 shots and the pair are one tap away in a closed disclosure (the owner, 2026-10-20: "a lot of text before the photo") */}
             <div data-testid="capture-guide" className="bg-[#0b0e17] border border-white/10 rounded-2xl p-4 text-sm text-zinc-300 flex flex-col gap-2">

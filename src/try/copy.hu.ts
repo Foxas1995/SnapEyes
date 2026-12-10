@@ -94,6 +94,7 @@ export const hu: TryCopy = {
     back: (n: number) => `Vissza az alkotásodhoz (${n} szem)`,
     pairPhoto: 'Telefonos fotó',
     pairArt: 'Alkotás',
+    easyTip: 'Legkönnyebb, ha valaki más készíti a fotót',
     sampleButton: 'Mintaszem',
     sampleLoadFailed: 'A mintaszemet nem sikerült betölteni.',
     videoPlay: 'Útmutató videó lejátszása',
@@ -114,9 +115,11 @@ export const hu: TryCopy = {
     liveStill: 'Ne mozdulj',
     liveDone: 'Kész',
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
-    liveStep: 'Hátsó kamera, kb. 15 cm-re a szemtől',
+    liveStep: 'Hátsó kamera, kb. 10-15 cm-re a szemtől',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
     liveDark: 'Túl sötét. Menj ablakhoz, vagy kapcsolj fényt.',
+    liveCount: 'Koppintás után 3 másodperced van a telefont a szemed felé fordítani.',
+    liveCancel: 'Mégse',
     takePhoto: 'Szemfotó készítése',
     pickShots: 'Fotó feltöltése',
     consent: 'A szemfotóm és az eredmény mentése a SnapEyes tanító adattárába, hogy a helyreállítások idővel jobbak legyenek. Névtelenül, név és arc nélkül. Bármikor kérheted a törlésüket.',

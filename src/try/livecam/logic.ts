@@ -205,6 +205,15 @@ export const DONE_TONES: readonly { hz: number; ms: number; at: number }[] = [{ 
 export const DONE_BUZZ: readonly number[] = [70, 60, 160];
 export const TONE_GAIN = 0.5;
 
+// The countdown before the burst (2026-12-10, the owner, after the live site of 12-02..12-04: with the rear camera at the eye nobody sees the screen, so people
+// tapped while still looking at it and the four pictures showed the room, or a whole face from afar). After the tap three ticks with a big 3, 2, 1 on the view,
+// COUNT_STEP_MS apart, then the burst as before; a second tap during it cancels. Its tick is lower than the burst's, so the two can be told apart by ear, and a
+// short buzz goes with each where the phone allows (it ends long before the first picture, so it cannot blur one).
+export const COUNT_FROM = 3;
+export const COUNT_STEP_MS = 800;
+export const COUNT_TONE = { hz: 660, ms: 90 };
+export const COUNT_BUZZ = 40;
+
 /** How a burst is taken. A still (ImageCapture.takePhoto) restarts the camera for every picture, and with the torch on the exposure does not survive that:
  *  the owner's phone gave burnt and dark stills twice (2026-11-26 and 2026-11-27: two washed out, two dark, all refused). So while the torch is on the
  *  pictures are frames of the video, whose exposure has settled with the light and is what the person sees; stills otherwise, where the browser has them. */

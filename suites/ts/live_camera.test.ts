@@ -6,7 +6,8 @@
 import { readFileSync } from 'node:fs';
 import {
   BURST, CAM_KEY, DARK_LUMA, INAPP_BOTTOM, INAPP_TOP, MAX_TAKES, camDefault, camMode, camOn, centreCrop, chooseStill, chooseZoom, circleCentre, debugLine, failClass, inApp, liveCap, liveSupported,
-  meanLuma, photoSettings, resClass, stillVerdict, takeBurst, tooDark, viewInsets, zoomCode, DONE_BUZZ, DONE_TONES, TICK_TONE, burstMethod } from '../../src/try/livecam/logic';
+  meanLuma, photoSettings, resClass, stillVerdict, takeBurst, tooDark, viewInsets, zoomCode, DONE_BUZZ, DONE_TONES, TICK_TONE, burstMethod,
+  COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, COUNT_TONE, BURST_GAP_MS } from '../../src/try/livecam/logic';
 import { capText } from '../../src/admin/Previews';
 import { T, setCopyLang } from '../../src/try/copy';
 
@@ -157,9 +158,28 @@ export async function run(): Promise<Row[]> {
       && cam.includes('let method: LiveMethod = burstMethod(!!window.ImageCapture, torch.on);') && !cam.includes("window.ImageCapture ? 'still' : 'frame'"));
   check('the burst can be heard: the sound is opened inside the tap, one tick per picture that is in, two rising tones and a buzz at the end, no buzz during the burst',
     TICK_TONE.ms <= 100 && DONE_TONES.length === 2 && DONE_TONES[1].hz > DONE_TONES[0].hz && DONE_TONES[1].at >= DONE_TONES[0].ms && DONE_BUZZ.length === 3
-      && cam.indexOf('const audio = openAudio();') > cam.indexOf('setBusy(true);') && cam.indexOf('const audio = openAudio();') < cam.indexOf('let method: LiveMethod')
+      && cam.indexOf('const audio = openAudio();') > cam.indexOf('const tapShutter = () => {') && cam.indexOf('const audio = openAudio();') < cam.indexOf('step(COUNT_FROM);')
       && cam.includes('tone(audio, TICK_TONE.hz, TICK_TONE.ms);') && cam.includes('DONE_TONES.forEach((t) => tone(audio, t.hz, t.ms, t.at + 120));')
-      && (cam.match(/navigator\.vibrate/g) ?? []).length === 1 && cam.includes('navigator.vibrate?.([...DONE_BUZZ])') && cam.includes('closeAudio(audio, 0);'));
+      && (cam.match(/navigator\.vibrate/g) ?? []).length === 1 && (cam.match(/buzz\(/g) ?? []).length === 2 && cam.includes('buzz([...DONE_BUZZ]);') && cam.includes('buzz(COUNT_BUZZ);')
+      && cam.includes('closeAudio(audio, 0);'));
+  // ---- 2026-12-10 (the owner, after the live site of 12-02..12-04: people tapped while looking at the screen and caught the room): a countdown before the burst
+  const tap = cam.slice(cam.indexOf('const tapShutter = () => {'), cam.indexOf('const shoot = async'));
+  check('the countdown: three steps about 0.8 s apart, each with a tick lower than the burst ticks and a short buzz; then the burst with the same sound; a second tap cancels it',
+    COUNT_FROM === 3 && COUNT_STEP_MS >= 600 && COUNT_STEP_MS <= 1000 && COUNT_TONE.hz < TICK_TONE.hz && COUNT_TONE.ms <= 120 && COUNT_BUZZ <= 60 && COUNT_BUZZ < BURST_GAP_MS
+      && tap.includes('if (countRef.current) { endCount(); return; }') && tap.includes('step(COUNT_FROM);') && tap.includes('i * COUNT_STEP_MS')
+      && tap.includes('window.setTimeout(() => { endCount(true); void shoot(audio); }, COUNT_FROM * COUNT_STEP_MS)')
+      && cam.includes('onClick={tapShutter}') && cam.includes('aria-label={count ? cancel : shutter}') && cam.includes('disabled={count > 0}'));
+  check('the countdown stops with the view: the close button, a hidden page and the end of the view all stop the camera, and stopping the camera ends the countdown and its sound',
+    cam.includes('const stop = () => { endCount();') && cam.includes('c.timers.forEach((id) => window.clearTimeout(id));') && cam.includes('if (!keepSound) closeAudio(c.audio, 0);'));
+  check('the number of the countdown: big, in the middle of the circle, and it pops only without reduced motion (the ticks sound either way)',
+    cam.includes('data-testid="live-countdown"') && cam.includes('style={{ top: cy }}>{count}</p>') && cam.includes('if (!count || still) return;') && cam.includes('numRef.current?.animate?.('));
+  check('the darkness code of the burst is read when the burst starts, after the countdown (not at the tap)', cam.includes('const darkAtTap = darkRef.current;') && cam.includes('darkRef.current = tooDark('));
+  const counts = LANGS.map((l) => { setCopyLang(l); return [T.capture.liveCount, T.capture.liveCancel]; });
+  setCopyLang('en');
+  check('the words of the countdown in every language: the line under the hint says the 3 seconds; the label of the shutter while it runs; no two languages the same',
+    counts.every(([c, x]) => c.includes(String(COUNT_FROM)) && c.length <= 80 && x.length > 1 && x.length <= 20) && new Set(counts.map((w) => w[0])).size === LANGS.length
+      && counts[2][0] === 'Paspaudę turėsite 3 sekundes atsukti telefoną į akį.'
+      && app.includes('countLine={T.capture.liveCount} cancel={T.capture.liveCancel}') && cam.includes('{!count && <p data-testid="live-countline"'), JSON.stringify(counts));
   check('the burst line says to hold still until the signal, in every language',
     LANGS.every((l) => { setCopyLang(l); const w = T.capture.liveBurst(4); setCopyLang('en'); return /signal|signāl|signaal|jelz|merkki/i.test(w); }));
   const lt = debugLine({ geo, method: 'still', video: { w: 3840, h: 2160 }, asked: { w: 4000, h: 3000 }, got: { w: 4000, h: 3000 }, takes: { n: 6, burnt: 2, black: 0 }, zoom: 'track', zoomValue: 2, torch: true });
@@ -167,8 +187,8 @@ export async function run(): Promise<Row[]> {
   check('the dark code at the tap rides with the burst\'s codes, and the admin reads it',
     JSON.stringify(liveCap('still', 4000, 3000, 'track', true, true)) === JSON.stringify({ how: 'live', lm: 'still', lres: 'mp12', zoom: 'track', torch: 'yes', dark: 'yes' })
       && capText({ how: 'live', dark: 'yes' }).includes('tamsu yra') && liveCap('frame', 100, 100, 'css', false, false, 3).zv === 'z3' && capText({ how: 'live', zoom: 'css', zv: 'z3' }).includes('3x'));
-  check('the live tab tips: its second line says only the distance, about 15 cm (it zooms by itself); the page without ?cam=1 keeps 2x and 10 cm',
-    LANGS.every((l) => { setCopyLang(l); const ok = T.capture.liveStep.includes('15') && !T.capture.liveStep.includes('10') && T.capture.steps[1].includes('10') && T.capture.steps[1].includes('2'); setCopyLang('en'); return ok; })
+  check('the live tab tips: its second line says only the distance, 10-15 cm as the guide video (it zooms by itself, 2026-12-10); the page without ?cam=1 keeps 2x and 10 cm',
+    LANGS.every((l) => { setCopyLang(l); const ok = T.capture.liveStep.includes('10-15 cm') && !/2x|2-fach/.test(T.capture.liveStep) && T.capture.steps[1].includes('10') && T.capture.steps[1].includes('2'); setCopyLang('en'); return ok; })
       && app.includes('(camHere ? T.capture.steps.map((s, i) => (i === 1 ? T.capture.liveStep : s)) : T.capture.steps)') && app.includes('const camHere = CAM && !liveFail;') && app.includes('{!camHere && <p>{T.capture.cameraTip}</p>}'));
   const darks = LANGS.map((l) => { setCopyLang(l); return [T.capture.liveDark, T.capture.liveBurst(4), T.capture.liveStill, T.capture.liveDone, T.capture.steps[0]]; });
   setCopyLang('en');

@@ -9,10 +9,13 @@
 // in Facebook's, Messenger's and Instagram's browsers the controls keep out of the top 72 and the bottom 100 px. Pure parts: ./logic.ts.
 // 2026-11-27, the owner's own test: with the torch on the pictures are frames of the video (stills came out burnt and dark, logic.ts burstMethod), and the
 // burst can be heard: a tick for each picture, two rising tones and a buzz at the end (the screen faces away from whoever photographs their own eye).
+// 2026-12-10, the owner, after the live site of 12-02..12-04: people tapped while looking at the screen and the burst caught the room (no_eye) or a face from afar.
+// Now the tap starts a countdown (logic.ts COUNT_FROM): a lower tick and a big 3, 2, 1 on the view, then the burst; a second tap during it cancels, and so do
+// the close button and a hidden page. Under reduced motion the number does not pop; the ticks still sound.
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Check, X, Flashlight } from 'lucide-react';
 import {
-  BURST, BURST_GAP_MS, DARK_EVERY_MS, DARK_SIDE, DONE_BUZZ, DONE_TONES, FRAME_WAIT_MS, GRANT_WAIT_MS, SETTLE_MS, TICK_TONE, TONE_GAIN, type Cap, type Facts, type LiveFail,
+  BURST, BURST_GAP_MS, COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, COUNT_TONE, DARK_EVERY_MS, DARK_SIDE, DONE_BUZZ, DONE_TONES, FRAME_WAIT_MS, GRANT_WAIT_MS, SETTLE_MS, TICK_TONE, TONE_GAIN, type Cap, type Facts, type LiveFail,
   type LiveMethod, type ZoomMode,
   burstMethod, centreCrop, chooseStill, chooseZoom, circleCentre, debugLine, failClass, inApp, liveCap, meanLuma, photoSettings, takeBurst, tooDark, viewInsets,
 } from './logic';
@@ -25,6 +28,10 @@ export interface LiveCameraProps {
   darkLine: string;
   /** under the hint before the tap: how many pictures one tap takes and to hold still (the number is BURST) */
   burstLine: string;
+  /** under the hint before the tap, first: the tap gives COUNT_FROM seconds to turn the phone to the eye */
+  countLine: string;
+  /** the shutter's label for a screen reader while the countdown runs (a tap cancels it) */
+  cancel: string;
   /** during the burst, large, with the count */
   holdStill: string;
   /** when the last picture is in */
@@ -73,6 +80,8 @@ function tone(c: AudioContext | null, hz: number, ms: number, at = 0): void {
   } catch { /* no sound */ }
 }
 const closeAudio = (c: AudioContext | null, after: number) => { if (c) window.setTimeout(() => { c.close().catch(() => undefined); }, after); };
+/** A short buzz where the phone allows it (never during the burst: a shaking phone blurs the next picture). */
+const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* blocked or missing */ } };
 
 /** A picture cropped to its middle for the CSS zoom (a still or a frame), as a JPEG; its canvas is released at once (memory: one still at a time). */
 async function cropped(src: CanvasImageSource, w: number, h: number, factor: number): Promise<{ blob: Blob; w: number; h: number } | null> {
@@ -94,7 +103,7 @@ function visible(): { top: number; h: number; vvH: number; vvTop: number; inner:
   return { top: vv ? vv.offsetTop : 0, h: vv ? vv.height : inner, vvH: vv ? vv.height : 0, vvTop: vv ? vv.offsetTop : 0, inner, screen: window.screen?.height ?? 0 };
 }
 
-const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, burstLine, holdStill, done, light, shutter, close, debug, onFrames, onFail, onClose }) => {
+const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, burstLine, countLine, cancel, holdStill, done, light, shutter, close, debug, onFrames, onFail, onClose }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const doneRef = useRef(false);
@@ -107,13 +116,26 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
   const [dark, setDark] = useState(false);          // the middle of the picture is too dark (the second line warns; the shutter stays usable)
   const [settling, setSettling] = useState(false);  // the torch was just switched: the exposure settles
   const [takes, setTakes] = useState<Facts['takes']>(null);
+  const [count, setCount] = useState(0);            // the countdown before the burst: COUNT_FROM down to 1; 0 when none runs
+  const countRef = useRef<{ timers: number[]; audio: AudioContext | null } | null>(null);
+  const numRef = useRef<HTMLParagraphElement>(null);
+  const darkRef = useRef(false);                    // the darkness at the start of the burst (the countdown's closure would hold the tap's)
   const still = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [view, setView] = useState(visible);
   const [shot, setShot] = useState<Pick<Facts, 'method' | 'video' | 'asked' | 'got'>>({ method: null, video: { w: 0, h: 0 }, asked: null, got: null });
   const app = typeof navigator !== 'undefined' && inApp(navigator.userAgent || '');
   const ins = viewInsets(app);
 
-  const stop = () => { streamRef.current?.getTracks().forEach((t) => { try { t.stop(); } catch { /* gone */ } }); streamRef.current = null; };
+  /** Ends a running countdown: its timers, and its sound too unless the burst goes on with it. */
+  const endCount = (keepSound = false) => {
+    const c = countRef.current;
+    if (!c) return;
+    countRef.current = null;
+    c.timers.forEach((id) => window.clearTimeout(id));
+    if (!keepSound) closeAudio(c.audio, 0);
+    setCount(0);
+  };
+  const stop = () => { endCount(); streamRef.current?.getTracks().forEach((t) => { try { t.stop(); } catch { /* gone */ } }); streamRef.current = null; };
   const fail = (e: unknown) => { if (doneRef.current) return; doneRef.current = true; stop(); onFail(failClass(e)); };
   const track = () => streamRef.current?.getVideoTracks()[0] ?? null;
 
@@ -222,18 +244,42 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
       try {
         const r = centreCrop(v.videoWidth, v.videoHeight, (zoom.mode === 'css' ? zoom.value : 1) * 2);
         g.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, DARK_SIDE, DARK_SIDE);
-        setDark(tooDark(meanLuma(g.getImageData(0, 0, DARK_SIDE, DARK_SIDE).data)));
+        darkRef.current = tooDark(meanLuma(g.getImageData(0, 0, DARK_SIDE, DARK_SIDE).data));
+        setDark(darkRef.current);
       } catch { /* a frame that cannot be read: no warning */ }
     }, DARK_EVERY_MS);
     return () => { window.clearInterval(id); c.width = 0; c.height = 0; };
   }, [ready, busy, finished, zoom]);
 
-  const shoot = async () => {
+  // the shutter: the first tap starts the countdown (the sound is opened inside it: later it would not be allowed to play), a tap during it cancels; the
+  // burst starts COUNT_FROM steps later. The torch button waits while it runs, so the torch the burst reads is the one of the tap
+  const tapShutter = () => {
+    if (countRef.current) { endCount(); return; }
+    if (!track() || !videoRef.current || busy || doneRef.current) return;
+    const audio = openAudio();
+    const c = { timers: [] as number[], audio };
+    countRef.current = c;
+    const step = (n: number) => {
+      setCount(n);
+      tone(audio, COUNT_TONE.hz, COUNT_TONE.ms);
+      buzz(COUNT_BUZZ);
+    };
+    step(COUNT_FROM);
+    for (let i = 1; i < COUNT_FROM; i++) c.timers.push(window.setTimeout(() => step(COUNT_FROM - i), i * COUNT_STEP_MS));
+    c.timers.push(window.setTimeout(() => { endCount(true); void shoot(audio); }, COUNT_FROM * COUNT_STEP_MS));
+  };
+
+  // the number pops in at each step (Web Animations: no stylesheet rule); under reduced motion it just changes
+  useEffect(() => {
+    if (!count || still) return;
+    numRef.current?.animate?.([{ transform: 'scale(1.6)', opacity: 0.2 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+  }, [count, still]);
+
+  const shoot = async (audio: AudioContext | null) => {
     const t = track(), v = videoRef.current;
-    if (!t || !v || busy || doneRef.current) return;
+    if (!t || !v || doneRef.current) { closeAudio(audio, 0); return; }
     setBusy(true);
-    const darkAtTap = dark;
-    const audio = openAudio();           // inside the tap
+    const darkAtTap = darkRef.current;   // at the start of the burst, after the countdown
     try {
       let method: LiveMethod = burstMethod(!!window.ImageCapture, torch.on);
       const ic = method === 'still' && window.ImageCapture ? new window.ImageCapture(t) : null;
@@ -296,7 +342,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
       // where allowed: the phone may come down now
       setFinished(true);
       DONE_TONES.forEach((t) => tone(audio, t.hz, t.ms, t.at + 120));
-      try { navigator.vibrate?.([...DONE_BUZZ]); } catch { /* blocked or missing */ }
+      buzz([...DONE_BUZZ]);
       closeAudio(audio, 1500);
       onFrames(files, liveCap(method, size0.w, size0.h, zoom.mode, torch.has, darkAtTap, zoom.value));
     } catch (e) {
@@ -332,27 +378,33 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
         ) : (
           <>
             <p className="text-base font-semibold">{hint}</p>
+            {!count && <p data-testid="live-countline" className="text-sm font-semibold">{countLine}</p>}
             {dark
               ? <p data-testid="live-dark" className="text-sm font-semibold text-amber-200">{darkLine}</p>
               : <p data-testid="live-burst" className="text-sm text-zinc-200">{burstLine}</p>}
           </>
         )}
       </div>
+      {/* the countdown: a big number in the middle of the circle */}
+      {count > 0 && (
+        <p ref={numRef} data-testid="live-countdown" aria-live="assertive" className="pointer-events-none absolute inset-x-0 -translate-y-1/2 text-center text-8xl font-bold tabular-nums drop-shadow-lg"
+          style={{ top: cy }}>{count}</p>
+      )}
       <button type="button" data-testid="live-close" onClick={shut} aria-label={close} className="absolute right-3 w-11 h-11 rounded-full bg-black/50 flex items-center justify-center"
         style={{ top: `calc(${top} + 10px)` }}>
         <X className="w-6 h-6" />
       </button>
       <div className="absolute inset-x-0 flex items-center justify-center h-28" style={{ bottom }}>
         {torch.has && (
-          <button type="button" onClick={toggleTorch} aria-pressed={torch.on}
+          <button type="button" onClick={toggleTorch} aria-pressed={torch.on} disabled={count > 0}
             className={`absolute left-4 px-3 py-2 rounded-full text-sm font-semibold flex items-center gap-1 ${torch.on ? 'bg-gold text-black' : 'bg-black/50'} ${dark && !torch.on ? 'ring-2 ring-gold' : ''}`}>
             <Flashlight className="w-4 h-4" /> {light}
           </button>
         )}
         <span className="relative w-20 h-20">
-          <button type="button" data-testid="live-shutter" onClick={shoot} disabled={!ready || busy || settling} aria-label={shutter}
+          <button type="button" data-testid="live-shutter" onClick={tapShutter} disabled={!ready || busy || settling} aria-label={count ? cancel : shutter}
             className={`w-20 h-20 rounded-full border-4 border-white bg-white/20 flex items-center justify-center active:scale-95 ${busy ? 'disabled:opacity-70' : 'disabled:opacity-40'}`}>
-            <Camera className="w-8 h-8" />
+            {count ? <X className="w-8 h-8" /> : <Camera className="w-8 h-8" />}
           </button>
           {/* the ring around the shutter fills one step per picture (under reduced motion the count above says it alone) */}
           {busy && !still && (
