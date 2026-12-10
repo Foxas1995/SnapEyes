@@ -51,6 +51,8 @@ from _lib import store  # noqa: E402
 from _lib.styles import core as C  # noqa: E402
 from _lib.styles import plates as PL  # noqa: E402
 from _lib.styles import singles as S  # noqa: E402
+C.IRIS_FINISH = False   # 2026-12-10: the goldens pin the engine UNDER the iris finish and the drawn look (test_goldens_singles.py replays them so since 2026-10-27;
+                        # this recorder had not run since then and would have recorded the finished pictures, which the replay never draws)
 
 DATA = os.path.join(HERE, "data")
 

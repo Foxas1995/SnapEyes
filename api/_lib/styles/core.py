@@ -159,23 +159,30 @@ class Iris:
             self.grade_seconds += time.perf_counter() - t0
         return self._ease
 
-    def graded(self, Sd, master_map=False, finish=True, fin=None):
+    def graded(self, Sd, master_map=False, finish=True, fin=None, look=None):
         """The studio grade in an Sd x Sd frame, cached per size. master_map: the lid map measured as a master's (grade_disc); cached apart.
         finish: with the iris finish on top (what every picture draws). finish=False is the grade alone, which every MEASUREMENT reads (the ring
         colours, the colour class, the pupil): the sealed profile (eye.py) is measured on it, so the preview's palette, the profile and the master's
         drift checks (steps: class_changed, pupil_changed) read the same numbers as before the finish existed. fin: a design's own finish
-        parameters over FIN (lumen DESIGN_FIN: Powder Burst's dust draws its iris without the dark limbal ring), cached apart."""
+        parameters over FIN (lumen DESIGN_FIN: Powder Burst's dust draws its iris without the dark limbal ring), cached apart.
+        look: the drawn grade (LOOK, the owner's softer grade of 2026-12-10); None follows finish, so a finished picture is always drawn from it.
+        graded(Sd, finish=False, look=True) is the softer grade without the finish, for the one look that draws without the finish (Universe's
+        Lens). A measurement (finish=False, look None) keeps the grade it always read. With IRIS_FINISH off (the golden suites) look is off too:
+        the goldens pin the engine as it was before both."""
         Sd = int(Sd)
         over = dict(fin) if fin else None
         fin = bool(finish) and IRIS_FINISH
+        look = IRIS_FINISH and (fin or bool(look))
         key = ((Sd, "m") if master_map else Sd) if fin or not IRIS_FINISH else ((Sd, "m", "raw") if master_map else (Sd, "raw"))
+        if look and not fin:
+            key = (key, "look")
         if fin and over:
             key = (key, tuple(sorted((k, repr(v)) for k, v in over.items())))
         g = self._grades.get(key)
         if g is None:
             ease = self.ease
             t0 = time.perf_counter()
-            g = np.ascontiguousarray(np.asarray(grade_disc(self.src, Sd, ease, master_map=True) if master_map else grade_disc(self.src, Sd, ease)))
+            g = np.ascontiguousarray(np.asarray(grade_disc(self.src, Sd, ease, master_map=bool(master_map), look=look)))
             if fin:
                 g = finish_iris(g, fin=over, pupil=PUP.analyse(_tight(self.graded(REF_SIDE, finish=False))[0]))
             self.grade_seconds += time.perf_counter() - t0
@@ -207,12 +214,24 @@ class Iris:
 # where the competitors' irises are clear, saturated, with dark crypts, a dark limbal ring and a round glossy pupil. The finish is ONE function on the
 # graded frame, so every style of every family, the free preview and the 4096 px master get the same iris; every length is in units of the disc's R,
 # so a master is the preview drawn finer. Its parameters (FIN) are the prototype's the owner approved ("manau daug geriau").
-IRIS_FINISH = True                  # always on; the golden suites set it False on the module (they pin the engine under the finish)
+#
+# The softer look (the owner, 2026-12-10, after sheets of 8 real visitors' eyes: "saturation keistai atrodo, skiriasi nuo tikro rainelės foto, norėčiau kaip
+# konkurentų studijose"; of three strengths he chose the middle one, "švelniau"). The finish above was tuned on 2026-10-27 for the OLD preview model's milky
+# restorations; the preview model of 2026-12-10 (iris.PREVIEW_MODEL) already restores the iris as the photo shows it, and on top of that the grade's colour
+# boost (sat 0.18), its sculpting and this finish's dehaze, micro contrast, vibrance and dark limbal ring over-sharpened the fibres, darkened the rim and
+# moved the colour away from the photo. So every drawn iris (every style, the free preview and the paid 4K master alike: they all draw from Iris.graded)
+# now gets the softer grade LOOK and the softer FIN below: no added colour, about a third of the sculpting, under half the micro contrast, a light rim.
+# The pupil darkening, the gloss (off) and the edge mode are unchanged. MEASUREMENTS (ring colours, colour class, pupil, the gates, the sealed profile of
+# eye.py) still read the old grade, Iris.graded(finish=False): a profile sealed before this change and its master measure the same, and no photo is
+# refused or let through differently. The golden suites set IRIS_FINISH False and with it the look: they pin the engine as it was under both.
+IRIS_FINISH = True                  # always on; the golden suites set it False on the module (they pin the engine under the finish and the look)
+LOOK = {"local": 0.12, "micro": 0.40, "sat": 0.0}   # the drawn grade (was L.STUDIO_LOCAL 0.30, L.STUDIO_MICRO 0.75, both times the ease, and L.STUDIO_SAT 0.18)
 FIN = {
-    "dehaze": 0.55,             # share of the veil (the 6th percentile of the iris body's luminance) taken away
-    "micro": ((0.0044, 0.90), (0.0197, 0.60)),   # local contrast at the fibres' and the crypts' scale: (sigma in R, amount)
-    "vib": 0.35,                # vibrance: more colour where there is little
-    "limb": (0.78, 0.60),       # the dark limbal ring inside the iris: from this share of R, down to (1 - this) at the edge
+    "dehaze": 0.25,             # share of the veil (the 6th percentile of the iris body's luminance) taken away (0.55 until 2026-12-10)
+    "micro": ((0.0044, 0.35), (0.0197, 0.25)),   # local contrast at the fibres' and the crypts' scale: (sigma in R, amount) (0.90, 0.60 until 2026-12-10)
+    "vib": 0.0,                 # vibrance: more colour where there is little (0.35 until 2026-12-10: none now, the colour is the restored iris's own)
+    "limb": (0.86, 0.35),       # the dark limbal ring inside the iris: from this share of R, down to (1 - this) at the edge ((0.78, 0.60) until 2026-12-10:
+                                # a light shade of the outer band, not a dark ring)
     "pupil_dark": 0.85,         # the pupil a little deeper
     "gloss": 0.0,               # no gloss on the pupil (the owner, 2026-10-27: "no dots inside like the competitor")
     "edge": 0.0,                # 0: the micro contrast's blurs see the black round the disc (every style as approved). A radius (share of R): they read
@@ -344,15 +363,18 @@ def finish_iris(frame, fin=None, pupil=None):
     return out
 
 
-def grade_disc(src, Sd, ease=None, master_map=False):
+def grade_disc(src, Sd, ease=None, master_map=False, look=False):
     """L._grade_disc (compose_multi's grade, equal to compose()'s for a 1024 input) with the ease passed in, so
     it is measured once per eye instead of on every size. Same arithmetic line by line; test_fx checks the pixels
-    against L._grade_disc itself."""
+    against L._grade_disc itself. look: the drawn grade (LOOK, 2026-12-10, the owner's softer look): the same function with
+    the softer numbers; without it the grade every measurement reads, as it always was."""
     src = src if src.mode == "RGB" else src.convert("RGB")
     ease = L.studio_ease(src, R_FRAC) if ease is None else ease
     target = max(8, int(round(Sd * L.STUDIO_FILL)))
     need = int(math.ceil(1.5 * target / (2.0 * R_FRAC * L.STUDIO_TRIM)))
     s = src if src.size[0] <= need else src.resize((need, need), Image.LANCZOS)
+    if look:
+        return L.studio_grade(s, R_FRAC, out=Sd, local=LOOK["local"] * ease, micro=LOOK["micro"] * ease, sat=LOOK["sat"], master_map=bool(master_map))
     if master_map:                      # a master's lid map (iris.studio_grade master_map); every other call is the call it always was
         return L.studio_grade(s, R_FRAC, out=Sd, local=L.STUDIO_LOCAL * ease, micro=L.STUDIO_MICRO * ease, master_map=True)
     return L.studio_grade(s, R_FRAC, out=Sd, local=L.STUDIO_LOCAL * ease, micro=L.STUDIO_MICRO * ease)

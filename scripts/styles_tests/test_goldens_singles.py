@@ -246,8 +246,14 @@ for design in ("clean", "radiance", "gold"):
 print(f"   (replayed in {time.time() - t0:.0f} s)", flush=True)
 
 
+# Clean Iris's iris is larger since 2026-12-10 (the owner: K.SPECS clean R 0.33 -> 0.40 S); the scratch prototype drew it at 0.33, so the step A replay draws
+# Clean at the prototype's geometry: the seed and that one geometry constant are then the only things the port changed, and the proof keeps all its pictures
+SPECS_A = {"clean": {"r": {"1:1": 0.330, "4:5": 0.330, "9:19.5": 0.330}}}
+
+
 def legacy_render(design, eye, fmt, size, names, date):
-    return S.render(design, eye, fmt, size, names, date, opts={"seed_mode": "legacy"})
+    with mock.patch.dict(K.SPECS, {d: dict(K.SPECS[d], **v) for d, v in SPECS_A.items()}):
+        return S.render(design, eye, fmt, size, names, date, opts={"seed_mode": "legacy"})
 
 
 def replay_legacy(cases):
@@ -273,13 +279,14 @@ for label, cases_ in (("512 px (every design x three eyes, and the other two can
     check(f"STEP A replay with the old seed (opts seed_mode legacy), {label}: {len(rows)} pictures equal the scratch prototype's, byte for byte, with their seeds and plate picks "
           "(the seed is the only thing step B changed)", len(rows) >= 3 and not bad, str(bad[:4]) + NOTE)
 print(f"   (legacy replay in {time.time() - t0:.0f} s)", flush=True)
-check("the step A recording is kept as it was (data/stepA: the scratch prototype's hashes, 72 cases and the 24 real-eye ones) and the new recording names it by its hash: the same 72 keys, and exactly the Clean Iris "
-      "pictures kept their hashes (Clean Iris draws no matter, its seed only dithers pure black), every picture of the five other designs moved",
+check("the step A recording is kept as it was (data/stepA: the scratch prototype's hashes, 72 cases and the 24 real-eye ones) and the new recording names it by its hash: the same 72 keys, and every picture "
+      "moved: the five designs with matter by the seed, Clean Iris (it draws no matter, its seed only dithers pure black, so it kept its hashes until then) by its "
+      "bigger iris of 2026-12-10 (the replay above draws it at the prototype's geometry, SPECS_A)",
       set(GA) == set(G) and len(GA) == 72 and GOLD["step"] == "B"
       and GOLD["stepA_file_sha256"] == hashlib.sha256(open(os.path.join(HERE, "data", "stepA", "singles_goldens.json"), "rb").read().replace(b"\r\n", b"\n")).hexdigest()
-      and all((G[k]["sha"] == GA[k]["sha"]) == k.startswith("clean.") for k in G) and json.load(open(os.path.join(HERE, "data", "singles_goldens_real.json"), encoding="utf-8"))["stepA_file_sha256"]
+      and all(G[k]["sha"] != GA[k]["sha"] for k in G) and json.load(open(os.path.join(HERE, "data", "singles_goldens_real.json"), encoding="utf-8"))["stepA_file_sha256"]
       == hashlib.sha256(open(os.path.join(HERE, "data", "stepA", "singles_goldens_real.json"), "rb").read().replace(b"\r\n", b"\n")).hexdigest(),
-      [k for k in G if (G[k]["sha"] == GA[k]["sha"]) != k.startswith("clean.")][:5])
+      [k for k in G if G[k]["sha"] == GA[k]["sha"]][:5])
 with mock.patch.object(K, "F3_SPAN", K.F3_SPAN * 1.02):
     moved = SC.render_case(port_render, C.Iris, FIX, [c for c in ALL if c["design"] == "clean" and c["size"] == 512][0], {})
 check("the replay can fail: a two percent change of the iris feather moves the hash of Clean Iris", moved["sha"] != G["clean.blue_round.1:1.512"]["sha"])

@@ -445,7 +445,8 @@ def preview(eyes, spec, size=1024, check=False):
     times = {}
     img, scene = render(look, irises, size, aspect, names, date, o, want_scene=True, times=times, key=key, frozen=fz)
     discs = [e_.snap for e_ in scene.eyes]
-    graded = [e_.iris.graded(e_.disc.Sd, finish=(look != "lens")) for e_ in scene.eyes]     # Lens draws from the grade without the finish (lens.py)
+    graded = [e_.iris.graded(e_.disc.Sd, finish=(look != "lens"), look=True) for e_ in scene.eyes]     # Lens draws from the grade without the finish (lens.py),
+    # the drawn grade (core.LOOK, 2026-12-10, the owner's softer look) like every style: the grade handed on is the one the picture was drawn from
     text_log = [{"kind": k, "text": t} for k, t in scene.info.get("text", [])]
     cls = [e_.iris.cls for e_ in scene.eyes]
     pv = Preview(img=img, discs=[tuple(map(float, d)) for d in discs], graded=graded, design=look, fmt=aspect, size=int(size), seed=int(scene.seed),

@@ -38,7 +38,7 @@ ENGINE_FAMILIES = ("singles", "collision", "universe", "lumen", "ensemble")     
 # hashes of the golden files and v3steps compares them), and when paid masters change that no golden holds (9): a plan records the version it was
 # made under and the master step holds an order whose plan was made under another one (engine_skew: a deploy between payment and master must never
 # draw a picture the preview did not show).
-ENGINE_V = 14         # 1: step A (the prototype's seed, from the bytes of the iris); 2: step B of the seed change for the singles (WP5B: from the eye ids and the plan's
+ENGINE_V = 15         # 1: step A (the prototype's seed, from the bytes of the iris); 2: step B of the seed change for the singles (WP5B: from the eye ids and the plan's
                       # seed key); 3: step B for the collision family (WP7B: the same seed, the names out of it, the pixel decisions made once and frozen in the plan);
                       # 4: step B for the universe family (WP8B: the same seed, the per eye seeds derived from it, the plates version in every pick, the pair's fallback frozen);
                       # 5: the finish of the pair designs of the collision family (pairs design phase 1: an antialiased crumble, the hairline only where both bands are dark, finer
@@ -80,6 +80,13 @@ ENGINE_V = 14         # 1: step A (the prototype's seed, from the bytes of the i
                       #   iris's own angles): a new plan of the one-eye Universe draws Lens. NO picture of 13 changed: Echo and Vortex draw byte for byte as under 13 (their
                       #   goldens unchanged, the lens cases joined universe_goldens.json), so a plan made under 13 (a paid order, its re-render) is drawn as it was paid
                       #   for (SAME_PICTURES: check_skew lets it through, and the master draws the plan's own design_used)
+                      # 15: the owner's softer look of 2026-12-10 (after sheets of 8 visitors' eyes: the colour must be the photo's, not over processed): every drawn
+                      #   iris takes the softer grade core.LOOK (no added colour, about a third of the sculpting) and the softer core.FIN (less dehaze and micro
+                      #   contrast, no vibrance, a light limbal shade), so EVERY picture of every family changed, Lens's disc and background included; and a bigger
+                      #   iris in Clean Iris (singles kit SPECS clean: R 0.33 -> 0.40 S) and Halo (lumen GEOM halo: R 0.27 -> 0.31 S, its corona drawn over
+                      #   1 / 1.65 of the distance, halo.py HP span, so its streamers stay inside the frame). The goldens pin the engine under the finish and the look
+                      #   (IRIS_FINISH False), so only the Clean and Halo cases of singles_goldens.json and lumen_goldens.json were recorded again. A plan made under
+                      #   14 or earlier holds with engine_skew (its preview showed the older picture)
 SAME_PICTURES = ((14, 13),)  # (ENGINE_V, an earlier version whose every plan this one draws byte for byte as it did): steps.check_skew lets such a plan through
 
 

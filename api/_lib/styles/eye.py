@@ -94,7 +94,10 @@ def tight(frame):
 
 def grade_disc(src, r_frac, Sd, ease=None):
     """L._grade_disc (compose_multi's grade, equal to compose()'s for a 1024 input) with the ease passed in, so it is measured once
-    per eye instead of on every size. Same arithmetic line by line."""
+    per eye instead of on every size. Same arithmetic line by line.
+    This grade is what the profile is MEASURED on (ring, class, pupil, the gates), never drawn: it keeps the numbers of L.STUDIO_LOCAL, L.STUDIO_MICRO
+    and L.STUDIO_SAT on 2026-12-10, when the owner's softer look (core.LOOK) became the grade the styles draw with. So a profile sealed before
+    that day and its master read the same numbers, and no photo is gated differently; core.Iris.graded(finish=False) is this same grade."""
     src = src if src.mode == "RGB" else src.convert("RGB")
     ease = L.studio_ease(src, r_frac) if ease is None else ease
     target = max(8, int(round(Sd * L.STUDIO_FILL)))
@@ -372,8 +375,8 @@ class EyeInput:
             self.grade_seconds += time.perf_counter() - t0
         return self._ease
 
-    def graded(self, Sd, finish=False):
-        """The grade alone (finish is accepted for core.Iris's signature: a measurement never reads the iris finish)."""
+    def graded(self, Sd, finish=False, look=None):
+        """The grade alone (finish and look, 2026-12-10, are accepted for core.Iris's signature: a measurement never reads the iris finish nor the drawn grade)."""
         Sd = int(Sd)
         with self._lock:
             g = self._grades.get(Sd)

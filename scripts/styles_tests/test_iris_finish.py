@@ -3,9 +3,12 @@
 highlight dots in the pupil). Every style of every family draws its iris from Iris.graded, and graded is the studio grade with this finish on top, so the
 golden suites pin the engine with the finish OFF (they set core.IRIS_FINISH = False) and this suite guards the finish itself:
 
-  1. the parameters the owner approved (no gloss), and the switch: a constant, on
-  2. the finish on the graded disc of three synthetic eyes: outside the disc nothing changes, inside it does, the iris is clearer (more local contrast),
-     the limbal band is darker than before, the pupil no lighter; deterministic, a fresh Iris of the same bytes gives the same bytes
+  1. the parameters the owner approved (no gloss; since 2026-12-10 his softer look: core.LOOK and the softer FIN), and the switch: a constant, on
+  2. the finish on the drawn grade (core.LOOK) of three synthetic eyes: outside the disc nothing changes, inside it does, the iris is clearer (more local
+     contrast) but far softer than the look of 2026-10-27, no colour is added, the limbal band is darker than the grade left it but no dark ring, the pupil
+     no lighter; deterministic, a fresh Iris of the same bytes gives the same bytes
+  2c. the softer look (2026-12-10): the drawn grade is the grade with LOOK's numbers, measurements keep the old grade, the golden switch turns both off,
+     Lens draws from the drawn grade too
   3. a master: a disc above FIN_R_CAP is finished on a reduced copy and the change brought up; it is within a level or so of finishing at full size,
      costs less, and reduced to the preview's size it is the preview's finish drawn finer
   4. the edge mode (FIN "edge", on for Powder Burst only): off by default and then the approved finish to the byte; on, the iris' last band gets no
@@ -52,8 +55,14 @@ EYES = ("blue_round", "dark_brown_round", "grey_round")
 # ============================================================================================ 1. the parameters and the switch
 section("1. the parameters and the switch")
 check("the finish is on", C.IRIS_FINISH is True)
-check("the owner's parameters: no gloss in the pupil (\"no dots inside like the competitor\"), a dark limbal ring from 0.78 R, a deeper pupil",
-      C.FIN["gloss"] == 0.0 and C.FIN["limb"] == (0.78, 0.60) and C.FIN["pupil_dark"] == 0.85 and C.FIN["dehaze"] == 0.55, C.FIN)
+# 2026-12-10: the owner's softer look ("švelniau", chosen on sheets of 8 visitors' eyes: the finish of 2026-10-27 was tuned for the old model's milky
+# restorations and over-sharpened, darkened the rim and added colour); pupil_dark, gloss and edge are as he approved them on 2026-10-27
+check("the owner's parameters: no gloss in the pupil (\"no dots inside like the competitor\"), a deeper pupil; since 2026-12-10 the softer finish: dehaze 0.25, "
+      "micro contrast 0.35 and 0.25, no vibrance, a light limbal shade from 0.86 R",
+      C.FIN == {"dehaze": 0.25, "micro": ((0.0044, 0.35), (0.0197, 0.25)), "vib": 0.0, "limb": (0.86, 0.35), "pupil_dark": 0.85, "gloss": 0.0, "edge": 0.0}, C.FIN)
+check("the owner's softer grade of the drawn iris (2026-12-10): no added colour, local 0.12 and micro 0.40 times the ease (the measurement grade keeps "
+      "iris.STUDIO_SAT 0.18, STUDIO_LOCAL 0.30 and STUDIO_MICRO 0.75)",
+      C.LOOK == {"local": 0.12, "micro": 0.40, "sat": 0.0} and (L.STUDIO_SAT, L.STUDIO_LOCAL, L.STUDIO_MICRO) == (0.18, 0.30, 0.75), (C.LOOK, L.STUDIO_SAT))
 src_core = open(os.path.join(API, "_lib", "styles", "core.py"), encoding="utf-8").read()
 check("the switch is a constant of the module (IRIS_FINISH = True), never read from the environment: a deployment cannot lose the finish; only the golden suites set it False on the module",
       "\nIRIS_FINISH = True " in src_core and "import os" not in src_core and "environ" not in src_core)
@@ -74,16 +83,19 @@ def lap_std(a, m):
     return float(lap[m[1:-1, 1:-1]].std())
 
 
+FIN_1027 = {"dehaze": 0.55, "micro": ((0.0044, 0.90), (0.0197, 0.60)), "vib": 0.35, "limb": (0.78, 0.60)}   # the finish the owner approved on 2026-10-27
 C.IRIS_FINISH = False
-rows = {}
+rows, plain0, old = {}, {}, {}
 for n in EYES:
     raw = SI.png_bytes(n)
     ir0 = C.Iris(raw, n)
-    g0 = ir0.graded(Sd)
+    plain0[n] = ir0.graded(Sd)                                     # the grade alone as it always was (IRIS_FINISH off): what the measurements read
     pup0 = C.PUP.analyse(C._tight(ir0.graded(C.REF_SIDE))[0])      # the pupil graded() hands the finish (IRIS_FINISH is off here: the plain grade)
+    g0 = np.asarray(C.grade_disc(ir0.src, Sd, ir0.ease, look=True))   # the drawn grade (core.LOOK, 2026-12-10)
     g1 = C.finish_iris(g0, pupil=pup0)
     g2 = C.finish_iris(np.array(g0), pupil=pup0)
     rows[n] = (g0, g1, g2)
+    old[n] = C.finish_iris(plain0[n], fin=FIN_1027, pupil=pup0)    # the look of 2026-10-27 (the old grade with the old finish), for comparison
 C.IRIS_FINISH = True
 check("outside the disc not one pixel changes (the styles draw their own ground there)",
       all(np.array_equal(g0[outside], g1[outside]) for g0, g1, _ in rows.values()))
@@ -93,10 +105,27 @@ check("inside the disc the finish changes the iris (it is not a no-op)",
 check("the iris is clearer: the fibres' local contrast in the body rises by at least a third on every eye",
       all(lap_std(g1, body) >= 1.33 * lap_std(g0, body) for g0, g1, _ in rows.values()),
       {n: (round(lap_std(g0, body), 2), round(lap_std(g1, body), 2)) for n, (g0, g1, _) in rows.items()})
+check("2026-12-10, the owner's softer look: the fibres' local contrast in the body is at most 0.6 of the look of 2026-10-27 (it over-sharpened the restored iris)",
+      all(lap_std(rows[n][1], body) <= 0.6 * lap_std(old[n], body) for n in EYES),
+      {n: (round(lap_std(rows[n][1], body), 2), round(lap_std(old[n], body), 2)) for n in EYES})
+
+
+def chroma(a, m):
+    x = a[m].astype(np.float64)
+    return float((x.max(axis=1) - x.min(axis=1)).mean())
+
+
+check("2026-12-10: no colour is added (the owner: the colour differed from the real iris photo): the drawn iris's body has no more chroma than the grade alone (sat 0.18, which every "
+      "measurement reads), where the look of 2026-10-27 had a quarter or more above it",
+      all(chroma(rows[n][1], body) <= chroma(plain0[n], body) and chroma(old[n], body) >= 1.25 * chroma(plain0[n], body) for n in EYES),
+      {n: (round(chroma(rows[n][1], body), 1), round(chroma(plain0[n], body), 1), round(chroma(old[n], body), 1)) for n in EYES})
 check("the limbal band (0.90 to 0.98 R) is darker than the grade left it, and the pupil no lighter",
       all(g1[limb].mean() < 0.85 * g0[limb].mean() and g1[pupil].mean() <= g0[pupil].mean() + 0.5 for g0, g1, _ in rows.values()),
       {n: (round(float(g0[limb].mean()), 1), round(float(g1[limb].mean()), 1), round(float(g0[pupil].mean()), 1), round(float(g1[pupil].mean()), 1))
        for n, (g0, g1, _) in rows.items()})
+check("2026-12-10: a light limbal shade, not the dark ring of 2026-10-27: the limbal band is at least 1.5 times as bright as it was then",
+      all(rows[n][1][limb].mean() >= 1.5 * old[n][limb].mean() for n in EYES),
+      {n: (round(float(rows[n][1][limb].mean()), 1), round(float(old[n][limb].mean()), 1)) for n in EYES})
 check("the finish returns a new uint8 frame of the same shape and leaves its input as it was",
       all(g1.dtype == np.uint8 and g1.shape == g0.shape and g1 is not g0 for g0, g1, _ in rows.values()))
 check("deterministic: the same frame twice gives the same bytes", all(np.array_equal(g1, g2) for _, g1, g2 in rows.values()))
@@ -131,9 +160,35 @@ check("the ring colours of an eye are measured on the grade alone (the finish's 
 check("the colour class an Iris draws with is the sealed profile's for every eye, the grey eye with lid shadow included (with the finish it read as own: class_changed)",
       all(v[1] == v[2] for v in meas.values()), meas)
 check("the master's pupil measure (steps._pupil_measure) is taken on the grade alone, as the profile's", all(v[3] for v in meas.values()), meas)
-check("graded(finish=False) is the plain grade and graded() the finished one, cached apart",
-      np.array_equal(C.Iris(SI.png_bytes("blue_round"), "q").graded(Sd, finish=False), rows["blue_round"][0])
+check("graded(finish=False) is the plain grade (as it always was) and graded() the finish on the drawn grade, cached apart",
+      np.array_equal(C.Iris(SI.png_bytes("blue_round"), "q").graded(Sd, finish=False), plain0["blue_round"])
       and np.array_equal(C.Iris(SI.png_bytes("blue_round"), "q").graded(Sd), rows["blue_round"][1]))
+
+# ============================================================================================ 2c. the softer look (the owner, 2026-12-10)
+section("2c. the softer look: the drawn grade, the measurement grade, the golden switch, Lens, the master")
+irq = C.Iris(SI.png_bytes("blue_round"), "q2")
+lk = irq.graded(Sd, finish=False, look=True)
+check("graded(finish=False, look=True) is the drawn grade without the finish (Universe's Lens draws it): core.LOOK's numbers through iris.studio_grade, "
+      "cached apart from the measurement grade",
+      np.array_equal(lk, rows["blue_round"][0]) and not np.array_equal(lk, irq.graded(Sd, finish=False))
+      and np.array_equal(lk, np.asarray(L.studio_grade(irq.src, C.R_FRAC, out=Sd, local=0.12 * irq.ease, micro=0.40 * irq.ease, sat=0.0))))
+C.IRIS_FINISH = False
+irg = C.Iris(SI.png_bytes("blue_round"), "q3")
+gold = (irg.graded(Sd), irg.graded(Sd, finish=False, look=True), irg.graded(Sd, master_map=True))
+C.IRIS_FINISH = True
+check("the golden switch (IRIS_FINISH False) turns the look off with the finish: every graded() is the grade as it was, look=True included, so the goldens "
+      "pin the engine as before (only the pictures with a new geometry were recorded again)",
+      np.array_equal(gold[0], plain0["blue_round"]) and np.array_equal(gold[1], plain0["blue_round"])
+      and np.array_equal(gold[2], np.asarray(L.studio_grade(irg.src, C.R_FRAC, out=Sd, local=L.STUDIO_LOCAL * irg.ease, micro=L.STUDIO_MICRO * irg.ease, master_map=True))))
+mm = C.Iris(SI.png_bytes("blue_round"), "q4").graded(Sd, master_map=True)
+check("a master's grade (master_map, ensemble masters) takes the drawn grade and the finish too: the same numbers with the master's lid map",
+      np.array_equal(mm, C.finish_iris(np.asarray(C.grade_disc(irq.src, Sd, irq.ease, master_map=True, look=True)),
+                                       pupil=C.PUP.analyse(C._tight(irq.graded(C.REF_SIDE, finish=False))[0]))))
+src_lens = open(os.path.join(API, "_lib", "styles", "universe", "lens.py"), encoding="utf-8").read()
+src_uni = open(os.path.join(API, "_lib", "styles", "universe", "__init__.py"), encoding="utf-8").read()
+check("Universe's Lens (it draws without the finish) draws its disc and its background from the drawn grade, and hands that grade on with its preview",
+      "iris.graded(Sd, finish=False, look=True)" in src_lens and "iris.graded(BG_SRC, finish=False, look=True)" in src_lens
+      and 'finish=(look != "lens"), look=True)' in src_uni)
 
 # ============================================================================================ 3. a master
 section("3. a master (a disc above FIN_R_CAP)")
@@ -192,9 +247,13 @@ def lum(a, m):
 edge_rows = {}
 for n, (g0, _, _) in rows.items():
     edge_rows[n] = (C._finish(g0, fin={"limb": DUST["limb"]}, pupil=None), C._finish(g0, fin=DUST, pupil=None))
-check("the defect, reproduced: without the edge mode and without the dark ring, the last band (0.965 to 0.984 R) of the light eyes (blue, grey) comes out at least "
-      "5 % brighter than the band inside it (0.90 to 0.95 R): the blur of the black round the disc (the real eyes of 2026-10-28: 17 to 40 % at 0.984 R)",
-      all(lum(edge_rows[n][0], rim_b) > 1.05 * lum(edge_rows[n][0], inner_b) for n in ("blue_round", "grey_round")), {n: (round(lum(a, rim_b), 1), round(lum(a, inner_b), 1)) for n, (a, _) in edge_rows.items()})
+old_edge = {n: C._finish(plain0[n], fin=dict(FIN_1027, limb=DUST["limb"]), pupil=None) for n in EYES}     # the grade and the finish of 2026-10-27
+# 2026-12-10: with the softer micro contrast of the owner's new finish the overshoot is far smaller (the band is no brighter than the one inside it, edge mode or
+# not), so the defect is reproduced as it was found, with the grade and the finish of 2026-10-27; the edge mode stays for Powder Burst and Galaxy
+check("the defect, reproduced with the finish of 2026-10-27: without the edge mode and without the dark ring, the last band (0.965 to 0.984 R) of the light eyes "
+      "(blue, grey) comes out at least 5 % brighter than the band inside it (0.90 to 0.95 R): the blur of the black round the disc (the real eyes of 2026-10-28: "
+      "17 to 40 % at 0.984 R)",
+      all(lum(old_edge[n], rim_b) > 1.05 * lum(old_edge[n], inner_b) for n in ("blue_round", "grey_round")), {n: (round(lum(a, rim_b), 1), round(lum(a, inner_b), 1)) for n, a in old_edge.items()})
 check("with it the last band is no brighter than the band inside it (to 3 %): no bright rim at the limb",
       all(lum(b, rim_b) <= 1.03 * lum(b, inner_b) for _, b in edge_rows.values()), {n: (round(lum(b, rim_b), 1), round(lum(b, inner_b), 1)) for n, (_, b) in edge_rows.items()})
 check("the iris inside 0.88 R is the same to the byte with and without it, and outside the disc nothing changes",

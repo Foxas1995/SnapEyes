@@ -1987,9 +1987,14 @@ check("the retired looks: Echo and Vortex are not offered (looks_for), a request
 plan13 = {"family": "universe", "engine_v": 13, "design_used": "echo", "opts": {"swap": None, "rotate": None, "look": None}}
 plan14 = dict(plan13, engine_v=14, design_used="lens")
 e_sk = raises(lambda: STP.check_skew(dict(plan13, engine_v=12)), STP.Hold)
-check("a plan made under ENGINE_V 13 is drawn as it was paid for: check_skew lets 13 through under 14 (SAME_PICTURES: no picture of 13 changed), an older one is still held (engine_skew); the master "
-      "draws the plan's own look (a 13 plan without a look drew Echo, the default of 13, and draws Echo now; a 14 plan draws Lens), and the seed key of that look is the one of 13",
-      ST.ENGINE_V == 14 and ST.SAME_PICTURES == ((14, 13),) and STP.check_skew(plan13) is None and STP.check_skew(plan14) is None
+# 2026-12-10: ENGINE_V 15 (the owner's softer look of every drawn iris, every picture changed): a plan of 13 or 14 is held now; (14, 13) stays in SAME_PICTURES as
+# the record that 14 drew every picture of 13 as it was, and a plan made under 15 is drawn
+e_13, e_14 = raises(lambda: STP.check_skew(plan13), STP.Hold), raises(lambda: STP.check_skew(plan14), STP.Hold)
+check("a plan made under ENGINE_V 13 was drawn as it was paid for under 14 (SAME_PICTURES: no picture of 13 changed), an older one held (engine_skew); since 15 (2026-12-10, the owner's softer "
+      "look changed every picture) a 13 or 14 plan is held and a 15 plan drawn; the master draws the plan's own look (a 13 plan without a look drew Echo, the default of 13, and draws Echo; "
+      "a 14 plan draws Lens), and the seed key of that look is the one of 13",
+      ST.ENGINE_V == 15 and ST.SAME_PICTURES == ((14, 13),) and getattr(e_13, "reason", None) == "engine_skew" and getattr(e_14, "reason", None) == "engine_skew"
+      and STP.check_skew(dict(plan14, engine_v=15)) is None
       and isinstance(e_sk, STP.Hold) and e_sk.reason == "engine_skew" and STP.master_opts(plan13)["look"] == "echo" and STP.master_opts(plan14)["look"] == "lens"
       and STP.master_opts(dict(plan13, design_used="vortex", opts={"look": "vortex"}))["look"] == "vortex"
       and U.seed_key("solo.universe", "echo", "single", {"look": "echo"})["opts"]["look"] is None

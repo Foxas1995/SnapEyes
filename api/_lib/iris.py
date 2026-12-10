@@ -20,7 +20,11 @@ IMAGE_MODEL = os.environ.get("SNAPEYES_IMAGE_MODEL", "gemini-3.1-flash-image")  
 # ring, 2-8 / 6-20 px at 512): the old pair 0.52 / 0.60 on average, this one with PROMPT_PREVIEW 0.61 / 0.68 (two draws each); the pupil stays its own size (the old
 # model opened one from 0.35 to 0.48 of the iris) and the same stitched collarette is no longer drawn into every eye. thinking "minimal": 12 to 16 s, as
 # before; its default took 12 to 30 s and "high" 24 to 36 s, too long for the 52 s budget.
-PREVIEW_MODEL = os.environ.get("SNAPEYES_PREVIEW_MODEL", "gemini-nano-banana-2.1")
+# 2026-12-10, the owner chose its successor after sheets of 8 real visitors' eyes: gemini-nano-banana-3 with the same prompt and thinking "minimal",
+# 9 to 14 s a call on the 8 kept crops (its default thinking took up to 32 s, too slow), the same price as 2.1 ($0.0336 per 1K image); the fibre band
+# matches the photo better, 0.69 on average against 0.56 for 2.1. 2.1 stays reachable by SNAPEYES_PREVIEW_MODEL, and a failed call still falls back
+# to IMAGE_MODEL with the older prompt (enhance._model), as before.
+PREVIEW_MODEL = os.environ.get("SNAPEYES_PREVIEW_MODEL", "gemini-nano-banana-3")
 PREVIEW_THINKING = "minimal"
 GLARE_MIN_PCT = 0.4          # below this share of the iris we do not call the de-glare model
 SR_MAX_SIDE = 600            # crops smaller than this get Real-ESRGAN x4 before the enhance step
@@ -46,6 +50,9 @@ STUDIO_SAT = 0.18            # colour depth. The sculpting runs on luminance, so
                              # as depth rather than as a filter.
 STUDIO_SCLERA = 0.85         # how hard the pale sclera / eyelid is pushed out of the outer rim
 STUDIO_TRIM = 0.92           # cut just inside the detected limbus: that last sliver is where lids and lashes live
+# 2026-12-10: the three numbers above stay the grade every MEASUREMENT reads (the sealed profile, the gates) and the retired legacy styles' grade (compose,
+# compose_multi: orders made before the v3 cutover re-render as they were sold). The v3 styles DRAW the iris with the owner's softer numbers,
+# styles/core.py LOOK (local 0.12, micro 0.40, sat 0.0).
 
 # The engine table of the six styles of today (their background, accent and title). Which ids exist, their names, their layouts and
 # their price class are in api/_lib/styles_registry.py (api/_lib/catalogue.py); this table must hold exactly the registry's legacy

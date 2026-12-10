@@ -4,7 +4,8 @@ a macro photograph. The customer's iris is the sharp disc in the middle; behind 
 black towards the corners, with a soft dark ring between the two; the pupil is a deep matte black, smaller when the photo's was wide.
 
   the disc        the studio grade of the restored iris WITHOUT the iris finish (core.FIN: its vibrance pushes a blue green eye to cyan, its micro contrast
-                  reads over processed at this size), with a gentle local contrast on luminance only (the hue and the colour ratios are the eye's own), a
+                  reads over processed at this size), since 2026-12-10 the drawn grade every style takes (core.LOOK, the owner's softer look: no added
+                  colour, a third of the sculpting; graded(finish=False, look=True)), with a gentle local contrast on luminance only (the hue and the colour ratios are the eye's own), a
                   soft dark limbal falloff and a soft round edge
   the pupil       a deep matte black disc on the remapped pupil (no highlight, no sheen: the owner), with a faint shadow on the iris round it
   the remap       a rubber sheet from the measured pupil edge to the limbus: when the photographed pupil is wider than PUPIL_TARGET of the iris (a phone in
@@ -460,7 +461,7 @@ def build_disc(iris, cx, cy, R, sheet, lids_in_disc, seed, index=0):
     finish, at the disc's own size), dehaze and local contrast on luminance only, the limbal falloff, the pupil's faint shadow, the matte black pupil, the
     soft edge; dithered to 8 bit. Rows in chunks, so a 4096 px master holds a few rows of floats at a time."""
     Sd = max(8, int(round(2.0 * R / L.STUDIO_FILL)))
-    frame = iris.graded(Sd, finish=False)
+    frame = iris.graded(Sd, finish=False, look=True)       # 2026-12-10, the owner's softer look for every style: the drawn grade (core.LOOK), no finish
     t = int(math.ceil(2.0 * R * (1.0 + EDGE * 1.5))) + 4
     t += t % 2
     x0, y0 = int(round(cx - t / 2.0)), int(round(cy - t / 2.0))
@@ -570,7 +571,7 @@ def build_background(iris, sheet, W, H, cx, cy, R, ybody):
     fb = max(1, int(math.ceil(max(W, H) / float(BG_GRID))))
     gw, gh = int(math.ceil(W / fb)), int(math.ceil(H / fb))
     S = min(W, H)
-    src = iris.graded(BG_SRC, finish=False)
+    src = iris.graded(BG_SRC, finish=False, look=True)     # the same drawn grade as the disc (2026-12-10); the lid map in prepare() is measured on the old one
     xs = (np.arange(gw, dtype=np.float32) + 0.5) * fb
     ys = (np.arange(gh, dtype=np.float32) + 0.5) * fb
     dx = (xs[None, :] - np.float32(cx)) / np.float32(MAG * R)

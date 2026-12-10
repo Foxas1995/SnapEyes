@@ -59,8 +59,11 @@ SPECS = {
     "elements": {"r": {"1:1": 0.250, "4:5": 0.250, "9:19.5": 0.255}, "cy": {"1:1": 0.520, "4:5": 0.460, "9:19.5": 0.400}},
     "gold":     {"r": {"1:1": 0.270, "4:5": 0.270, "9:19.5": 0.270}, "cy": {"1:1": 0.470, "4:5": 0.430, "9:19.5": 0.400}},
     "radiance": {"r": {"1:1": 0.305, "4:5": 0.305, "9:19.5": 0.290}, "cy": {"1:1": 0.500, "4:5": 0.440, "9:19.5": 0.400}},
-    "clean":    {"r": {"1:1": 0.330, "4:5": 0.330, "9:19.5": 0.330}, "cy": {"1:1": 0.500, "4:5": 0.450, "9:19.5": 0.410}},
+    "clean":    {"r": {"1:1": 0.400, "4:5": 0.400, "9:19.5": 0.400}, "cy": {"1:1": 0.500, "4:5": 0.450, "9:19.5": 0.410}},
 }
+# Clean Iris: R 0.330 S until 2026-12-10, when the owner asked for a bigger iris, as the competitors' studio prints fill most of the frame: the disc is
+# now 80 % of the short side (it was 66 %). With text it still ends above the names (1:1: 0.846 H against the text box at 0.885 H) and on the
+# wallpaper below the lock screen's clock (its top at 0.225 H).
 DEFAULT_R = 0.25
 
 

@@ -47,9 +47,15 @@ HP = {
     "white": 0.22,                      # the corona turns this much toward warm white where its inner part is strong (it fades with it)
     "gain": 1.25,                       # the light at the limb over the lifted colour
     "reach": 2.9,                       # the window of the corona (R)
+    "span": 1.65,                       # the corona's distances from the limb are counted in R / span (2026-12-10, see below)
     "stars": (2600, (0.0, 8.0), 1.1),   # field stars per S^2, their magnitudes, the core of the brightest (0 stars: none)
 }
 WARM = (1.0, 0.96, 0.88)
+# span (2026-12-10): the owner asked for a bigger iris (the competitors' prints fill most of the frame), so Halo's disc went from 0.54 to 0.62 of the short
+# side (lumen GEOM, R 0.270 -> 0.310 S). Left as it was, the corona (every length in R) grew with it while the black round it shrank from 0.23 to 0.19 S,
+# and the long streamers ran into the frame's edge (the light just inside the edge fade rose 2.6 to 2.9 times on four kept visitors' eyes). With span 1.65 the
+# light falls over 1 / 1.65 of the distance in R, about 0.70 of its old length in pixels: just inside the edge fade it is about two thirds of what the
+# approved Halo had there, so the streamers end inside the frame. The shape of the corona (its lobes, bundles, bend, colours) is unchanged.
 
 
 def _circ_blur(a, sigma):
@@ -152,7 +158,8 @@ def fx_halo(cv, ctx):
     fd = [float(v) for v in o["fall_d"]]
     k_n = F32(n / TWO_PI)
     fades = CM.fades_for(ctx)
-    x0, y0, x1, y1 = CM.window(ctx, d, o["reach"])
+    span = float(o["span"])
+    x0, y0, x1, y1 = CM.window(ctx, d, 1.0 + (float(o["reach"]) - 1.0) / span)
     r_in = 0.965 * R                                                     # nothing is drawn inside 0.965 R (the iris covers it): those columns are skipped
 
     def light(xa, xb, ra, rb):
@@ -162,7 +169,7 @@ def fx_halo(cv, ctx):
         rho = np.sqrt(xs * xs + ys * ys) * F32(1.0 / R)
         th = np.arctan2(ys, xs)
         i0 = np.floor(th * k_n).astype(np.int64) % n                     # nearest bin: the tables are finer than a master's pixel at the limb
-        rc = np.maximum(rho, F32(1.0))
+        rc = F32(1.0) + (np.maximum(rho, F32(1.0)) - F32(1.0)) * F32(span)    # the corona's distance from the limb, in units of R / span
         lr = np.log(rc)
         th += drift[i0] * (rc - F32(1.0))
         i1 = np.floor(th * k_n).astype(np.int64) % n
