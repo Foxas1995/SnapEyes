@@ -52,7 +52,8 @@ import { GatedResult, LaterLine, MailCard, ReturnNote, useLead } from './MailGat
 import { type Opened, eyeOf, noteLeads } from './lead';
 import { MAIL } from './mailCopy';
 import { parseReveal } from '../reveal/revealMath';
-import { type Cap, type LiveFail, BURST, LIVE_DONE_MS, VIDEO, camMode, liveSupported } from './livecam/logic';
+import { type Cap, type LiveFail, BURST, LIVE_DONE_MS, VIDEO, autoOn, camMode, liveSupported } from './livecam/logic';
+import { openAudio } from './livecam/sound';
 import { wideFrame, type WideFrame } from '../reveal/wideFrame';
 
 type Step = 'capture' | 'analyzing' | 'quality' | 'processing' | 'result';
@@ -75,6 +76,9 @@ const CAM_MODE = typeof window !== 'undefined'
   : 'off';
 const CAM = CAM_MODE !== 'off';
 const CAM_TEST = CAM_MODE === 'test';
+// automatic capture inside the live camera (2026-12-11, the owner: "daryk automatinį, tinka"): the page finds the iris and shoots by itself. Only for the test
+// link ?auto=1 first (kept for the tab like ?cam=1, ?auto=0 off); for everybody whose live camera is on: AUTO_DEFAULT = true in src/try/livecam/logic.ts
+const AUTO = CAM && typeof window !== 'undefined' && autoOn(window.location.search, (() => { try { return window.sessionStorage; } catch { return null; } })());
 const loadCamera = () => import('./livecam/LiveCamera');
 const LiveCamera = lazy(loadCamera);
 
@@ -324,6 +328,7 @@ export const TryApp: React.FC = () => {
   // ?cam=1 only: why the live camera gave way on this page (one small grey line on the capture screen, for the owner's tests), and the camera asked in the tap
   const [liveFail, setLiveFail] = useState<LiveFail | null>(null);
   const liveStreamRef = useRef<Promise<MediaStream> | null>(null);
+  const liveAudioRef = useRef<AudioContext | null>(null);   // automatic capture: the sound opened inside the gold button's tap (an iPhone allows no other)
   // where the live camera is on: its chunk is fetched while the capture screen shows, so the view opens at once after the tap (nobody else loads it)
   useEffect(() => { if (CAM) void loadCamera().catch(() => undefined); }, []);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -745,6 +750,7 @@ export const TryApp: React.FC = () => {
       try { asked = navigator.mediaDevices.getUserMedia(VIDEO); } catch (e) { asked = Promise.reject(e); }
       asked.catch(() => undefined);
       liveStreamRef.current = asked;
+      liveAudioRef.current = AUTO ? openAudio() : null;
       setError(null); setLive(true); return;
     }
     if (CAM && !liveFailRef.current) { liveFailRef.current = 'unsupported'; setLiveFail('unsupported'); }
@@ -1179,6 +1185,7 @@ export const TryApp: React.FC = () => {
           <Suspense fallback={<div className="fixed inset-0 z-50 bg-black" />}>
             <LiveCamera stream={liveStreamRef.current ?? Promise.reject(new Error('no camera asked'))} hint={T.capture.liveHint}
               darkLine={T.capture.liveDark} burstLine={T.capture.liveBurst(BURST)} countLine={T.capture.liveCount} cancel={T.capture.liveCancel} holdStill={T.capture.liveStill} done={T.capture.liveDone} light={T.capture.liveLight} shutter={T.capture.liveShutter} close={T.buy.close} debug={CAM_TEST}
+              auto={AUTO} autoLine={T.capture.liveAuto} whyLines={{ dark: T.capture.liveWhyDark, far: T.capture.liveWhyFar, blur: T.capture.liveWhyBlur }} orTap={T.capture.liveOrTap} audio={liveAudioRef.current}
               onFrames={onLiveFrames} onFail={onLiveFail} onClose={() => setLive(false)} />
           </Suspense>
         )}

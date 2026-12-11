@@ -74,17 +74,27 @@ export function camOn(search: string, store: KV | null): boolean {
 }
 
 /** What the address or the tab says of the camera: '1' (the owner's test), '0' (off), null (nothing said). */
-function camChoice(search: string, store: KV | null): '1' | '0' | null {
+const camChoice = (search: string, store: KV | null): '1' | '0' | null => tabChoice('cam', CAM_KEY, search, store);
+
+/** What the address (?name=1 or ?name=0, kept for the tab in sessionStorage) or else the tab says of a switch; null when nothing was said. */
+function tabChoice(name: string, key: string, search: string, store: KV | null): '1' | '0' | null {
   let q: string | null = null;
-  try { q = new URLSearchParams(search).get('cam'); } catch { /* no address */ }
+  try { q = new URLSearchParams(search).get(name); } catch { /* no address */ }
   const said = q === '1' || q === '0' ? q : null;
   try {
-    if (said) { store?.setItem(CAM_KEY, said); return said; }
-    const kept = store?.getItem(CAM_KEY);
+    if (said) { store?.setItem(key, said); return said; }
+    const kept = store?.getItem(key);
     return kept === '1' || kept === '0' ? kept : null;
   } catch {
     return said;
   }
+}
+
+/** Automatic capture (2026-12-11, below): ?auto=1 turns it on for this tab, ?auto=0 off (both kept, like ?cam=1); otherwise AUTO_DEFAULT. It only acts
+ *  where the live camera is on (src/try/TryApp.tsx AUTO). */
+export function autoOn(search: string, store: KV | null): boolean {
+  const c = tabChoice('auto', AUTO_KEY, search, store);
+  return c === null ? AUTO_DEFAULT : c === '1';
 }
 
 /** Who gets the live camera without asking (2026-12-02, the owner: "turn our camera on for everybody"): Android phones and tablets, where he tried it
@@ -250,3 +260,13 @@ export function debugLine(f: Facts): string {
   const takes = f.takes ? [`takes ${f.takes.n}${f.takes.burnt ? `, burnt ${f.takes.burnt}` : ''}${f.takes.black ? `, black ${f.takes.black}` : ''}`] : [];
   return [geo, what, ...takes, zoom, `light ${f.torch ? 'yes' : 'no'}`].join(' · ');
 }
+
+// ---- Automatic capture (2026-12-11, the owner: "daryk automatinį, tinka"). With the rear camera at the eye nobody sees the screen: the live site of
+// 12-02..12-04 caught the room (no_eye) and faces from afar, and the countdown of 12-10 only guesses the moment. His own test of 12-11 gave the sharpest
+// photo of all ways with our camera at 3x, so the camera stays and the page finds the moment itself: about 7 times a second the middle of the video (the
+// part inside the circle, the darkness meter's crop) is drawn small and looked at; when a dark, roughly round pupil sits near the middle with a brighter
+// iris around it, in enough light and sharp, for LOCK_MS on end, a buzz and a tone, a focus at the middle, then the burst. On only for ?auto=1 first.
+// The switch is here (/try reads it); the detector is pure too but in ./see.ts, so its code rides in the camera's own chunk, not in /try's.
+export const AUTO_KEY = 'snapeyes.auto';
+/** Automatic capture for everybody whose live camera is on: flip this to true (the owner's word after his phones; ?auto=0 still turns it off for a tab). */
+export const AUTO_DEFAULT = false;

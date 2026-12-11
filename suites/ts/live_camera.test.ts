@@ -160,8 +160,8 @@ export async function run(): Promise<Row[]> {
     TICK_TONE.ms <= 100 && DONE_TONES.length === 2 && DONE_TONES[1].hz > DONE_TONES[0].hz && DONE_TONES[1].at >= DONE_TONES[0].ms && DONE_BUZZ.length === 3
       && cam.indexOf('const audio = openAudio();') > cam.indexOf('const tapShutter = () => {') && cam.indexOf('const audio = openAudio();') < cam.indexOf('step(COUNT_FROM);')
       && cam.includes('tone(audio, TICK_TONE.hz, TICK_TONE.ms);') && cam.includes('DONE_TONES.forEach((t) => tone(audio, t.hz, t.ms, t.at + 120));')
-      && (cam.match(/navigator\.vibrate/g) ?? []).length === 1 && (cam.match(/buzz\(/g) ?? []).length === 2 && cam.includes('buzz([...DONE_BUZZ]);') && cam.includes('buzz(COUNT_BUZZ);')
-      && cam.includes('closeAudio(audio, 0);'));
+      && (cam.match(/navigator\.vibrate/g) ?? []).length === 1 && (cam.match(/buzz\(/g) ?? []).length === 3 && cam.includes('buzz([...DONE_BUZZ]);') && cam.includes('buzz(COUNT_BUZZ);')
+      && cam.includes('buzz(LOCK_BUZZ);') && cam.includes('closeAudio(audio, 0);'));   // the third buzz: the moment of automatic capture (2026-12-11), before the burst
   // ---- 2026-12-10 (the owner, after the live site of 12-02..12-04: people tapped while looking at the screen and caught the room): a countdown before the burst
   const tap = cam.slice(cam.indexOf('const tapShutter = () => {'), cam.indexOf('const shoot = async'));
   check('the countdown: three steps about 0.8 s apart, each with a tick lower than the burst ticks and a short buzz; then the burst with the same sound; a second tap cancels it',

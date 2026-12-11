@@ -127,6 +127,13 @@ const en = {
     // the countdown before the burst (2026-12-10, livecam/logic.ts COUNT_FROM): under the hint before the tap, and the shutter's label while it runs (a tap cancels)
     liveCount: 'After the tap you have 3 seconds to turn the phone to your eye.',
     liveCancel: 'Cancel',
+    // automatic capture (2026-12-11, the owner: "daryk automatinį, tinka"; livecam/logic.ts seeEye): the line instead of the countdown's, the reason
+    // shown after about 3 s without the moment (too dark, no pupil or too far, not sharp), and the shutter offered after about 12 s
+    liveAuto: 'Turn the phone to your eye, about 10-15 cm. When the iris is sharp, it beeps and takes the photos by itself. Hold still.',
+    liveWhyDark: 'Too dark, go to a window',
+    liveWhyFar: 'Bring the phone closer to your eye',
+    liveWhyBlur: 'Hold still, a little further away',
+    liveOrTap: 'Or tap the button',
     takePhoto: 'Photograph your eye',
     pickShots: 'Upload a photo',
     consent: "Save my eye photo and result to SnapEyes' training memory so restorations get better over time. Anonymous, no name or face. You can ask us to delete it any time.",
@@ -698,6 +705,11 @@ const de: TryCopy = {
     liveDark: 'Zu dunkel. Gehen Sie ans Fenster oder machen Sie Licht.',
     liveCount: 'Nach dem Tippen haben Sie 3 Sekunden, um das Handy zum Auge zu drehen.',
     liveCancel: 'Abbrechen',
+    liveAuto: 'Drehen Sie das Handy zum Auge, etwa 10-15 cm. Ist die Iris scharf, piept es und fotografiert von selbst. Bitte stillhalten.',
+    liveWhyDark: 'Zu dunkel, gehen Sie ans Fenster',
+    liveWhyFar: 'Halten Sie das Handy näher ans Auge',
+    liveWhyBlur: 'Ruhig halten, etwas weiter weg',
+    liveOrTap: 'Oder tippen Sie auf den Knopf',
     takePhoto: 'Auge fotografieren',
     pickShots: 'Foto hochladen',
     consent: 'Mein Augenfoto und das Ergebnis im Trainingsspeicher von SnapEyes sichern, damit Restaurierungen mit der Zeit besser werden. Anonym, ohne Namen oder Gesicht. Sie können jederzeit die Löschung verlangen.',

@@ -14,7 +14,12 @@
 //   off       on a computer, and on an Android or an iPhone with ?cam=0, the gold button opens the capture input as before and the camera's chunk is never loaded
 //   default   (2026-12-02) an Android and an iPhone without ?cam=1 get the camera view by itself, with no facts line; a refusal opens the capture input with
 //             no grey line. The iPhone runs without ImageCapture, as a real one does: its four pictures are frames of the video
-import { mkdtempSync, writeFileSync } from 'node:fs';
+//   auto      (2026-12-11, the owner: "daryk automatinį, tinka") Chrome's fake camera plays a video file made here from the sample eye (a temp folder, never
+//             the repository): with ?auto=1 the eye video (1.6 s blurred, then sharp) locks and sends the 4 sharpest of 6 pictures with no shutter press;
+//             a video with no eye (skin and lashes) never shoots, says the reason after 3 s and highlights the shutter after 12 s, whose press runs the
+//             countdown and the burst as before; a video of the blurred eye only never shoots and says to hold still. Without ?auto=1 none of it shows.
+//             --shots <dir> saves phone screenshots of the automatic view (waiting, with a reason, the shutter offered, at the moment)
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +30,7 @@ import { flowApi } from './lib/flowstub.mjs';
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const args = process.argv.slice(2);
 const dist = resolve(args.includes('--dist') ? args[args.indexOf('--dist') + 1] : join(ROOT, 'dist'));
+const shots = args.includes('--shots') ? resolve(args[args.indexOf('--shots') + 1]) : null;
 const problems = [];
 let n = 0;
 const ok = (c, cond, m) => { n++; if (!cond) { problems.push(`${c}: ${m}`); console.log(`  FAIL ${c}: ${m}`); } else console.log(`  ok   ${c}: ${m.slice(0, 160)}`); return !!cond; };
@@ -103,6 +109,8 @@ try {
     ok('burst', before === 'Padarysime 4 kadrus. Nejudėkite iki signalo.', `before the tap the second line says how many pictures one tap takes: "${before}"`);
     const countLine = await page.eval("(document.querySelector('[data-testid=live-countline]') || {}).textContent || ''");
     ok('countdown', countLine === 'Paspaudę turėsite 3 sekundes atsukti telefoną į akį.', `before the tap a line under the hint says the 3 seconds: "${countLine}"`);
+    ok('auto', !(await page.eval("!!document.querySelector('[data-testid=live-autoline]') || !!document.querySelector('[data-testid=live-why]')")),
+      'without ?auto=1 the view has no automatic line and no reason line (everything as before)');
     const clicksBefore = (await j(page, 'window.__clicks')).length;
     await tap(page, 'live-shutter');
     // what the person sees during the burst, sampled until the view closes: the count, the shutter, the "Done"
@@ -232,6 +240,136 @@ try {
     }
   }
 
+  // ---- auto (2026-12-11): automatic capture with Chrome's fake camera playing a video file made here from the sample eye (in a temp folder)
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'livecam-auto-'));
+    const W = 1280, H = 720;
+    // the frames, drawn by Chrome itself from the repository's sample eye (no ffmpeg): the eye small in the middle of a skin coloured frame, as the
+    // fake camera's 2x crop and the detector's square see a real eye from about 12 cm (an iris of about 80 px, 0.45 of the square)
+    const maker = await chrome.page({ width: 400, height: 300 });
+    await maker.goto(`${origin}/assets/sample_eye_blue_1789706902835.jpg`);
+    await maker.loaded();
+    const rgba = {};
+    for (const kind of ['eye', 'blur', 'skin']) {
+      rgba[kind] = Buffer.from(await maker.eval(`(async () => {
+        const img = new Image(); img.src = '/assets/sample_eye_blue_1789706902835.jpg'; await img.decode();
+        const c = document.createElement('canvas'); c.width = ${W}; c.height = ${H}; const g = c.getContext('2d');
+        g.fillStyle = 'rgb(196,150,128)'; g.fillRect(0, 0, ${W}, ${H});
+        if ('${kind}' === 'skin') g.drawImage(img, 0, 0, 300, 300, 0, 0, ${W}, ${H});
+        else { const s = 0.15; g.filter = '${kind}' === 'blur' ? 'blur(3px)' : 'none'; g.drawImage(img, ${W / 2} - 510 * s, ${H / 2} - 505 * s, 1024 * s, 1024 * s); }
+        const px = g.getImageData(0, 0, ${W}, ${H}).data; let s = ''; for (let i = 0; i < px.length; i += 32768) s += String.fromCharCode.apply(null, px.subarray(i, i + 32768));
+        return btoa(s);
+      })()`), 'base64');
+    }
+    await maker.close();
+    // RGBA to the Y4M's 4:2:0 (BT.601, video range)
+    const i420 = (px) => {
+      const y = Buffer.alloc(W * H), u = Buffer.alloc((W / 2) * (H / 2)), v = Buffer.alloc((W / 2) * (H / 2));
+      for (let i = 0; i < W * H; i++) y[i] = Math.round(16 + 0.257 * px[i * 4] + 0.504 * px[i * 4 + 1] + 0.098 * px[i * 4 + 2]);
+      for (let yy = 0; yy < H / 2; yy++) for (let xx = 0; xx < W / 2; xx++) {
+        let r = 0, g = 0, b = 0;
+        for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const k = ((yy * 2 + dy) * W + xx * 2 + dx) * 4; r += px[k] / 4; g += px[k + 1] / 4; b += px[k + 2] / 4; }
+        u[yy * (W / 2) + xx] = Math.round(128 - 0.148 * r - 0.291 * g + 0.439 * b); v[yy * (W / 2) + xx] = Math.round(128 + 0.439 * r - 0.368 * g - 0.071 * b);
+      }
+      return Buffer.concat([Buffer.from('FRAME\n'), y, u, v]);
+    };
+    const frame = { eye: i420(rgba.eye), blur: i420(rgba.blur), skin: i420(rgba.skin) };
+    const y4m = (name, parts) => { const f = join(dir, `${name}.y4m`); writeFileSync(f, Buffer.concat([Buffer.from(`YUV4MPEG2 W${W} H${H} F5:1 Ip A1:1 C420jpeg\n`), ...parts])); return f; };
+    const files = {
+      eye: y4m('eye', [...Array(8).fill(frame.blur), ...Array(17).fill(frame.eye)]),     // 1.6 s blurred, then 3.4 s sharp, looped by Chrome
+      skin: y4m('skin', [frame.skin]),                                                    // never an eye
+      blur: y4m('blur', [frame.blur]),                                                    // an eye, never sharp
+    };
+    if (shots) mkdirSync(shots, { recursive: true });
+    const snap = async (page, name) => { if (shots) writeFileSync(join(shots, `${name}.png`), await page.shot()); };
+    const state = "(() => { const v = document.querySelector('[data-testid=live-camera]'); if (!v) return null; const q = (id) => v.querySelector(`[data-testid=${id}]`); const b = q('live-shutter'); return { line: (q('live-autoline') || {}).textContent || '', why: (q('live-why') || {}).textContent || '', orTap: (q('live-ortap') || {}).textContent || '', ring: !!b && b.className.includes('ring-4'), locked: !!q('live-locked'), gold: (q('live-circle') || { className: '' }).className.includes('border-gold'), count: (q('live-count') || {}).textContent || '', countdown: (q('live-countdown') || {}).textContent || '', done: !!q('live-done'), countline: !!q('live-countline'), ready: !!b && !b.disabled, sent: window.__sent.length }; })()";
+    const AUTO_LINE = 'Atsukite telefoną į akį, apie 10-15 cm. Kai rainelė bus ryški, pyptelės ir nufotografuos pats. Nejudėkite.';
+    const withFile = async (file, fn) => {
+      const b = await launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${file}`] });
+      try { await fn(b); } finally { await b.close(); }
+    };
+    const openIn = async (b, url, ua) => {
+      const page = await b.page({ width: 390, height: 844, mobile: true });
+      if (ua) await page.send('Network.setUserAgentOverride', { userAgent: ua });
+      await page.send('Page.addScriptToEvaluateOnNewDocument', { source: SPY('fake') });
+      await page.goto(origin + url);
+      await page.loaded();
+      await waitFor(page, "!!document.querySelector('[data-testid=camera-direct]')", 20000);
+      await sleep(600);
+      await tap(page, 'camera-direct');
+      await waitFor(page, "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled", 15000);
+      return page;
+    };
+    try {
+      // the eye: an Android's own default camera with ?auto=1 (no ?cam=1); nobody touches the shutter
+      await withFile(files.eye, async (b) => {
+        const page = await openIn(b, '/try?lang=lt&auto=1', AND_UA);
+        const t0 = Date.now();
+        const first = await j(page, state);
+        ok('auto', first && first.line === AUTO_LINE && !first.countline && !first.why, `with ?auto=1 the line instead of the countdown's says what will happen (${JSON.stringify(first)})`);
+        const seen = { counts: [], locked: false, gold: false, lockAt: 0, done: false, countdown: false, why: new Set() };
+        let lockShot = false;
+        for (let t1 = Date.now(); Date.now() - t1 < 30000;) {
+          const s = await j(page, state);
+          if (!s) break;
+          if (s.locked && !seen.locked) { seen.lockAt = Date.now() - t0; if (!lockShot) { lockShot = true; await snap(page, 'auto_3_lock'); } }
+          seen.locked = seen.locked || s.locked; seen.gold = seen.gold || s.gold; seen.done = seen.done || s.done; seen.countdown = seen.countdown || !!s.countdown;
+          if (s.why) seen.why.add(s.why);
+          if (s.count && seen.counts[seen.counts.length - 1] !== s.count) seen.counts.push(s.count);
+          await sleep(50);
+        }
+        const sent = await waitFor(page, "window.__sent.filter((b) => b.device && b.device.source === 'live').length >= 4 && !document.querySelector('[data-testid=live-camera]')", 20000);
+        await sleep(1500);
+        const bodies = await j(page, "window.__sent.map((b) => ({ source: b.device && b.device.source, how: b.device && b.device.cap && b.device.cap.how, w: b.origWidth }))");
+        const takes = await j(page, 'window.__takes.length');
+        const left = await j(page, "window.__streams.flatMap((s) => s.getTracks()).filter((t) => t.readyState !== 'ended').length");
+        ok('auto', seen.locked && seen.gold && !seen.countdown && seen.counts[seen.counts.length - 1] === '6 / 6' && seen.done,
+          `the eye video locks by itself (${seen.lockAt} ms after the view was ready; the first 1.6 s of the file are blurred), the circle turns gold, no countdown, 6 pictures with the count, then "Done" (${JSON.stringify({ ...seen, why: [...seen.why] })})`);
+        ok('auto', sent && bodies.length === 4 && bodies.every((x) => x.source === 'live' && x.how === 'live' && x.w > 0) && left === 0,
+          `with no shutter press the 4 sharpest of the 6 went to /api/analyze as live photos, the view closed and the camera stopped (${JSON.stringify(bodies)}, stills asked ${takes}, live tracks ${left})`);
+        await page.close();
+      });
+      // no eye: never shoots; the reason after 3 s, the shutter offered after 12 s; its press runs the countdown and the burst (4 of 6)
+      await withFile(files.skin, async (b) => {
+        const page = await openIn(b, '/try?lang=lt&cam=1&auto=1', null);
+        const t0 = Date.now();
+        await sleep(800);
+        await snap(page, 'auto_1_waiting');
+        const early = await j(page, state);
+        await waitFor(page, "!!document.querySelector('[data-testid=live-why]')", 6000);
+        const whyAt = Date.now() - t0;
+        const mid = await j(page, state);
+        await snap(page, 'auto_2_hint');
+        await waitFor(page, "!!document.querySelector('[data-testid=live-ortap]')", 15000);
+        const tapAt = Date.now() - t0;
+        const late = await j(page, state);
+        await snap(page, 'auto_4_button');
+        ok('auto', early && !early.why && !early.orTap && mid.why === 'Priartinkite telefoną prie akies' && whyAt >= 2800 && !mid.orTap && !mid.ring,
+          `a video with no eye: nothing at first, after about 3 s the reason "${mid.why}" (${whyAt} ms)`);
+        ok('auto', late.orTap === 'Arba paspauskite mygtuką' && late.ring && tapAt >= 11500 && late.sent === 0 && !late.count && !late.locked,
+          `after about 12 s (${tapAt} ms) the line offers the shutter and the shutter is highlighted; nothing was taken (${JSON.stringify(late)})`);
+        await tap(page, 'live-shutter');
+        const down = await waitFor(page, "(document.querySelector('[data-testid=live-countdown]') || {}).textContent === '3'", 3000);
+        const sent = await waitFor(page, "window.__sent.filter((b) => b.device && b.device.source === 'live').length >= 4 && !document.querySelector('[data-testid=live-camera]')", 30000);
+        await sleep(1200);
+        const n = await j(page, 'window.__sent.length');
+        ok('auto', down && sent && n === 4, `the shutter, pressed, runs the countdown and the burst as before, and the sharpest 4 of 6 go (${n} sent)`);
+        await page.close();
+      });
+      // the eye, blurred all the time: never shoots, says to hold still
+      await withFile(files.blur, async (b) => {
+        const page = await openIn(b, '/try?lang=lt&auto=1', IOS_UA);
+        await sleep(5000);
+        const st = await j(page, state);
+        ok('auto', st && st.sent === 0 && !st.locked && !st.count && st.why === 'Laikykite ramiai, šiek tiek toliau',
+          `an iPhone with a blurred eye in view: no picture in 5 s, the reason says to hold still (${JSON.stringify(st)})`);
+        await page.close();
+      });
+    } finally {
+      try { rmSync(dir, { recursive: true, force: true }); } catch { /* the temp folder is cleaned by the OS */ }
+    }
+  }
+
   // ---- fallback
   for (const gum of ['deny', 'none']) {
     const page = await open('/try?lang=lt&cam=1', gum);
@@ -294,5 +432,5 @@ try {
   site.close?.();
 }
 if (problems.length) { console.log(`\nlive camera check FAILED (${problems.length} of ${n}):\n  ${problems.join('\n  ')}`); process.exit(1); }
-console.log(`\nlive camera check ok: ${n} checks (the burst with Chrome's fake camera, the fallback to the capture input, on by itself on Android and on an iPhone, nothing for a computer)`);
+console.log(`\nlive camera check ok: ${n} checks (the burst with Chrome's fake camera, automatic capture with ?auto=1, the fallback to the capture input, on by itself on Android and on an iPhone, nothing for a computer)`);
 process.exit(0);

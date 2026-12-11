@@ -192,7 +192,13 @@ const LEAD = { js: 6674, css: 0 };
 // (LiveCamera-*.js 4,472 to 4,861 B, +389 B), and in the stylesheet the tools share the utilities of the tip and of the big number (markets-*.css +64 B). Every other
 // chunk moved by -9 B to +3 B (the names of chunks in import lists), held to the budget. Re-measure it when the camera view or the tip change.
 const COUNTDOWN = { js: 389, css: 64 };
-const BASE = { js: MOTIONLESS.js + INTEGRATION.js + TOOLS.js + PHONE.js + COUNTER.js + LEGAL_TEXT.js + ADMIN_VIEWS.js + FEEDBACK.js + GUIDE.js + BRAND.js + PALETTE.js + GLOBE.js + HR.js + PRINTS.js + VOUCHERS.js + LANGS3.js + PRINT_LATER.js + LANDING_PRINTS.js + BLOCK.js + PRINTS2.js + PRINT_TIMES.js + PIXEL.js + LEAD.js + COUNTDOWN.js, css: MOTIONLESS.css + INTEGRATION.css + TOOLS.css + PHONE.css + COUNTER.css + ADMIN_VIEWS.css + FEEDBACK.css + GUIDE.css + BRAND.css + PALETTE.css + GLOBE.css + HR.css + PRINTS.css + VOUCHERS.css + LANGS3.css + PRINT_LATER.css + LANDING_PRINTS.css + BLOCK.css + PRINTS2.css + PRINT_TIMES.css + PIXEL.css + COUNTDOWN.css };
+// Automatic capture of 2026-12-11 (the owner: "daryk automatinį, tinka"; on for ?auto=1 first, src/try/livecam/logic.ts AUTO_DEFAULT) is a product, not motion,
+// and the landing loads none of it. AUTOCAP is what this script still counts, measured per chunk, gzip level 6, on the tree with it against its parent (58b5cc4,
+// both built the same way): the live camera's own chunk, which only /try loads when the camera opens (LiveCamera-*.js 4,847 to 7,351 B, +2,504 B: the detector
+// of src/try/livecam/see.ts and the view's automatic parts). The stylesheets did not move; /try's own chunk (not counted here) grew by 852 B, the words in
+// eight languages and the switch. Re-measure it when the detector or the camera view change.
+const AUTOCAP = { js: 2504, css: 0 };
+const BASE = { js: MOTIONLESS.js + INTEGRATION.js + TOOLS.js + PHONE.js + COUNTER.js + LEGAL_TEXT.js + ADMIN_VIEWS.js + FEEDBACK.js + GUIDE.js + BRAND.js + PALETTE.js + GLOBE.js + HR.js + PRINTS.js + VOUCHERS.js + LANGS3.js + PRINT_LATER.js + LANDING_PRINTS.js + BLOCK.js + PRINTS2.js + PRINT_TIMES.js + PIXEL.js + LEAD.js + COUNTDOWN.js + AUTOCAP.js, css: MOTIONLESS.css + INTEGRATION.css + TOOLS.css + PHONE.css + COUNTER.css + ADMIN_VIEWS.css + FEEDBACK.css + GUIDE.css + BRAND.css + PALETTE.css + GLOBE.css + HR.css + PRINTS.css + VOUCHERS.css + LANGS3.css + PRINT_LATER.css + LANDING_PRINTS.css + BLOCK.css + PRINTS2.css + PRINT_TIMES.css + PIXEL.css + COUNTDOWN.css + AUTOCAP.css };
 const BUDGET = { js: 6000, css: 7000 };
 const HARD = { js: 8000, css: 7500 };
 const OTHER_PAGES = /^(try|order|admin|gift|terms|privacy|imprint|withdrawal)(-|\.)/;

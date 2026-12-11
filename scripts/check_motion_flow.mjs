@@ -749,7 +749,10 @@ async function checkGuide() {
 // video shown to everybody, the countdown's words in eight languages in the page's own chunk; the countdown itself is in the camera's chunk, not a first load)
 // moved the base of /try by +608 B JS (214,574 to 215,182 B) and of both pages by +64 B CSS (14,677 to 14,741 B: the utilities of the tip and of the big
 // number), measured on 6420895 against the tree with it. A product and words, not motion.
-const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 } };
+// Automatic capture in the live camera (2026-12-11, the owner: "daryk automatinį, tinka"; on for ?auto=1 first: its words in eight languages, the switch and the
+// sound opened inside the gold button's tap in the page's own chunk; the detector is in the camera's chunk, not a first load) moved the base of /try by +852 B JS
+// (215,200 to 216,052 B), measured on 58b5cc4 against the tree with it (the CSS and /order did not move). A product and words, not motion.
+const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 } };
 function firstLoad(page) {
   const html = readFileSync(join(dist, page), 'utf8');
   const seen = new Map();

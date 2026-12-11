@@ -12,13 +12,23 @@
 // 2026-12-10, the owner, after the live site of 12-02..12-04: people tapped while looking at the screen and the burst caught the room (no_eye) or a face from afar.
 // Now the tap starts a countdown (logic.ts COUNT_FROM): a lower tick and a big 3, 2, 1 on the view, then the burst; a second tap during it cancels, and so do
 // the close button and a hidden page. Under reduced motion the number does not pop; the ticks still sound.
+// 2026-12-11, the owner ("daryk automatinį, tinka"; on for ?auto=1 first, logic.ts AUTO_DEFAULT): automatic capture. Nobody sees the screen with the rear
+// camera at the eye, so the page finds the moment itself: about 7 times a second the circle's part of the video is looked at (see.ts seeEye: a round dark
+// pupil near the middle, a brighter iris around it, enough light, a sharp edge); good for half a second on end, it buzzes, plays one tone, asks a focus at
+// the middle and takes 6 pictures, of which the 4 sharpest go (measured on the phone the same way). Waiting, it says the main reason after about 3 s and
+// offers the shutter after about 12 s; the shutter is there all the time and runs the countdown as before.
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Check, X, Flashlight } from 'lucide-react';
 import {
-  BURST, BURST_GAP_MS, COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, DARK_EVERY_MS, DARK_SIDE, DONE_BUZZ, DONE_TONES, FRAME_WAIT_MS, GRANT_WAIT_MS, SETTLE_MS, TICK_TONE, TONE_GAIN, type Cap, type Facts, type LiveFail,
+  AUTO_KEEP, AUTO_MAX_TAKES, AUTO_TAKES, FOCUS_WAIT_MS, LOCK_BUZZ, LOCK_TONE, SEE_EVERY_MS, SEE_SIDE, type Why,
+  grayOf, pickSharpest, pictureScore, seeCrop, seeEye, watchStart, watchStep,
+} from './see';
+import {
+  MAX_TAKES, BURST, BURST_GAP_MS, COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, DARK_EVERY_MS, DARK_SIDE, DONE_BUZZ, DONE_TONES, FRAME_WAIT_MS, GRANT_WAIT_MS, SETTLE_MS, TICK_TONE, TONE_GAIN, type Cap, type Facts, type LiveFail,
   type LiveMethod, type ZoomMode,
   burstMethod, centreCrop, chooseStill, chooseZoom, circleCentre, debugLine, failClass, inApp, liveCap, meanLuma, photoSettings, takeBurst, tooDark, viewInsets,
 } from './logic';
+import { openAudio } from './sound';
 
 export interface LiveCameraProps {
   /** the camera, asked by the page inside the tap (getUserMedia keeps the user's gesture; nothing is awaited before it) */
@@ -40,6 +50,16 @@ export interface LiveCameraProps {
   shutter: string;
   close: string;
   debug: boolean;
+  /** automatic capture (2026-12-11, logic.ts AUTO_DEFAULT): the page finds the moment and shoots by itself; the shutter stays as the manual way */
+  auto?: boolean;
+  /** instead of countLine while automatic */
+  autoLine?: string;
+  /** the reason shown after about 3 s without the moment */
+  whyLines?: Record<Why, string>;
+  /** after about 12 s without the moment, with the shutter's highlight */
+  orTap?: string;
+  /** a sound opened by the page inside the tap that opened the view (an iPhone plays nothing otherwise); closed here */
+  audio?: AudioContext | null;
   onFrames: (files: File[], cap: Cap) => void;
   onFail: (why: LiveFail) => void;
   onClose: () => void;
@@ -55,16 +75,6 @@ const timeout = (ms: number) => new Promise<never>((_, rej) => setTimeout(() => 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const toBlob = (c: HTMLCanvasElement) => new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.92));
 
-/** The burst's sounds: an audio context opened inside the shutter's tap (later it would not be allowed to play), or null where there is none. */
-function openAudio(): AudioContext | null {
-  try {
-    const A = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!A) return null;
-    const c = new A();
-    void c.resume?.().catch(() => undefined);
-    return c;
-  } catch { return null; }
-}
 /** One short tone, `at` ms from now; silent where the browser refuses. */
 function tone(c: AudioContext | null, hz: number, ms: number, at = 0): void {
   if (!c) return;
@@ -103,7 +113,8 @@ function visible(): { top: number; h: number; vvH: number; vvTop: number; inner:
   return { top: vv ? vv.offsetTop : 0, h: vv ? vv.height : inner, vvH: vv ? vv.height : 0, vvTop: vv ? vv.offsetTop : 0, inner, screen: window.screen?.height ?? 0 };
 }
 
-const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, burstLine, countLine, cancel, holdStill, done, light, shutter, close, debug, onFrames, onFail, onClose }) => {
+const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, burstLine, countLine, cancel, holdStill, done, light, shutter, close, debug, auto = false,
+  autoLine = '', whyLines, orTap = '', audio: given = null, onFrames, onFail, onClose }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const doneRef = useRef(false);
@@ -120,6 +131,13 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
   const countRef = useRef<{ timers: number[]; audio: AudioContext | null } | null>(null);
   const numRef = useRef<HTMLParagraphElement>(null);
   const darkRef = useRef(false);                    // the darkness at the start of the burst (the countdown's closure would hold the tap's)
+  const [why, setWhy] = useState<Why | null>(null); // automatic: the reason the moment is not found yet (after about 3 s)
+  const [offer, setOffer] = useState(false);        // automatic: no moment for about 12 s, the shutter is offered
+  const [locked, setLocked] = useState(false);      // automatic: the moment is found, the burst follows
+  const lockRef = useRef(false);
+  const givenRef = useRef<AudioContext | null>(given);   // the page's sound, until a burst takes it (closed on unmount otherwise)
+  const capsRef = useRef<Caps | null>(null);
+  const want = auto ? AUTO_TAKES : BURST;           // the usable pictures one burst takes (automatic: 6, of which the 4 sharpest go)
   const still = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [view, setView] = useState(visible);
   const [shot, setShot] = useState<Pick<Facts, 'method' | 'video' | 'asked' | 'got'>>({ method: null, video: { w: 0, h: 0 }, asked: null, got: null });
@@ -166,6 +184,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
         const t = stream.getVideoTracks()[0];
         if (!t) throw Object.assign(new Error('no track'), { name: 'NotFoundError' });
         const caps = ((t.getCapabilities?.() ?? {}) as Caps);
+        capsRef.current = caps;
         // the still that will be taken (its pixels decide whether our crop may be 3x: 1.3 MP or more must remain), then the zoom: the track's own up to 3x,
         // otherwise our crop of 2x or 3x; the preview is scaled the same, so the circle shows what will be kept
         let stillPx = 0;
@@ -206,7 +225,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
     })();
     const hidden = () => { if (document.visibilityState === 'hidden' && !doneRef.current) { doneRef.current = true; stop(); onClose(); } };
     document.addEventListener('visibilitychange', hidden);
-    return () => { alive = false; document.removeEventListener('visibilitychange', hidden); stop(); };
+    return () => { alive = false; document.removeEventListener('visibilitychange', hidden); stop(); closeAudio(givenRef.current, 0); givenRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -218,6 +237,16 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
     const r = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     t.applyConstraints({ advanced: [{ pointsOfInterest: [{ x, y }], focusMode: 'single-shot' } as unknown as MediaTrackConstraintSet] }).catch(() => undefined);
+  };
+
+  /** Automatic: one focus at the middle (the circle) before the burst, where the browser offers points of interest or a single-shot focus. */
+  const focusMiddle = () => {
+    const t = track();
+    const sup = (navigator.mediaDevices?.getSupportedConstraints?.() ?? {}) as Record<string, boolean>;
+    const c: Record<string, unknown> = {};
+    if (sup.pointsOfInterest) c.pointsOfInterest = [{ x: 0.5, y: 0.5 }];
+    if (Array.isArray(capsRef.current?.focusMode) && capsRef.current.focusMode.includes('single-shot')) c.focusMode = 'single-shot';
+    if (t && Object.keys(c).length) t.applyConstraints({ advanced: [c as unknown as MediaTrackConstraintSet] }).catch(() => undefined);
   };
 
   // after the torch is switched the shutter waits SETTLE_MS, so the camera's exposure settles before a picture (the owner's burnt and dark stills)
@@ -233,6 +262,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
   // the darkness warning: twice a second the middle of the video (the picture as it is, with the torch in its current state) is averaged in a 32 x 32
   // canvas; it stops during the burst and when the view closes
   useEffect(() => {
+    if (auto) return;                                // automatic: the detector's own look says the darkness
     if (!ready || busy || finished) return;
     const c = document.createElement('canvas');
     c.width = DARK_SIDE; c.height = DARK_SIDE;
@@ -249,13 +279,56 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
       } catch { /* a frame that cannot be read: no warning */ }
     }, DARK_EVERY_MS);
     return () => { window.clearInterval(id); c.width = 0; c.height = 0; };
-  }, [ready, busy, finished, zoom]);
+  }, [auto, ready, busy, finished, zoom]);
+
+  // automatic: about 7 times a second the circle's part of the video, drawn SEE_SIDE square, is looked at (see.ts seeEye) and the wait goes on
+  // (watchStep). Not during a countdown (the shutter was pressed), after the moment, during the burst; a cancelled countdown starts the wait again
+  const counting = count > 0;
+  useEffect(() => {
+    if (!auto || !ready || busy || finished || counting || locked) return;
+    const c = document.createElement('canvas');
+    c.width = SEE_SIDE; c.height = SEE_SIDE;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    if (!g) return;
+    g.imageSmoothingQuality = 'high';
+    let w = watchStart(Date.now());
+    setWhy(null); setOffer(false);
+    const id = window.setInterval(() => {
+      const v = videoRef.current;
+      if (!v || !v.videoWidth || doneRef.current) return;
+      try {
+        const r = seeCrop(v.videoWidth, v.videoHeight, zoom.mode === 'css' ? zoom.value : 1);
+        g.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, SEE_SIDE, SEE_SIDE);
+        const look = seeEye(grayOf(g.getImageData(0, 0, SEE_SIDE, SEE_SIDE).data), SEE_SIDE);
+        darkRef.current = tooDark(look.luma);
+        setDark(darkRef.current);
+        w = watchStep(w, look, Date.now());
+        setWhy(w.why); setOffer(w.orTap);
+        if (w.lock) { window.clearInterval(id); lockRef.current = true; setLocked(true); }
+      } catch { /* a frame that cannot be read: the next look */ }
+    }, SEE_EVERY_MS);
+    return () => { window.clearInterval(id); c.width = 0; c.height = 0; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, ready, busy, finished, counting, locked, zoom]);
+
+  // the moment: one short buzz and one tone (the page's sound, opened in the tap that opened the view), a focus at the middle, FOCUS_WAIT_MS, the burst
+  useEffect(() => {
+    if (!locked) return;
+    const audio = givenRef.current ?? openAudio();
+    givenRef.current = null;
+    buzz(LOCK_BUZZ);
+    tone(audio, LOCK_TONE.hz, LOCK_TONE.ms);
+    focusMiddle();
+    const id = window.setTimeout(() => { void shoot(audio); }, FOCUS_WAIT_MS);
+    return () => { window.clearTimeout(id); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locked]);
 
   // the shutter: the first tap starts the countdown (the sound is opened inside it: later it would not be allowed to play), a tap during it cancels; the
   // burst starts COUNT_FROM steps later. The torch button waits while it runs, so the torch the burst reads is the one of the tap
   const tapShutter = () => {
     if (countRef.current) { endCount(); return; }
-    if (!track() || !videoRef.current || busy || doneRef.current) return;
+    if (!track() || !videoRef.current || busy || doneRef.current || lockRef.current) return;
     const audio = openAudio();
     const c = { timers: [] as number[], audio };
     countRef.current = c;
@@ -299,42 +372,54 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
         mg.drawImage(src, r.sx, r.sy, r.sw, r.sh, 0, 0, DARK_SIDE, DARK_SIDE);
         return meanLuma(mg.getImageData(0, 0, DARK_SIDE, DARK_SIDE).data);
       };
+      // automatic: each picture's middle is scored the way the detector looks (see.ts pictureScore), so the sharpest AUTO_KEEP of the burst go
+      const see = auto ? document.createElement('canvas') : null;
+      if (see) { see.width = SEE_SIDE; see.height = SEE_SIDE; }
+      const sg = see?.getContext('2d', { willReadFrequently: true }) ?? null;
+      const scoreOf = (src: CanvasImageSource, w: number, h: number): number => {
+        if (!sg) return 0;
+        const r = seeCrop(w, h, crop);
+        sg.drawImage(src, r.sx, r.sy, r.sw, r.sh, 0, 0, SEE_SIDE, SEE_SIDE);
+        return pictureScore(grayOf(sg.getImageData(0, 0, SEE_SIDE, SEE_SIDE).data), SEE_SIDE);
+      };
       let got: { w: number; h: number } | null = null;
       let last = 0;
       // the number of usable pictures is fixed before the burst starts (the line under the hint and the count say it): a burnt or black one is thrown away and
       // another taken (at most MAX_TAKES), so the burst may be longer, never shorter, and the count never goes back
-      const res = await takeBurst<{ blob: Blob; w: number; h: number; luma: number }>(async (i) => {
+      const res = await takeBurst<{ blob: Blob; w: number; h: number; luma: number; score: number }>(async (i) => {
         if (i > 0) await sleep(Math.max(0, BURST_GAP_MS - (Date.now() - last)));
         last = Date.now();
-        let pic: { blob: Blob; w: number; h: number; luma: number } | null = null;
+        let pic: { blob: Blob; w: number; h: number; luma: number; score: number } | null = null;
         if (method === 'still' && ic) {
           try {
             let still: Blob;
             if (settings) { try { still = await ic.takePhoto(settings); } catch { settings = null; size = null; still = await ic.takePhoto(); } }
             else still = await ic.takePhoto();
             const bmp = await createImageBitmap(still);                  // one still at a time: measured, cropped, released
-            const luma = lumaOf(bmp, bmp.width, bmp.height);
+            const luma = lumaOf(bmp, bmp.width, bmp.height), score = scoreOf(bmp, bmp.width, bmp.height);
             const c = crop > 1 ? await cropped(bmp, bmp.width, bmp.height, crop) : { blob: still, w: bmp.width, h: bmp.height };
             bmp.close();
-            if (c) pic = { ...c, luma };
+            if (c) pic = { ...c, luma, score };
           } catch {
             method = 'frame';       // a browser whose stills fail: the video's frames for the rest of the burst (and the codes say so)
           }
         }
         if (!pic) {
-          const luma = lumaOf(v, v.videoWidth, v.videoHeight);
+          const luma = lumaOf(v, v.videoWidth, v.videoHeight), score = scoreOf(v, v.videoWidth, v.videoHeight);
           const c = await cropped(v, v.videoWidth, v.videoHeight, crop);
-          if (c) pic = { ...c, luma };
+          if (c) pic = { ...c, luma, score };
         }
         if (pic) { got = { w: pic.w, h: pic.h }; tone(audio, TICK_TONE.hz, TICK_TONE.ms); }      // a picture is in: one tick
         setShot((s) => ({ ...s, method, asked: method === 'still' ? size : null, got }));
         return pic;
-      }, (k) => setTaken(k));
+      }, (k) => setTaken(k), want, auto ? AUTO_MAX_TAKES : MAX_TAKES);
       meter.width = 0; meter.height = 0;
+      if (see) { see.width = 0; see.height = 0; }
       setTakes({ n: res.takes, burnt: res.burnt, black: res.black });
-      const files = res.kept.map((p, i) => new File([p.blob], `live-${i + 1}.jpg`, { type: 'image/jpeg' }));
+      const kept = auto ? pickSharpest(res.kept, AUTO_KEEP) : res.kept;
+      const files = kept.map((p, i) => new File([p.blob], `live-${i + 1}.jpg`, { type: 'image/jpeg' }));
       if (!files.length || !got) throw new Error('no frame');
-      const size0 = { w: res.kept[0].w, h: res.kept[0].h };
+      const size0 = { w: kept[0].w, h: kept[0].h };
       doneRef.current = true;
       stop();
       // the last one is in: "Done" with a check (the page keeps the view a moment while the pictures are already on their way), two rising tones and a buzz
@@ -362,7 +447,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
       <video ref={videoRef} playsInline muted autoPlay onPointerDown={focusAt} className="absolute inset-0 w-full h-full object-cover"
         style={zoom.mode === 'css' ? { transform: `scale(${zoom.value})` } : undefined} />
       {/* where the eye goes: in the middle of the part that is surely visible */}
-      <div aria-hidden className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"
+      <div aria-hidden data-testid="live-circle" className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 ${locked ? 'border-gold' : 'border-white/80'} shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]`}
         style={{ top: cy, width: 'min(58vw, 46vh)', height: 'min(58vw, 46vh)' }} />
       {/* before the tap: the hint and how many pictures one tap takes; during the burst: "Hold still" with the count; at the end: "Done" with a check.
           Kept clear of the close button on both sides (px-14) and inside the band the in-app browsers surely show */}
@@ -372,7 +457,16 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
         ) : busy && taken > 0 ? (
           <>
             <p className="text-2xl font-bold">{holdStill}</p>
-            <p data-testid="live-count" className="text-lg font-semibold tabular-nums">{taken} / {BURST}</p>
+            <p data-testid="live-count" className="text-lg font-semibold tabular-nums">{taken} / {want}</p>
+          </>
+        ) : auto && locked ? (
+          <p data-testid="live-locked" className="text-2xl font-bold">{holdStill}</p>
+        ) : auto ? (
+          <>
+            <p className="text-base font-semibold">{hint}</p>
+            {!count && <p data-testid="live-autoline" className="text-sm font-semibold">{autoLine}</p>}
+            {!count && why && whyLines && <p data-testid="live-why" className="text-sm font-semibold text-amber-200">{whyLines[why]}</p>}
+            {!count && offer && <p data-testid="live-ortap" className="text-sm font-semibold">{orTap}</p>}
           </>
         ) : (
           <>
@@ -402,14 +496,14 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
         )}
         <span className="relative w-20 h-20">
           <button type="button" data-testid="live-shutter" onClick={tapShutter} disabled={!ready || busy || settling} aria-label={count ? cancel : shutter}
-            className={`w-20 h-20 rounded-full border-4 border-white bg-white/20 flex items-center justify-center active:scale-95 ${busy ? 'disabled:opacity-70' : 'disabled:opacity-40'}`}>
+            className={`w-20 h-20 rounded-full border-4 border-white bg-white/20 flex items-center justify-center active:scale-95 ${busy ? 'disabled:opacity-70' : 'disabled:opacity-40'} ${offer && !count && !locked && !busy ? 'ring-4 ring-gold' : ''}`}>
             {count ? <X className="w-8 h-8" /> : <Camera className="w-8 h-8" />}
           </button>
           {/* the ring around the shutter fills one step per picture (under reduced motion the count above says it alone) */}
           {busy && !still && (
             <svg data-testid="live-ring" aria-hidden viewBox="0 0 100 100" className="pointer-events-none absolute -inset-2 w-24 h-24 -rotate-90">
               <circle cx="50" cy="50" r="46" fill="none" stroke="rgb(212 175 55)" strokeWidth="6" strokeLinecap="round" pathLength={100}
-                strokeDasharray="100" strokeDashoffset={100 - (100 * (finished ? BURST : taken)) / BURST} style={{ transition: 'stroke-dashoffset 450ms ease-out' }} />
+                strokeDasharray="100" strokeDashoffset={100 - (100 * (finished ? want : taken)) / want} style={{ transition: 'stroke-dashoffset 450ms ease-out' }} />
             </svg>
           )}
         </span>
