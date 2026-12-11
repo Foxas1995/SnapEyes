@@ -24,8 +24,13 @@ IMAGE_MODEL = os.environ.get("SNAPEYES_IMAGE_MODEL", "gemini-3.1-flash-image")  
 # 9 to 14 s a call on the 8 kept crops (its default thinking took up to 32 s, too slow), the same price as 2.1 ($0.0336 per 1K image); the fibre band
 # matches the photo better, 0.69 on average against 0.56 for 2.1. 2.1 stays reachable by SNAPEYES_PREVIEW_MODEL, and a failed call still falls back
 # to IMAGE_MODEL with the older prompt (enhance._model), as before.
-PREVIEW_MODEL = os.environ.get("SNAPEYES_PREVIEW_MODEL", "gemini-nano-banana-3")
-PREVIEW_THINKING = "minimal"
+# 2026-12-11, the owner after two photos of his own eye from the live camera (soft, Detail 20 to 26, the usual phone photo): Nano Banana 3 and 2.1 kept the
+# photo's softness and drew a mottled iris ("itin blogai pakelia kokybę"), the model of before 2026-12-02 with the artistic prompt drew crisp fibres on the
+# photo's own pattern of crypts, and he chose it ("šita geriausiai atrodo"). The softer finish, the tone hold and the bigger iris of 2026-12-10 stay.
+# The way out when it fails is Nano Banana 2.1 with PROMPT_PREVIEW (PREVIEW_ALT).
+PREVIEW_MODEL = os.environ.get("SNAPEYES_PREVIEW_MODEL", "gemini-3.1-flash-image")
+PREVIEW_THINKING = None
+PREVIEW_ALT = ("gemini-nano-banana-2.1", "minimal")
 GLARE_MIN_PCT = 0.4          # below this share of the iris we do not call the de-glare model
 SR_MAX_SIDE = 600            # crops smaller than this get Real-ESRGAN x4 before the enhance step
 FIDELITY_FLOOR = 0.75        # low-frequency SSIM below this = model drifted, fall back to the faithful upscale

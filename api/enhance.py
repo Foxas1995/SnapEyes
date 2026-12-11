@@ -98,16 +98,16 @@ Draw = collections.namedtuple("Draw", "out clean prof ms fid fallback qa tone", 
 
 
 def _model(base, way_out=True):
-    """The preview model's restoration (L.PREVIEW_MODEL, L.PROMPT_PREVIEW). When it answers with an error and there is time for another call, the model and the
-    prompt used until 2026-12-02: a preview is not lost to a model that is away.
+    """The preview model's restoration (L.PREVIEW_MODEL with L.PROMPT_ARTISTIC since 2026-12-11). When it answers with an error and there is time for another call,
+    L.PREVIEW_ALT with L.PROMPT_PREVIEW: a preview is not lost to a model that is away.
     way_out False: the second restoration of an eye that already has one (_retry) asks no further model."""
     try:
-        return L.gemini_image(L.PROMPT_PREVIEW, base, thinking=L.PREVIEW_THINKING, model=L.PREVIEW_MODEL)
+        return L.gemini_image(L.PROMPT_ARTISTIC, base, thinking=L.PREVIEW_THINKING, model=L.PREVIEW_MODEL)
     except Exception as e:  # noqa
         if not way_out or L.time_left() < OLD_MODEL_MIN_LEFT:
             raise
-        print("snapeyes enhance: preview model failed, the older one is asked:", L._scrub(repr(e))[:200], flush=True)
-        return L.gemini_image(L.PROMPT_ARTISTIC, base)
+        print("snapeyes enhance: preview model failed, the other one is asked:", L._scrub(repr(e))[:200], flush=True)
+        return L.gemini_image(L.PROMPT_PREVIEW, base, thinking=L.PREVIEW_ALT[1], model=L.PREVIEW_ALT[0])
 
 
 def _draw(mode, base, source, r_frac, pad, way_out=True):
