@@ -52,6 +52,8 @@ async function load(i: number): Promise<string | null> {
   }
 }
 
+// bg-black (2026-12-11, the owner: "the pictures overlap strangely"): a pair (480 x 320) is letterboxed in the square, and without its own black the
+// square picture under it showed above and below it
 const Layer: React.FC<{ src: string; still: boolean }> = ({ src, still }) => {
   const ref = useRef<HTMLImageElement>(null);
   const [on, setOn] = useState(still);
@@ -63,7 +65,7 @@ const Layer: React.FC<{ src: string; still: boolean }> = ({ src, still }) => {
   }, [still]);
   return (
     <img ref={ref} src={src} alt="" aria-hidden="true" draggable={false}
-      className="absolute inset-0 w-full h-full object-contain select-none"
+      className="absolute inset-0 w-full h-full object-contain select-none bg-black"
       style={{ opacity: on ? 1 : 0, transition: still ? undefined : `opacity ${FADE_MS}ms ease-in-out` }} />
   );
 };

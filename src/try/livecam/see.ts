@@ -20,12 +20,13 @@ export const LOCK_BUZZ = 60;
 export const PUPIL_SPREAD = 30;           // the middle grey minus the darkest spot: less, and nothing is dark enough to be a pupil (a flat or a dark frame)
 export const PUPIL_CUT = 0.35;            // the pupil is what is darker than the darkest spot plus this part of the spread, joined to that spot
 export const PUPIL_R_MIN = 0.03;          // its radius as a part of the side: smaller is an eye from afar...
-export const PUPIL_R_MAX = 0.25;          // ...larger is no pupil (a dark corner, a shadow)
+export const PUPIL_R_MAX = 0.42;          // ...larger is no pupil (a dark corner, a shadow); 0.25 refused the owner's own close eye (0.28) on 2026-12-11
 export const PUPIL_OFF = 0.2;             // its centre at most this part of the side from the middle
 export const PUPIL_ASPECT = 1.7;          // its box at most this much longer than wide (a lid may cover a little)...
 export const PUPIL_FILL = 0.5;            // ...and filled at least this much (a disc fills 0.79 of its box; a lash or a crease far less)
 export const RING_STEP = 25;              // the iris ring (1.3 to 2.3 pupil radii) is at least this much brighter than the pupil
-export const SHARP_MIN = 0.25;            // the pupil's edge (edgeSharp): the sample eye gives 0.31 to 0.40 sharp, 0.18 to 0.21 blurred by 1.5 pixels of the square
+export const SHARP_MIN = 0.17;            // the pupil's edge (edgeSharp). Set on 2026-12-11 on 300 real live photos of 12-02..12-11: 66 of the 80 the server
+                                          // accepted lock (0.25: 44), none of the 78 with no eye, 27 of the 89 too blurry (the server still refuses those)
 
 /** The square the detector reads from a w x h picture: the darkness meter's crop (the middle half of what the view shows, `crop` being our CSS zoom, 1 on
  *  a real zoom), made square on its shorter side. On a phone held upright with the track at 3x this is about the circle the view draws. */
@@ -120,6 +121,15 @@ export function edgeSharp(g: ArrayLike<number>, n: number, cx: number, cy: numbe
   return rises[Math.floor(rises.length / 2)];
 }
 
+/** The value three quarters of the way up the square's grays (a 64-bin count): how lit the iris, the white and the skin are, whatever the pupil. */
+export function quartile(g: ArrayLike<number>, n: number): number {
+  const bins = new Uint32Array(64);
+  for (let i = 0; i < n * n; i++) bins[Math.max(0, Math.min(63, Math.floor(g[i] / 4)))] += 1;
+  let k = 0;
+  for (let acc = 0; k < 63; k++) { acc += bins[k]; if (acc >= 0.75 * n * n) break; }
+  return k * 4 + 2;
+}
+
 /** What the detector sees in the square: ok when the light is enough, a round pupil sits near the middle with a brighter iris around it, and its edge is
  *  sharp; otherwise the reason (dark: too dark; far: no pupil, too small or off the middle; blur: an eye, not sharp). */
 export function seeEye(g: ArrayLike<number>, n: number): Seen {
@@ -127,7 +137,9 @@ export function seeEye(g: ArrayLike<number>, n: number): Seen {
   for (let i = 0; i < n * n; i++) sum += g[i];
   const luma = sum / (n * n);
   const no = (why: Why, pupil: Seen['pupil'] = null, step = 0, sharp = 0): Seen => ({ ok: false, why, luma, pupil, step, sharp });
-  if (tooDark(luma)) return no('dark');
+  // the light (2026-12-11): the brighter quarter of the square, not its mean, which a big pupil pulls down (the owner's close eye was "too dark" at a
+  // mean of 70 in a lit room)
+  if (tooDark(quartile(g, n))) return no('dark');
   const s = boxBlur(g, n, 2);
   // the middle grey (a histogram's median) and the darkest spot in the middle disc
   const hist = new Uint32Array(256);

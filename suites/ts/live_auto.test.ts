@@ -65,10 +65,14 @@ export async function run(): Promise<Row[]> {
   const small = seeEye(eye({ pr: 7, ir: 22 }), N), big = seeEye(eye({ pr: 26, ir: 70 }), N);
   const brown = seeEye(eye({ iris: 60, pupil: 12, skin: 175 }), N);
   check('smaller and larger eyes and a dark brown iris (a step of about 45 from the pupil) are found too', small.ok && big.ok && brown.ok, [show(small), show(big), show(brown)].join(' '));
-  const soft = [1.5, 2, 3].map((s) => seeEye(blur(eye(), s), N));
-  check('the same eye blurred (1.5, 2 and 3 pixels of the square): found, but not sharp (why blur), so no picture', soft.every((s) => !s.ok && s.why === 'blur' && !!s.pupil), soft.map(show).join(' '));
+  // SHARP_MIN was set on 300 real live photos on 2026-12-11 (0.17): a softness of 2 pixels of the square passes, as the photos the server accepted did
+  const soft = [3, 4].map((s) => seeEye(blur(eye(), s), N));
+  check('the same eye blurred by 3 and 4 pixels of the square: found, but not sharp (why blur), so no picture', soft.every((s) => !s.ok && s.why === 'blur' && !!s.pupil), soft.map(show).join(' '));
   const grey = seeEye(new Float32Array(N * N).fill(128), N);
   check('a flat grey frame: no pupil (why far)', !grey.ok && grey.why === 'far', show(grey));
+  // the owner's close eye (2026-12-11): a pupil of 0.28 of the square, the mean under 70 only because of the pupil; it locks
+  const close = seeEye(eye({ pr: 0.3 * N, ir: 0.48 * N }), N);
+  check('a close eye with a big pupil (0.3 of the square) is found, and the big pupil does not make it too dark', close.ok, show(close));
   const dark = seeEye(scale(eye(), 0.35), N);
   check('the same eye in a dim room (a third of the light, mean luma under 70): too dark (why dark)', !dark.ok && dark.why === 'dark', show(dark));
   const off = seeEye(eye({ cx: N / 2 + 45, cy: N / 2 + 25 }), N);
@@ -79,7 +83,7 @@ export async function run(): Promise<Row[]> {
   for (let y = 70; y < 90; y++) for (let x = 20; x < 140; x++) lash[y * N + x] = 20;
   check('a long dark bar (a lash, a crease) is not a pupil', seeEye(lash, N).why === 'far', show(seeEye(lash, N)));
   const noisy = (() => { const r = rnd(3), g = eye(); for (let i = 0; i < g.length; i++) g[i] += 16 * (r() - 0.5); return g; })();
-  const noisySoft = (() => { const r = rnd(3), g = blur(eye(), 2); for (let i = 0; i < g.length; i++) g[i] += 16 * (r() - 0.5); return g; })();
+  const noisySoft = (() => { const r = rnd(3), g = blur(eye(), 3); for (let i = 0; i < g.length; i++) g[i] += 16 * (r() - 0.5); return g; })();
   check('noise does not pass for sharpness: a noisy sharp eye is ok, a noisy blurred one is not', seeEye(noisy, N).ok && seeEye(noisySoft, N).why === 'blur',
     `${show(seeEye(noisy, N))} ${show(seeEye(noisySoft, N))}`);
   const e1 = edgeSharp(eye(), N, N / 2, N / 2, 15, 100), e2 = edgeSharp(blur(eye(), 2), N, N / 2, N / 2, 15, 100);
