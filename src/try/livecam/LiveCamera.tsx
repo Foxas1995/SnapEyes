@@ -15,7 +15,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Check, X, Flashlight } from 'lucide-react';
 import {
-  BURST, BURST_GAP_MS, COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, COUNT_TONE, DARK_EVERY_MS, DARK_SIDE, DONE_BUZZ, DONE_TONES, FRAME_WAIT_MS, GRANT_WAIT_MS, SETTLE_MS, TICK_TONE, TONE_GAIN, type Cap, type Facts, type LiveFail,
+  BURST, BURST_GAP_MS, COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, DARK_EVERY_MS, DARK_SIDE, DONE_BUZZ, DONE_TONES, FRAME_WAIT_MS, GRANT_WAIT_MS, SETTLE_MS, TICK_TONE, TONE_GAIN, type Cap, type Facts, type LiveFail,
   type LiveMethod, type ZoomMode,
   burstMethod, centreCrop, chooseStill, chooseZoom, circleCentre, debugLine, failClass, inApp, liveCap, meanLuma, photoSettings, takeBurst, tooDark, viewInsets,
 } from './logic';
@@ -261,8 +261,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
     countRef.current = c;
     const step = (n: number) => {
       setCount(n);
-      tone(audio, COUNT_TONE.hz, COUNT_TONE.ms);
-      buzz(COUNT_BUZZ);
+      buzz(COUNT_BUZZ);      // silent since 2026-12-11 (the owner: no beeps for the countdown; the ticks of the pictures and the end signal stay)
     };
     step(COUNT_FROM);
     for (let i = 1; i < COUNT_FROM; i++) c.timers.push(window.setTimeout(() => step(COUNT_FROM - i), i * COUNT_STEP_MS));

@@ -166,6 +166,7 @@ export async function run(): Promise<Row[]> {
   const tap = cam.slice(cam.indexOf('const tapShutter = () => {'), cam.indexOf('const shoot = async'));
   check('the countdown: three steps about 0.8 s apart, each with a tick lower than the burst ticks and a short buzz; then the burst with the same sound; a second tap cancels it',
     COUNT_FROM === 3 && COUNT_STEP_MS >= 600 && COUNT_STEP_MS <= 1000 && COUNT_TONE.hz < TICK_TONE.hz && COUNT_TONE.ms <= 120 && COUNT_BUZZ <= 60 && COUNT_BUZZ < BURST_GAP_MS
+      && !tap.includes('tone(audio, COUNT_TONE.hz') && cam.includes('tone(audio, TICK_TONE.hz, TICK_TONE.ms);')
       && tap.includes('if (countRef.current) { endCount(); return; }') && tap.includes('step(COUNT_FROM);') && tap.includes('i * COUNT_STEP_MS')
       && tap.includes('window.setTimeout(() => { endCount(true); void shoot(audio); }, COUNT_FROM * COUNT_STEP_MS)')
       && cam.includes('onClick={tapShutter}') && cam.includes('aria-label={count ? cancel : shutter}') && cam.includes('disabled={count > 0}'));

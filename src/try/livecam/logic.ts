@@ -211,7 +211,7 @@ export const TONE_GAIN = 0.5;
 // short buzz goes with each where the phone allows (it ends long before the first picture, so it cannot blur one).
 export const COUNT_FROM = 3;
 export const COUNT_STEP_MS = 800;
-export const COUNT_TONE = { hz: 660, ms: 90 };
+export const COUNT_TONE = { hz: 660, ms: 90 };   // not played since 2026-12-11 (the owner: "no beeps for the countdown, the picture ticks and the end signal yes"); the countdown is seen and felt (buzz)
 export const COUNT_BUZZ = 40;
 
 /** How a burst is taken. A still (ImageCapture.takePhoto) restarts the camera for every picture, and with the torch on the exposure does not survive that:
