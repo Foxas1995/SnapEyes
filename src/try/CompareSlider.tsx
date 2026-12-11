@@ -31,6 +31,7 @@ export const CompareSlider: React.FC<Props> = ({ before, after, beforeLabel = T.
   const [dragging, setDragging] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const stopSweep = useRef<() => void>(() => {});
+  const preRef = useRef(0);          // where the cut stood before the touch: a vertical swipe the browser takes for scrolling puts it back
 
   useEffect(() => {
     const el = box.current;
@@ -110,12 +111,14 @@ export const CompareSlider: React.FC<Props> = ({ before, after, beforeLabel = T.
       aria-valuenow={Math.round(pos)}
       aria-valuetext={T.result.sliderValue.replace('{n}', String(Math.round(pos)))}
       onKeyDown={onKey}
-      className="relative aspect-square w-full overflow-hidden rounded-2xl bg-black border border-white/10 select-none touch-none cursor-ew-resize focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+      className="relative aspect-square w-full overflow-hidden rounded-2xl bg-black border border-white/10 select-none touch-pan-y cursor-ew-resize focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
       {...NO_SAVE_BOX}
-      onPointerDown={(e) => { stopSweep.current(); setDragging(true); (e.target as Element).setPointerCapture?.(e.pointerId); update(e.clientX); }}
+      // touch-pan-y (2026-12-11, the owner: "when I scroll with my finger on the eye the page does not move"): a vertical swipe scrolls the page; the browser
+      // then cancels the pointer, and the cut goes back to where it was before the touch, so a scroll never leaves it moved
+      onPointerDown={(e) => { stopSweep.current(); preRef.current = pos; setDragging(true); (e.target as Element).setPointerCapture?.(e.pointerId); update(e.clientX); }}
       onPointerMove={(e) => { if (dragging) update(e.clientX); }}
       onPointerUp={() => setDragging(false)}
-      onPointerCancel={() => setDragging(false)}
+      onPointerCancel={() => { setDragging(false); setPos(preRef.current); }}
     >
       <img {...NO_SAVE} src={before} alt={beforeLabel} className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
       <img

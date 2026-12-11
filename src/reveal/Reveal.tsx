@@ -119,9 +119,9 @@ export const Reveal: React.FC<Props> = ({ photo, restored, geometry, labels, rea
       ref={box}
       role="slider" tabIndex={0} aria-label={labels.slider} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pos)} aria-valuetext={valueText(pos, labels.valueText)}
       data-testid="reveal" data-pos={pos.toFixed(2)}
-      className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-black border border-white/10 select-none touch-none cursor-ew-resize outline-none focus-visible:ring-2 focus-visible:ring-gold ${className}`}
+      className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-black border border-white/10 select-none touch-pan-y cursor-ew-resize outline-none focus-visible:ring-2 focus-visible:ring-gold ${className}`}
       {...NO_SAVE_BOX}
-      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => setDragging(false)}
+      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { setDragging(false); move(last.current.pre); }}
       onPointerEnter={() => setHot(true)} onPointerLeave={() => setHot(false)} onFocus={() => setHot(true)} onBlur={() => setHot(false)} onKeyDown={onKey}
     >
       {/* layer P: the customer's photo, untouched */}
