@@ -10,6 +10,9 @@
 // and the page cannot drift apart in markup; scripts/check_shell.mjs measures that they also occupy the same boxes, in every language,
 // at 375, 768 and 1280 px.
 //
+// The notice bar says "start with the free preview" here (bar.open), which is true whether ordering is open or not: until 2026-12-25 it said "ordering opens soon", and
+// whatever reads the page without running it (search engines, link previews, AI search) read that nothing could be bought.
+//
 // The price of the micro line is held back in the markup like every price of the page until the server has answered (HeroView), and a held line
 // carries no price at all (src/landing/heroPrice.ts HELD_PRICE): this file never reads a price.
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -56,7 +59,7 @@ function renderOne(lang: Lang, langs: Lang[]): string {
   const tryHref = tryUrl(lang);
   const html = renderToStaticMarkup(
     <>
-      <SiteTopView copy={copy} lang={lang} langs={langs} barText={copy.bar.soon} tryHref={tryHref} giftHref={giftUrl(lang)} />
+      <SiteTopView copy={copy} lang={lang} langs={langs} barText={copy.bar.open} tryHref={tryHref} giftHref={giftUrl(lang)} />
       <main id="main">
         <HeroView copy={copy} lang={lang} tryHref={tryHref} priceLine={fill(copy.hero.fromPrice, copy.facts, { from: HELD_PRICE })} pricePending />
       </main>

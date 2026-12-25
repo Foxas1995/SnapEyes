@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SnapEyes: Jūsų tikroji rainelė kaip meno kūrinys",
-    "description": "Nufotografuokite vieną akį telefonu ir pamatykite savo rainelę kaip meno kūrinį, atkurtą, o ne perpieštą. Nemokama peržiūra su vandens ženklu, tuomet gausite skaitmeninį failą, kurį galėsite atspausdinti bet kur.",
+    "description": "Nufotografuokite vieną akį telefonu ir pamatykite savo rainelę kaip meno kūrinį: spalva ir raštas iš Jūsų nuotraukos. Nemokama peržiūra su vandens ženklu, tuomet gausite skaitmeninį failą, kurį galėsite atspausdinti bet kur.",
     "shareDescription": "Nufotografuokite vieną akį telefonu ir pamatykite savo rainelę kaip meno kūrinį. Peržiūra su vandens ženklu nemokama.",
     "locale": "lt_LT"
   },
@@ -46,8 +46,8 @@
     "lead": "Akies nuotrauka telefonu, atkurta ir perteikta Jūsų pasirinktu stiliumi.",
     "micro": [
       "Nemokama peržiūra su vandens ženklu",
-      "Maždaug per minutę",
-      "Be registracijos"
+      "Per 1-3 minutes",
+      "Be programėlės"
     ],
     "fromPrice": "Skaitmeninis failas nuo {from}",
     "computerHint": "Kompiuteryje? Atidarykite snapeyes.com telefone arba įkelkite turimas nuotraukas.",
@@ -61,7 +61,7 @@
   "reveal": {
     "eyebrow": "Prieš ir po",
     "title": "Nuotrauka kairėje. Rainelė dešinėje.",
-    "intro": "Atkurta, niekada neperpiešta: spalva ir raštas lieka Jūsų.",
+    "intro": "Spalva ir raštas iš Jūsų nuotraukos, smulkiausias gijas atkuriame.",
     "hint": "Tempkite ir palyginkite",
     "sliderLabel": "Palyginkite nuotrauką telefonu ir atkurtą rainelę",
     "valueText": "nuotrauka {n} %",
@@ -406,6 +406,7 @@
     "wallOnAria": "Rodyti ant sienos: {name}",
     "wallOffAria": "Rodyti plokščiai: {name}",
     "wallFile": "Kaina galioja skaitmeniniam failui. Spausdinimas nėra Jūsų užsakymo dalis.",
+    "wallFilePrints": "Kaina galioja skaitmeniniam failui. Spaudinį galėsite užsisakyti gavę failą.",
     "comboTitle": "Nuo dviejų iki {max} akių viename kūrinyje",
     "comboBody": "Jūsų ir Jūsų artimųjų akys. Kiekviena papildoma akis: +{price}.",
     "soonTag": "Netrukus",
@@ -491,8 +492,8 @@
   },
   "closeups": {
     "eyebrow": "Iš arčiau",
-    "title": "Iškirpta tiesiai iš failo",
-    "intro": "Tikra failo dalis, nepadidinta.",
+    "title": "Failas ir spaudinys iš arti",
+    "intro": "Rainelė iškirpta tiesiai iš failo, nepadidinta.",
     "badge": "Tikras dydis",
     "fibreTitle": "Mūsų pačių akis",
     "fibreAlt": "Mūsų pačių atkurtos rainelės vaizdas iš arti, iškirptas iš 4096 px failo: spindulinės skaidulos, auksinė apykaklė ir vyzdžio kraštas.",
@@ -505,7 +506,7 @@
     "eyebrow": "Ko niekada nedarome",
     "title": "Nedideli pažadai, kuriuos tesime",
     "items": [
-      "Neperpiešiame Jūsų rainelės",
+      "Nepakeičiame Jūsų rainelės kita",
       "Nepristatome pavyzdžių kaip klientų",
       "Neslepiame, kaip sukurti vaizdai",
       "Neskubiname dirbtinai"
@@ -562,7 +563,7 @@
       {
         "id": "look",
         "q": "Ar mano spaudinys atrodys kaip šie vaizdai?",
-        "a": "Kambarių, rankų ir spaudinių vaizdai yra vizualizacijos, rodančios, kaip failas gali atrodyti atspausdintas, o ne nuotraukos. Tikras spaudinys gali atrodyti kitaip: tai priklauso nuo spaustuvės, medžiagos ir šviesos Jūsų kambaryje, panašiai kaip ekranas skiriasi nuo sienos, o spaudinio spalvos gali skirtis nuo ekrane matomų. Paveiksluose parodyti dydžiai yra iliustraciniai, o kai kurie juose rodomi stiliai bus pasiekiami netrukus. Paprašykite spaustuvės bandomojo atspaudo arba pavyzdžio."
+        "a": "Kambarių, rankų ir spaudinių vaizdai yra vizualizacijos, rodančios, kaip failas gali atrodyti atspausdintas, o ne nuotraukos. Tikras spaudinys gali atrodyti kitaip: tai priklauso nuo spaustuvės, medžiagos ir šviesos Jūsų kambaryje, panašiai kaip ekranas skiriasi nuo sienos, o spaudinio spalvos gali skirtis nuo ekrane matomų. Paveiksluose parodyti dydžiai yra iliustraciniai. Paprašykite spaustuvės bandomojo atspaudo arba pavyzdžio."
       },
       {
         "id": "how",
@@ -603,8 +604,8 @@
       {
         "id": "time",
         "q": "Kiek tai užtrunka?",
-        "a": "Nemokama peržiūra užtrunka maždaug minutę. Kai pradėsime priimti užsakymus, Jūsų failas, Jums patvirtinus peržiūrą, bus sukurtas visa raiška, paprastai per kelias minutes, o vėliausiai per {hours} val.",
-        "aOpen": "Nemokama peržiūra užtrunka maždaug minutę. Jums sumokėjus, failas sukuriamas visa raiška, paprastai per kelias minutes, o vėliausiai per {hours} val."
+        "a": "Nemokama peržiūra užtrunka 1-3 minutes. Kai pradėsime priimti užsakymus, Jūsų failas, Jums patvirtinus peržiūrą, bus sukurtas visa raiška, paprastai per kelias minutes, o vėliausiai per {hours} val.",
+        "aOpen": "Nemokama peržiūra užtrunka 1-3 minutes. Jums sumokėjus, failas sukuriamas visa raiška, paprastai per kelias minutes, o vėliausiai per {hours} val."
       },
       {
         "id": "photo",
@@ -616,7 +617,7 @@
         "q": "Kada galėsiu užsisakyti?",
         "a": "Užsakymus pradėsime priimti netrukus. Iki tol galima nemokama peržiūra. Užsisakyti reikia tik el. pašto adreso.",
         "qOpen": "Kaip užsisakyti?",
-        "aOpen": "Iš karto po nemokamos peržiūros, tame pačiame puslapyje: pasirinkite stilių, pažymėkite langelį dėl skaitmeninio failo ir pereikite į „Stripe“ mokėjimo puslapį, kuriame sumokėsite. Iš karto atsidarys Jūsų užsakymo puslapis, o jo nuorodą gausite el. paštu. Reikia tik el. pašto adreso."
+        "aOpen": "Iš karto po nemokamos peržiūros, tame pačiame puslapyje: pasirinkite stilių ir pereikite į „Stripe“ mokėjimo puslapį, kuriame sumokėsite. Iš karto atsidarys Jūsų užsakymo puslapis, o jo nuorodą gausite el. paštu. Reikia tik el. pašto adreso."
       },
       {
         "id": "pets",
@@ -633,7 +634,7 @@
   },
   "final": {
     "title": "Pamatykite savo rainelę",
-    "body": "Tereikia telefono, geros šviesos ir maždaug minutės.",
+    "body": "Tereikia telefono, geros šviesos ir 1-3 minučių.",
     "imageAlt": "Tamsus kabinetas prieblandoje, ant sienos mūsų pačių rainelė po akriliniu stiklu."
   },
   "footer": {

@@ -40,6 +40,8 @@ export interface Ordering {
   /** What can be bought RIGHT NOW: the catalogue while this deployment takes orders (open), nothing otherwise. The page prints a price, or a count of eyes, only
    *  for what is in here; a style the catalogue lists as live while ordering is closed still reads Soon, so no price stands beside "Ordering opens soon". */
   sale: () => RunCatalogue;
+  /** The server has answered, and nothing can be ordered now (false while the answer is on its way or could not be had). */
+  closed: () => boolean;
   suggested: () => string | null;
   /** The markets in which the server sells prints now, while this deployment takes orders (none otherwise, and until the answer is read). The same array until an
    *  answer changes it. */
@@ -78,6 +80,7 @@ export function createOrdering(ask: Ask, settled = false): Ordering {
   let catalogue: RunCatalogue = fallbackCatalogue();
   let sale: RunCatalogue = NOTHING_FOR_SALE;
   let printMarkets: readonly string[] = NO_MARKETS;
+  let closed = false;
   let started: Promise<void> | null = null;
   const listeners = new Set<() => void>();
 
@@ -96,25 +99,26 @@ export function createOrdering(ask: Ask, settled = false): Ordering {
     }
   }
 
-  async function check(): Promise<{ open: boolean; suggest: string | null; catalogue: RunCatalogue | null; prints: readonly string[] }> {
-    const none = { open: false, suggest: null, catalogue: null, prints: NO_MARKETS };
+  async function check(): Promise<{ known: boolean; open: boolean; suggest: string | null; catalogue: RunCatalogue | null; prints: readonly string[] }> {
+    const none = { known: false, open: false, suggest: null, catalogue: null, prints: NO_MARKETS };
     const h = await getJson('/api/health', false);
-    if (!h || h.stripe !== true || (h.stripe_live === true && h.email !== true)) { noteInfoUnavailable(); return none; }
+    if (!h || h.stripe !== true || (h.stripe_live === true && h.email !== true)) { noteInfoUnavailable(); return { ...none, known: h !== null }; }
     const plain = await getJson('/api/checkout', true);
     if (!plain) { noteInfoUnavailable(); return none; }
     const c = ((await noteCheckoutInfo(plain)) ?? plain) as Record<string, unknown>;
     // the catalogue is read from the plain answer (the one without a visitor id), whatever a price test adds to the second one
-    return { open: c.ok !== false && c.open === true, suggest: typeof c.suggest === 'string' ? c.suggest : null, catalogue: readCatalogue(plain), prints: printMarketsOf(plain) };
+    return { known: true, open: c.ok !== false && c.open === true, suggest: typeof c.suggest === 'string' ? c.suggest : null, catalogue: readCatalogue(plain), prints: printMarketsOf(plain) };
   }
 
   function start(): Promise<void> {
     started ??= check().then((v) => {
-      if (!v.open && v.suggest === null && v.catalogue === null) return;
+      if (!v.known && !v.open && v.suggest === null && v.catalogue === null) return;
       if (v.catalogue) catalogue = v.catalogue;
       open = ordersOpen(v.open, catalogue);       // the deployment takes orders AND a style can be ordered now (the build's fallback orders nothing)
       sale = saleCatalogue(v.open, catalogue);    // the same rule, in src/shared/catalogue.ts, as the build's gate reads
       suggested = v.suggest;
       printMarkets = open ? v.prints : NO_MARKETS;   // a print is ordered from the order page of a paid order: without orders there is none to speak of
+      closed = v.known && !open;                  // the server answered, and nothing can be ordered (no answer at all is not a "closed")
       listeners.forEach((l) => l());
     });
     return started;
@@ -126,7 +130,7 @@ export function createOrdering(ask: Ask, settled = false): Ordering {
     return () => { listeners.delete(onChange); };
   }
 
-  return { start, subscribe, open: () => open, sale: () => sale, suggested: () => suggested, printMarkets: () => printMarkets, settled };
+  return { start, subscribe, open: () => open, closed: () => closed, sale: () => sale, suggested: () => suggested, printMarkets: () => printMarkets, settled };
 }
 
 const ordering = createOrdering(askServer);
@@ -145,6 +149,13 @@ export function startOrdering(): Promise<void> {
 export function useOrderingOpen(): boolean {
   const o = useContext(OrderingContext);
   return useSyncExternalStore(o.subscribe, o.open, () => o.settled && o.open());
+}
+
+/** true once the server has answered that nothing can be ordered now. The notice bar says "ordering opens soon" on this alone: while the answer is on its way, or when it could
+ *  not be had (a search engine that may not read /api), the bar keeps the neutral sentence of the static first screen (src/landing/shell/render.tsx). */
+export function useOrderingClosed(): boolean {
+  const o = useContext(OrderingContext);
+  return useSyncExternalStore(o.subscribe, o.closed, () => o.settled && !o.open());
 }
 
 /** What can be bought now, as the run-time catalogue says it (the number of eyes and the styles that can be ordered now): the catalogue while this deployment

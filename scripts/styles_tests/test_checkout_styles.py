@@ -734,7 +734,7 @@ check("one LEGAL_UPDATED versions every legal page and the pack the confirmation
       "2026-11-11 for the privacy paragraph of the daily ceiling of free previews, "
       "2026-10-28 for the Croatian texts, 2026-10-20 for the anonymous counter's "
       "privacy paragraphs, 2026-10-06 at WP18, the AI-made material sentence, and 2026-10-05 at WP12)",
-      PACK["updated"] == upd == "2026-12-02" and upd <= time.strftime("%Y-%m-%d", time.gmtime(time.time() + 14 * 3600)), (PACK["updated"], upd))
+      PACK["updated"] == upd == "2026-12-25" and upd <= time.strftime("%Y-%m-%d", time.gmtime(time.time() + 14 * 3600)), (PACK["updated"], upd))
 terms_en = PACK["docs"]["en"]["terms"]["text"]
 check("the pack's English terms (what the e-mail quotes) print the new rows and the arrangement clause, say that a preview of five to eight eyes is coarser, and no longer promise half a minute "
       "per eye", "One eye, Clean Iris" in terms_en and "One eye, any other style" in terms_en and "arrangement of the eyes" in terms_en and "five to eight eyes is made from smaller copies" in terms_en
@@ -900,10 +900,10 @@ def sub(root, rel, old, new, count=1):
 # the landing lines that carry a planted claim are the hero's second fact (hero.micro[1]); its words are shorter since the landing's lean pass of 2026-10-22
 # ("Preview in about a minute" is "In about a minute" now, the same in the other languages), so the plant follows the line, not its old words
 MUT = [
-    ("a claim in an English landing line", "src/landing/copy/en.json", '"In about a minute"', '"Every artwork is unique"', "the claim"),
-    ("a claim in a German landing line", "src/landing/copy/de.json", '"In etwa einer Minute"', '"Jedes Kunstwerk ist einzigartig"', "the claim"),
-    ("a claim in a Lithuanian landing line", "src/landing/copy/lt.json", '"Maždaug per minutę"', '"Rankų darbo kūrinys"', "the claim"),
-    ("a claim in a Hungarian landing line", "src/landing/copy/hu.json", '"Kb. egy perc alatt"', '"Egyedülálló alkotás"', "the claim"),
+    ("a claim in an English landing line", "src/landing/copy/en.json", '"In 1 to 3 minutes"', '"Every artwork is unique"', "the claim"),
+    ("a claim in a German landing line", "src/landing/copy/de.json", '"In 1 bis 3 Minuten"', '"Jedes Kunstwerk ist einzigartig"', "the claim"),
+    ("a claim in a Lithuanian landing line", "src/landing/copy/lt.json", '"Per 1-3 minutes"', '"Rankų darbo kūrinys"', "the claim"),
+    ("a claim in a Hungarian landing line", "src/landing/copy/hu.json", '"1-3 perc alatt"', '"Egyedülálló alkotás"', "the claim"),
     ("a claim in the head of index.html", "index.html", 'Free watermarked preview, then a digital file to print anywhere." />', 'Free watermarked preview, then a digital file to print anywhere. Handmade." />', "the claim"),
     ("a claim in a legal text (the terms)", "src/legal/docs/terms.ts", "A preview of five to eight eyes is made from smaller copies of your photos", "Your artwork is unique. A preview of five to eight eyes is made from smaller copies of your photos", "the claim"),
     ("a claim in a Lithuanian e-mail sentence", "api/_lib/pay_lt.py", '"questions": "Turite klausimų? Tiesiog atsakykite į šį el. laišką.",\n    "sign": "Pagarbiai\\nSnapEyes",\n}\n\n\ndef confirmation_rows_lt',

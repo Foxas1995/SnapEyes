@@ -105,7 +105,7 @@ export async function run(): Promise<Row[]> {
       && app.includes("nativeCamera(CAM ? { how: 'native', lfail: liveFailRef.current ?? 'unsupported' } : { how: 'native' })")
       && app.includes("const CAM = CAM_MODE !== 'off';") && app.includes("const CAM_TEST = CAM_MODE === 'test';") && app.includes('camMode(window.location.search, '));
   check('a failure of the live camera opens the capture input by itself, with the failure\'s class in the codes and no error text',
-    app.includes("const onLiveFail = (why: LiveFail) => { liveFailRef.current = why; setLiveFail(why); setLive(false); nativeCamera({ how: 'native', lfail: why }); };") && !/onLiveFail[^\n]*setError/.test(app));
+    app.includes("const onLiveFail = (why: LiveFail) => { noCamera(why); liveFailRef.current = why; setLiveFail(why); setLive(false); nativeCamera({ how: 'native', lfail: why }); };") && !/onLiveFail[^\n]*setError/.test(app));
   const start = app.slice(app.indexOf('const startCamera = () => {'), app.indexOf('const onLiveFail'));
   check('the camera is asked inside the tap (getUserMedia before anything is awaited), and the view is handed the promise',
     start.includes('try { asked = navigator.mediaDevices.getUserMedia(VIDEO); }') && !/\bawait\b/.test(start) && start.indexOf('getUserMedia') < start.indexOf('setLive(true)')
@@ -115,10 +115,13 @@ export async function run(): Promise<Row[]> {
   check('after one failure every later tap on this page goes straight to the capture input (a late programmatic open may be refused by the browser)',
     app.includes('const liveFailRef = useRef<LiveFail | null>(null);'));
   check('the burst goes into the multi-photo path of a gallery pick, as live, and the codes ride on the photo beacon and on every analysis',
-    app.includes("void onFiles(files, 'live')") && app.includes("count('photo', T.lang, currentMarket(), { cap: capRef.current })") && app.includes('device: { ...deviceInfo(source), cap: capRef.current }'));
+    app.includes("void onFiles(files, 'live')") && app.includes("once('photo', T.lang, currentMarket(), { cap: capRef.current })") && app.includes('device: { ...deviceInfo(source), cap: capRef.current }'));
   check('the photo step is sent once per set, with the codes: by the gallery and the live burst (onFiles) and by the first shot of the capture input (94249b3)',
-    app.includes("if (!shotsRef.current.length) { photoAt = Date.now(); count('photo', T.lang, currentMarket(), { cap: capRef.current }); }")
-      && (app.match(/count\('photo'/g) ?? []).length === 2);
+    app.includes("if (!shotsRef.current.length) { photoAt = Date.now(); once('photo', T.lang, currentMarket(), { cap: capRef.current }); }")
+      && (app.match(/once\('photo'/g) ?? []).length === 2 && !/count\('photo'/.test(app));
+  check('the counter says where a visitor stops at the camera: the button pressed, the camera on, or not on with its reason (what is left stopped at the browser\'s permission question)',
+    start.includes("once('cam', T.lang, currentMarket());") && app.includes("const noCamera = (why: LiveFail) => once('cam_no', T.lang, currentMarket(), { cap: { how: 'native', lfail: why } });")
+      && app.includes("onReady={() => once('cam_on', T.lang, currentMarket())}") && app.includes("setLiveFail('unsupported'); noCamera('unsupported');"));
   const cam = readFileSync('src/try/livecam/LiveCamera.tsx', 'utf8');
   check('the camera view: rear camera at up to 3840 x 2160, playsInline and muted, stopped on close, on unmount and when the page is hidden; torch only when the track has one',
     readFileSync('src/try/livecam/logic.ts', 'utf8').includes("facingMode: { ideal: 'environment' }") && cam.includes('playsInline muted') && cam.includes("document.addEventListener('visibilitychange', hidden)")

@@ -195,7 +195,7 @@ for step in C.STEPS:
     r = hit(step)
     if not (r.status_code == 200 and r.json().get("counted") is True):
         bad.append((step, r.status_code, r.text))
-check("every one of the seven steps is counted", not bad and sorted(x["step"] for x in events_today()) == sorted(C.STEPS), bad)
+check("every step of the pages is counted (seven at first; mail, later, back, the soft photo's two, the camera's three, the price seen and the voucher's button came later)", not bad and sorted(x["step"] for x in events_today()) == sorted(C.STEPS), bad)
 wipe()
 r = [hit("nope"), hit(""), hit(None), hit(["landing"]), hit("LANDING"), hit("landing ")]
 check("an unknown step is answered 200 counted false and stores nothing", all(x.status_code == 200 and x.json().get("counted") is False for x in r) and not events_today(), [(x.status_code, x.text) for x in r])
@@ -546,7 +546,8 @@ a = E.summarize([
     mk2("error", endpoint="enhance", reason="model_busy", status=503, **{"class": "busy"}),
 ])
 h, fx = a["hits"], a["fx"]
-check("analyses are counted as the step an, the usable ones also as anok, under the codes", h.get(HK % "an") == 3 and h.get(HK % "anok") == 1, {k: v for k, v in h.items() if "|an" in k})
+check("analyses are counted as the step an, the usable ones also as anok, under the codes (2026-12-25: a weak reading without a locked circle gets no ticket, so it is no usable one)", h.get(HK % "an") == 3 and h.get(HK % "anok") == 1
+      and E.summarize([mk2("analyze", ok=True, verdict="weak", locked=False, ms=2000), mk2("analyze", ok=True, verdict="weak", locked=True, ms=2000)])["hits"].get(HK % "anok") == 1, {k: v for k, v in h.items() if "|an" in k})
 check("the verdicts, the refusal reason and the classes of the photo are counted by campaign, device and browser (and a no_eye photo still has its size and orientation)",
       fx.get(FX("an_verdict", "good")) == 1 and fx.get(FX("an_verdict", "weak")) == 1 and fx.get(FX("an_verdict", "no_eye")) == 1 and fx.get(FX("an_block", "too_blurry")) == 1
       and fx.get(FX("an_res", "mp_8_16")) == 1 and fx.get(FX("an_res", "mp_3_8")) == 1 and fx.get(FX("an_ori", "square")) == 1 and fx.get(FX("an_iris", "d_lt280")) == 1

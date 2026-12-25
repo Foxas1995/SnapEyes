@@ -40,7 +40,7 @@ export const hr: TryCopy = {
   lang: 'hr',
   meta: {
     title: 'SnapEyes Studio - Umjetnost šarenice iz fotografije vašeg oka',
-    description: 'Fotografirajte svoje oko mobitelom i za otprilike minutu vidjet ćete vlastitu šarenicu, obnovljenu i u stilu koji odaberete.',
+    description: 'Fotografirajte svoje oko mobitelom i za 1 do 3 minute vidjet ćete vlastitu šarenicu, obnovljenu i u stilu koji odaberete.',
   },
   switchLabel: 'Jezik',
   /** One decimal, as Croatian writes it (3,7). */
@@ -66,7 +66,7 @@ export const hr: TryCopy = {
     // the first screen's heading: the second part is set in gold
     titleA: 'FOTOGRAFIRAJTE',
     titleB: ' SVOJE OKO.',
-    lead: 'Za minutu ćete ga vidjeti kao umjetničko djelo. Besplatno.',
+    lead: 'Za 1 do 3 minute ćete ga vidjeti kao umjetničko djelo. Besplatno.',
     addTitle: (n: number) => `Dodajte ${n}. oko`,
     addLead: 'Oko vašeg partnera, vašeg djeteta ili vaše drugo oko. Isti koraci kao i prije: napravite nekoliko snimaka, a mi zadržavamo najbolju.',
     takeTurns: 'Fotografirate jedno drugo? Izmjenjujte se: jedno drži mobitel, drugo gleda ravno naprijed. Zatim se zamijenite.',
@@ -322,7 +322,7 @@ export const hr: TryCopy = {
       iris: 'Vaša šarenica',
       slider: 'Usporedite svoju fotografiju s obnovljenom šarenicom',
       valueText: 'fotografija {n} posto',
-      promise: 'Obnovljeno, nikad iznova naslikano: nikad ne mijenjamo boju vaše šarenice niti je zamjenjujemo drugim okom.',
+      promise: 'Nikad ne mijenjamo boju vaše šarenice niti je zamjenjujemo drugim okom.',
       softTip: 'Vaša je fotografija mala, pa njezina polovica djeluje neoštro. Približite se ili koristite zum 2x za oštriju usporedbu.',
     },
   },

@@ -3,7 +3,11 @@
 # which only works if crawlers are allowed to fetch it, so it is not disallowed here.
 # No "Allow: /" line: allow-all is the default, and an Allow placed before the Disallow
 # would let first-match parsers (e.g. Python's urllib.robotparser) into /api/.
+# The two addresses below are the exception: the landing page asks them whether it can take orders and at what price, and a search engine that
+# may not read them shows the page as closed ("opens soon", no price).
 User-agent: *
+Allow: /api/health
+Allow: /api/checkout
 Disallow: /api/
 Disallow: /admin
 

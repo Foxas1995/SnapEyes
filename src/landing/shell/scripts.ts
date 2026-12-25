@@ -99,11 +99,13 @@ export const prefetchScript =
  *  {hit: "landing", lang, market (the decision script's answer, window.__lpShell, as the swap left it), camp}. camp is the campaign code of src/shared/counter.ts capture() written for a browser
  *  without modules: the utm_ parameters of the address as they stand there (utm_source=fb&utm_medium=paid..., at most 60 characters a value; the server turns them into short codes or drops them),
  *  else the code this tab already holds in sessionStorage "snapeyes.c", else ref=<the class of the page the visitor came from>; kept in sessionStorage "snapeyes.c" for the life of the tab
- *  (/try and /order read it there). Nothing else of the address is read (no fbclid), nothing is set as a cookie.
+ *  (/try and /order read it there). The code is kept at once, before the server's answer (2026-12-25): a visitor who pressed the button within the first second reached /try without it,
+ *  and /try, which sees only our own page as the referrer, counted them as "other". Nothing else of the address is read (no fbclid), nothing is set as a cookie.
  *  suites/ts/counter_landing.test.ts runs this very string against capture() over a matrix of addresses, referrers and stored codes. */
 export const counterScript =
-  "(()=>{try{const s=window.__lpShell,K='snapeyes.c';window.__lpApi['/api/health'].then(r=>r.clone().json()).then(h=>{if(h.counter!==true)return;let c,r=document.referrer;try{c=sessionStorage[K]}catch(e){}" +
+  "(()=>{try{const s=window.__lpShell,K='snapeyes.c';let c,r=document.referrer;try{c=sessionStorage[K]}catch(e){}" +
   "c=(location.search.match(/utm_(source|medium|campaign|term|content)=[^&]{0,60}/g)||[]).join('&')||c||'ref='+(r.match(/(facebook|instagram|tiktok|google)[.]/)||[0,r?'other':'direct'])[1];try{sessionStorage[K]=c}catch(e){}" +
+  "window.__lpApi['/api/health'].then(r=>r.clone().json()).then(h=>{if(h.counter!==true)return;" +
   "const go=()=>navigator.sendBeacon('/api/checkout',new Blob([JSON.stringify({hit:'landing',lang:s.l,market:s.m,camp:c})],{type:'application/json'}));" +
   "document.readyState=='complete'?go():addEventListener('load',go)}).catch(e=>e)}catch(e){}})()";
 

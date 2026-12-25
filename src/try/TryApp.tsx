@@ -38,7 +38,8 @@ import { callApi, type CheckoutInfo } from '../order/api';
 import { VISIT } from '../shared/visit';
 import { experimentToken, listFor, noteChanged, noteCheckoutInfo, noteInfoUnavailable, notePreview } from '../shared/pricing';
 import { priceChangedNote } from './priceNote';
-import { count, note as noteCounter, withCamp } from '../shared/counter';
+import { count, note as noteCounter, once, withCamp } from '../shared/counter';
+import { usePriceSeen } from './seen';
 import { track } from '../shared/metaPixel';
 import { noteFeedback } from '../shared/feedback';
 import { readCatalogue } from '../shared/catalogue';
@@ -643,7 +644,7 @@ export const TryApp: React.FC = () => {
    *  the customer cannot pick by eye and neither can a size rule. Measure each and use the best. */
   const onFiles = async (all: File[], source: ShotOrigin = 'gallery') => {
     const files = all.slice(0, GALLERY_MAX);
-    photoAt = Date.now(); count('photo', T.lang, currentMarket(), { cap: capRef.current });       // a photo was chosen or taken (the sample eye never comes through here)
+    photoAt = Date.now(); once('photo', T.lang, currentMarket(), { cap: capRef.current });       // a photo was chosen or taken (the sample eye never comes through here): the first one of the page load
     if (files.length === 1) return onFile(files[0], false, source);
     sampleRef.current = false;
     setError(null); setStep('analyzing'); clearShots();
@@ -686,7 +687,7 @@ export const TryApp: React.FC = () => {
     // the 'photo' step of the counter: the first shot of a set (a retake is not a second photo step). Until 2026-11-26 only the gallery counted it,
     // so a photo taken with the camera button never showed in the funnel, and the result's "took" time was missing for it. It carries how the photo
     // was taken (capRef: the capture input, with the live camera's failure class when it gave way to it)
-    if (!shotsRef.current.length) { photoAt = Date.now(); count('photo', T.lang, currentMarket(), { cap: capRef.current }); }
+    if (!shotsRef.current.length) { photoAt = Date.now(); once('photo', T.lang, currentMarket(), { cap: capRef.current }); }
     sampleRef.current = false;
     setError(null); setShotNote(null);
     const t = targetsOf(analysis);
@@ -742,7 +743,9 @@ export const TryApp: React.FC = () => {
   /** The gold button. Where the live camera is off (CAM_MODE): the capture input, as before. Where it is on: our own camera, which gives way to the capture input by
    *  itself (no error text) when the browser has no camera API (here, still inside the tap) or when it fails (onLiveFail). */
   const nativeCamera = (cap: Cap) => { capRef.current = cap; clearShots(); fileRef.current?.click(); };
+  const noCamera = (why: LiveFail) => once('cam_no', T.lang, currentMarket(), { cap: { how: 'native', lfail: why } });
   const startCamera = () => {
+    once('cam', T.lang, currentMarket());       // the button was pressed: with cam_on and cam_no it says how many leave at the browser's permission question
     if (CAM && !liveFailRef.current && liveSupported(navigator, window.isSecureContext)) {
       // the camera is asked here, inside the tap, before anything is awaited (the view's chunk may still be loading): the permission question keeps the
       // user's gesture, and a refusal comes back while the capture input may still be opened by the page
@@ -753,10 +756,10 @@ export const TryApp: React.FC = () => {
       liveAudioRef.current = AUTO ? openAudio() : null;
       setError(null); setLive(true); return;
     }
-    if (CAM && !liveFailRef.current) { liveFailRef.current = 'unsupported'; setLiveFail('unsupported'); }
+    if (CAM && !liveFailRef.current) { liveFailRef.current = 'unsupported'; setLiveFail('unsupported'); noCamera('unsupported'); }
     nativeCamera(CAM ? { how: 'native', lfail: liveFailRef.current ?? 'unsupported' } : { how: 'native' });
   };
-  const onLiveFail = (why: LiveFail) => { liveFailRef.current = why; setLiveFail(why); setLive(false); nativeCamera({ how: 'native', lfail: why }); };
+  const onLiveFail = (why: LiveFail) => { noCamera(why); liveFailRef.current = why; setLiveFail(why); setLive(false); nativeCamera({ how: 'native', lfail: why }); };
   // the pictures go on at once; the view stays a moment longer with its "Done" (2026-11-26), then closes
   const onLiveFrames = (files: File[], cap: Cap) => { capRef.current = cap; void onFiles(files, 'live'); window.setTimeout(() => setLive(false), LIVE_DONE_MS); };
 
@@ -920,7 +923,7 @@ export const TryApp: React.FC = () => {
     releasePhoto(); sampleRef.current = false;
     setAnalysis(null); setClientCrop(null);
     setStep('result'); setArriving(true); toTop();
-    if (!sample) { count('result', T.lang, currentMarket(), { eyes: list.length, ...(photoAt ? { took: Date.now() - photoAt } : {}) }); photoAt = 0; }       // the restored eye is on screen: the time since the photo is the page's own
+    if (!sample) { once('result', T.lang, currentMarket(), { eyes: list.length, ...(photoAt ? { took: Date.now() - photoAt } : {}) }); photoAt = 0; }       // the restored eye is on screen: the time since the photo is the page's own
     if (!sample && !leadSent) { leadSent = true; track('Lead', { category: 'artwork' }); }       // the Meta pixel: a free preview was shown (nothing about it is sent)
   };
 
@@ -969,6 +972,9 @@ export const TryApp: React.FC = () => {
   useEffect(() => {
     if (buyClosed && !soonRef.current) { soonRef.current = true; count('soon', T.lang, currentMarket(), { eyes: eyes.length, ...(style ? { style } : {}) }); }
   }, [buyClosed, eyes.length, style]);
+  // and that the finished artwork's price was on screen (./seen.ts): real eyes, the e-mail step behind, the preview drawn and this very choice for sale
+  const priced = step === 'result' && !gatedEye && !!art && eyes.length > 0 && eyes.every((e) => !e.sample) && ordering?.open === true && buying.kind === 'normal';
+  usePriceSeen(priced, () => once('seen', T.lang, currentMarket(), { eyes: eyes.length, ...(style ? { style } : {}) }));
   const picker: PickerModel = {
     n: eyes.length, catalog, error: previews.catalogError, onRetryCatalog: previews.retryCatalog, style, selected: selectedTile, changed: previews.changed,
     tilePicture: previews.tilePicture, tileBusy: previews.tileBusy, tileFailed: previews.tileFailed, onRetryTiles: previews.retryTiles, paused: previews.tilesPaused, priceOf,
@@ -1186,7 +1192,7 @@ export const TryApp: React.FC = () => {
             <LiveCamera stream={liveStreamRef.current ?? Promise.reject(new Error('no camera asked'))} hint={T.capture.liveHint}
               darkLine={T.capture.liveDark} burstLine={T.capture.liveBurst(BURST)} countLine={T.capture.liveCount} cancel={T.capture.liveCancel} holdStill={T.capture.liveStill} done={T.capture.liveDone} light={T.capture.liveLight} shutter={T.capture.liveShutter} close={T.buy.close} debug={CAM_TEST}
               auto={AUTO} autoLine={T.capture.liveAuto} whyLines={{ dark: T.capture.liveWhyDark, far: T.capture.liveWhyFar, blur: T.capture.liveWhyBlur }} orTap={T.capture.liveOrTap} audio={liveAudioRef.current}
-              onFrames={onLiveFrames} onFail={onLiveFail} onClose={() => setLive(false)} />
+              onFrames={onLiveFrames} onFail={onLiveFail} onReady={() => once('cam_on', T.lang, currentMarket())} onClose={() => setLive(false)} />
           </Suspense>
         )}
         <input ref={galleryRef} type="file" accept="image/*" multiple className="hidden"
@@ -1254,7 +1260,7 @@ export const TryApp: React.FC = () => {
             {/* whose eye may be photographed (the terms of sale), and where the photo goes */}
             {/* ?cam=1 only: why the live camera gave way on this page (the owner reads it out from his phone's test) */}
             {CAM_TEST && liveFail && <p data-testid="cam-fail" className="text-[10px] text-zinc-400 text-center">cam: {liveFail}</p>}
-            <p data-testid="photo-notice" className="text-[10px] leading-relaxed text-zinc-400 text-center">
+            <p data-testid="photo-notice" className="text-[13px] leading-relaxed text-zinc-400 text-center">
               <LegalParts parts={checkoutLegal(lang).photoNotice} lang={lang} />
             </p>
 
@@ -1497,7 +1503,7 @@ const ShotCollector: React.FC<{
             <span key={`slot-${i}`} className="w-11 h-11 rounded-full border-2 border-dashed border-white/10" aria-hidden />
           ))}
         </div>
-        <p className="text-[11px] text-zinc-400 mt-2">{summary}</p>
+        <p className="text-[13px] text-zinc-400 mt-2">{summary}</p>
       </div>
 
       <div className={`grid gap-3 ${canTakeMore && use ? 'grid-cols-2' : 'grid-cols-1'}`}>

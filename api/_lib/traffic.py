@@ -19,10 +19,11 @@ from . import events as E
 HIT_COLS = ("step", "src", "med", "cmp", "trm", "cnt", "lang", "market", "dev", "br")
 FX_COLS = ("metric", "value", "src", "cmp", "dev", "br")
 FILTERS = ("market", "lang", "dev", "br")
+OWN = "own"          # the owner's own tests: a page opened with ?utm_source=own (the tab keeps the code). They are left out of every count below unless the filter asks for them
 GROUPS = {"src": 2, "cmp": 3, "trm": 4, "cnt": 5}          # how many of src, med, cmp, trm, cnt a row of the sources page is keyed by
-PAGE_STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift", "mail", "later", "back")     # mail, later, back: api/_lib/lead.py; soft_*: a soft photo offered and gone on with (src/try/soft.ts)
+PAGE_STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift", "mail", "later", "back", "cam", "cam_on", "cam_no", "seen", "gift_go")     # mail, later, back: api/_lib/lead.py; soft_*: a soft photo offered and gone on with (src/try/soft.ts)
 SERVER_STEPS = ("an", "anok", "en", "rs", "sv", "co", "pd", "help")
-FUNNEL = ("landing", "try", "photo", "result", "buy", "order")      # the page steps in the order a visit meets them (soon is a branch of buy)
+FUNNEL = ("landing", "try", "photo", "result", "seen", "buy", "order")      # the page steps in the order a visit meets them (soon is a branch of buy)
 PHOTO_METRICS = ("an_verdict", "an_res", "an_ori", "an_iris", "an_source", "an_how", "an_lm", "an_lres", "an_zoom", "an_torch", "an_lfail", "an_dark", "an_zv", "en_cls", "en_pupil", "en_gate", "en_reason", "set_eyes", "sv_style")
 WHY_METRICS = ("an_verdict", "an_block", "an_lock", "en_gate", "en_reason", "en_retry", "en_qa", "set_gate", "set_retake", "err_ep", "err_cls", "err_reason", "req")
 MS_WHAT = ("analyze", "enhance", "compose")
@@ -59,10 +60,20 @@ def hit_rows(agg, f=None):
         if c is None:
             other += _int(n)
             continue
-        if any(f.get(k) and c[k] != f[k] for k in FILTERS + ("src", "cmp")):
+        if any(f.get(k) and c[k] != f[k] for k in FILTERS + ("src", "cmp")) or (c["src"] == OWN and f.get("src") != OWN):
             continue
         rows.append((c, _int(n)))
     return rows, other
+
+
+def own_steps(agg, f=None):
+    """{step: n} of the owner's own tests under the same filters: what hit_rows leaves out."""
+    out = {}
+    if (f or {}).get("src") not in (None, OWN):
+        return out
+    for c, n in hit_rows(agg, {**(f or {}), "src": OWN})[0]:
+        out[c["step"]] = out.get(c["step"], 0) + n
+    return out
 
 
 def available(agg):
@@ -97,7 +108,7 @@ def sources_report(agg, f, group):
         totals[c["step"]] = totals.get(c["step"], 0) + n
     out = [{"key": dict(zip(("src", "med", "cmp", "trm", "cnt"), k)), "steps": s} for k, s in by.items()]
     out.sort(key=lambda r: (-(r["steps"].get("landing", 0) + r["steps"].get("try", 0)), -sum(r["steps"].values()), str(r["key"])))
-    return {"rows": out, "totals": totals, "other": other}
+    return {"rows": out, "totals": totals, "other": other, "own": own_steps(agg, f)}
 
 
 def order_key(camp, group):
@@ -183,7 +194,7 @@ def funnel_report(agg, f):
         p = key.split("|")
         if len(p) == 2:
             cc.setdefault(p[0], {})[p[1]] = _int(n)
-    return {"steps": steps, "by_dev": by_dev, "by_br": by_br, "ttp": ttp, "cc": cc, "other": other}
+    return {"steps": steps, "by_dev": by_dev, "by_br": by_br, "ttp": ttp, "cc": cc, "other": other, "own": own_steps(agg, f)}
 
 
 def fx_rows(agg, f=None, metrics=None):
@@ -194,7 +205,7 @@ def fx_rows(agg, f=None, metrics=None):
         c = _split(key, FX_COLS)
         if c is None or (metrics and c["metric"] not in metrics):
             continue
-        if any(f.get(k) and c[k] != f[k] for k in ("src", "cmp", "dev", "br")):
+        if any(f.get(k) and c[k] != f[k] for k in ("src", "cmp", "dev", "br")) or (c["src"] == OWN and f.get("src") != OWN):
             continue
         rows.append((c, _int(n)))
     return rows

@@ -128,8 +128,8 @@ export const CompareSlider: React.FC<Props> = ({ before, after, beforeLabel = T.
         className="absolute inset-0 w-full h-full object-cover pointer-events-none"
         style={{ ...NO_SAVE_IMG_STYLE, clipPath: `inset(0 0 0 ${pos}%)` }}
       />
-      <span className="absolute top-3 left-3 text-[10px] font-bold tracking-widest uppercase bg-black/70 px-2.5 py-1 rounded-full text-zinc-200">{beforeLabel}</span>
-      <span className="absolute top-3 right-3 text-[10px] font-bold tracking-widest uppercase bg-black/70 px-2.5 py-1 rounded-full text-gold">{afterLabel}</span>
+      <span className="absolute top-3 left-3 text-[12px] font-bold tracking-widest uppercase bg-black/70 px-2.5 py-1 rounded-full text-zinc-200">{beforeLabel}</span>
+      <span className="absolute top-3 right-3 text-[12px] font-bold tracking-widest uppercase bg-black/70 px-2.5 py-1 rounded-full text-gold">{afterLabel}</span>
       {/* the cut: one pixel of gold with the soft glow the tokens allow (never above .28) */}
       <div className="absolute top-0 bottom-0 w-px bg-gold shadow-[0_0_16px_0_rgb(var(--gold-rgb)/0.28)]" style={{ left: `${pos}%` }}>
         <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full gold-knob flex items-center justify-center border-2 border-white shadow-lg">

@@ -35,7 +35,17 @@ export function campaign(): string {
 export const withCamp = <T extends object>(body: T): T => ({ ...body, camp: campaign() });
 
 /** One step reached: hit is the step, lang and market are the page's, extra is what the step adds. */
-export function count(hit: 'try' | 'photo' | 'result' | 'soon' | 'buy' | 'order' | 'soft_offer' | 'soft_go' | 'gift' | 'mail' | 'later' | 'back', lang: string, market: string, extra?: object): void {
+export type Hit = 'try' | 'photo' | 'result' | 'soon' | 'buy' | 'order' | 'soft_offer' | 'soft_go' | 'gift' | 'mail' | 'later' | 'back' | 'cam' | 'cam_on' | 'cam_no' | 'seen' | 'gift_go';
+export function count(hit: Hit, lang: string, market: string, extra?: object): void {
   const body = JSON.stringify(withCamp({ hit, lang, market, ...extra }));
   void asked.then((on) => on && navigator.sendBeacon('/api/checkout', new Blob([body], { type: 'application/json' })));
+}
+
+const done = new Set<Hit>();
+
+/** The same, once per page load however often it is reached: a visitor who takes five photos or adds a second eye is still one visitor (2026-12-25). */
+export function once(hit: Hit, lang: string, market: string, extra?: object): void {
+  if (done.has(hit)) return;
+  done.add(hit);
+  count(hit, lang, market, extra);
 }

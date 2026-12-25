@@ -7,7 +7,7 @@
 import { useCopy } from './copy/useCopy';
 import { Icon, type IconName } from './Icons';
 
-/** The icon of each promise (trust.items, in order): no repainting, examples labelled as examples, nothing hidden, no rush. */
+/** The icon of each promise (trust.items, in order): the eye stays the customer's, examples are not shown as customers, nothing hidden, no rush. */
 const PROMISE_ICONS: readonly IconName[] = ['pen', 'tag', 'noEye', 'hourglass'];
 
 export function Never() {

@@ -185,6 +185,19 @@ check("the CSV the page makes of the rows is checked in the page tests; here the
 row = ops.order_row(f"{day6}-aaaaaaaa")
 check("the order row names the source (camp) and the Orders page can filter by it", row["camp"] == "fb|paid|se-p0-test|lt-a1-eye|a1-lt-s1" and ops.order_row(f"{day6}-11111111")["camp"] is None, row.get("camp"))
 
+# the owner's own tests (2026-12-25): a page opened with ?utm_source=own is counted, under its own name, and stays out of every total
+before = act("sources", days=30), act("funnel", days=30), act("photos", days=30)
+for s_ in ("landing", "try", "try", "result"):
+    put_event(ev("hit", 0, 5, step=s_, src="own", lang="lt", market="lt", dev="ios", br="safari"))
+put_event(ev("analyze", 0, 4, ok=True, verdict="good", src="own", locked=True, dev="ios", br="safari"))
+ops._ROLLUPS.clear()
+ops._DAYCACHE.clear()
+after = act("sources", days=30), act("funnel", days=30), act("photos", days=30)
+check("the owner's own tests are named apart and change no total, no row and no photo class", after[0]["totals"] == before[0]["totals"] and after[0]["rows"] == before[0]["rows"] and after[1]["steps"] == before[1]["steps"]
+      and after[1]["by_br"] == before[1]["by_br"] and after[2]["fx"] == before[2]["fx"] and before[0]["own"] == {} and after[0]["own"].get("try") == 2 == after[1]["own"].get("try") and after[0]["own"].get("landing") == 1, (before[0]["own"], after[0]["own"], after[1]["own"]))
+only = act("funnel", days=30, src="own")
+check("and they can still be looked at by asking for their source", only["steps"].get("try") == 2 and only["steps"].get("result") == 1 and only["steps"].get("landing") == 1, only["steps"])
+
 # ============================================================================================ 3. Piltuvas
 section("3. Piltuvas")
 f = act("funnel", days=30)

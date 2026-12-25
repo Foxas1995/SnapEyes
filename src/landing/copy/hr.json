@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SnapEyes: vaša prava šarenica kao umjetničko djelo",
-    "description": "Fotografirajte jedno oko mobitelom i pogledajte svoju šarenicu kao umjetničko djelo: obnovljenu, nikad iznova naslikanu. Besplatni pregled s vodenim žigom, a zatim digitalna datoteka koju možete tiskati bilo gdje.",
+    "description": "Fotografirajte jedno oko mobitelom i pogledajte svoju šarenicu kao umjetničko djelo, u njezinoj vlastitoj boji i uzorku. Besplatni pregled s vodenim žigom, a zatim digitalna datoteka koju možete tiskati bilo gdje.",
     "shareDescription": "Fotografirajte jedno oko mobitelom i pogledajte svoju šarenicu kao umjetničko djelo. Pregled s vodenim žigom je besplatan.",
     "locale": "hr_HR"
   },
@@ -46,7 +46,7 @@
     "lead": "Fotografija vašeg oka snimljena mobitelom, obnovljena i oblikovana u stilu koji odaberete.",
     "micro": [
       "Besplatni pregled s vodenim žigom",
-      "Za otprilike minutu",
+      "Za 1 do 3 minute",
       "Bez registracije"
     ],
     "fromPrice": "Digitalna datoteka od {from}",
@@ -61,7 +61,7 @@
   "reveal": {
     "eyebrow": "Prije i poslije",
     "title": "Lijevo fotografija. Desno šarenica.",
-    "intro": "Obnovljena, nikad iznova naslikana: boja i uzorak ostaju vaši.",
+    "intro": "Boja i uzorak dolaze s vaše fotografije. Najfinija vlakna obnavljamo.",
     "hint": "Povucite za usporedbu",
     "sliderLabel": "Usporedite fotografiju s mobitela i obnovljenu šarenicu",
     "valueText": "fotografija {n} posto",
@@ -406,6 +406,7 @@
     "wallOnAria": "Prikažite {name} na zidu",
     "wallOffAria": "Prikažite {name} ravno",
     "wallFile": "Cijena se odnosi na digitalnu datoteku. Tisak nije dio vaše narudžbe.",
+    "wallFilePrints": "Cijena se odnosi na digitalnu datoteku. Otisak možete naručiti kad dobijete datoteku.",
     "comboTitle": "Više očiju na jednoj slici: od 2 do {max}",
     "comboBody": "Vaše oči i oči ljudi koje volite. Svako dodatno oko košta {price}.",
     "soonTag": "Uskoro",
@@ -491,8 +492,8 @@
   },
   "closeups": {
     "eyebrow": "Pogledajte izbliza",
-    "title": "Izrezano izravno iz datoteke",
-    "intro": "Pravi dio datoteke, bez uvećavanja.",
+    "title": "Datoteka i otisak izbliza",
+    "intro": "Šarenica je izrezana izravno iz datoteke, bez uvećavanja.",
     "badge": "Stvarna veličina",
     "fibreTitle": "Naše vlastito oko",
     "fibreAlt": "Krupni plan naše vlastite obnovljene šarenice, izrezan iz datoteke od 4096 px: radijalna vlakna, zlatna kolareta i rub zjenice.",
@@ -505,7 +506,7 @@
     "eyebrow": "Što nikad ne radimo",
     "title": "Mala obećanja, održana",
     "items": [
-      "Ne slikamo vašu šarenicu iznova",
+      "Ne zamjenjujemo vašu šarenicu drugom",
       "Ne predstavljamo primjere kao kupce",
       "Ne skrivamo kako slike nastaju",
       "Ne požurujemo vas lažnom hitnošću"
@@ -562,7 +563,7 @@
       {
         "id": "look",
         "q": "Hoće li moj otisak izgledati kao na slikama?",
-        "a": "Slike prostorija, ruku i otisaka vizualizacije su toga kako datoteka može izgledati kad se otisne, a ne fotografije. Pravi otisak razlikuje se ovisno o tiskari, materijalu i svjetlu u vašoj prostoriji, kao što se i zaslon razlikuje od zida, a njegove se boje mogu razlikovati od onih na vašem zaslonu. Veličine na slikama služe kao ilustracija, a neki stilovi s tih slika bit će dostupni tek uskoro. Zatražite od tiskare probni otisak ili uzorak."
+        "a": "Slike prostorija, ruku i otisaka vizualizacije su toga kako datoteka može izgledati kad se otisne, a ne fotografije. Pravi otisak razlikuje se ovisno o tiskari, materijalu i svjetlu u vašoj prostoriji, kao što se i zaslon razlikuje od zida, a njegove se boje mogu razlikovati od onih na vašem zaslonu. Veličine na slikama služe kao ilustracija. Zatražite od tiskare probni otisak ili uzorak."
       },
       {
         "id": "how",
@@ -603,8 +604,8 @@
       {
         "id": "time",
         "q": "Koliko to traje?",
-        "a": "Besplatni pregled traje otprilike minutu. Kad se naručivanje otvori, datoteka se izrađuje u punoj rezoluciji nakon što je odobrite, obično za nekoliko minuta, a najkasnije u roku od {hours} sati.",
-        "aOpen": "Besplatni pregled traje otprilike minutu. Nakon plaćanja datoteka se izrađuje u punoj rezoluciji, obično za nekoliko minuta, a najkasnije u roku od {hours} sati."
+        "a": "Besplatni pregled traje 1 do 3 minute. Kad se naručivanje otvori, datoteka se izrađuje u punoj rezoluciji nakon što je odobrite, obično za nekoliko minuta, a najkasnije u roku od {hours} sati.",
+        "aOpen": "Besplatni pregled traje 1 do 3 minute. Nakon plaćanja datoteka se izrađuje u punoj rezoluciji, obično za nekoliko minuta, a najkasnije u roku od {hours} sati."
       },
       {
         "id": "photo",
@@ -616,7 +617,7 @@
         "q": "Kada mogu naručiti?",
         "a": "Naručivanje se otvara uskoro. Do tada je dostupan besplatni pregled. Za narudžbu vam je potrebna samo adresa e-pošte.",
         "qOpen": "Kako naručiti?",
-        "aOpen": "Odmah nakon besplatnog pregleda, na istoj stranici: odaberite stil, označite polje o digitalnoj datoteci i nastavite na Stripeovu stranicu za plaćanje, gdje plaćate. Stranica vaše narudžbe otvara se odmah, a poveznica na nju stiže e-poštom. Potrebna vam je samo adresa e-pošte."
+        "aOpen": "Odmah nakon besplatnog pregleda, na istoj stranici: odaberite stil i nastavite na Stripeovu stranicu za plaćanje, gdje plaćate. Stranica vaše narudžbe otvara se odmah, a poveznica na nju stiže e-poštom. Potrebna vam je samo adresa e-pošte."
       },
       {
         "id": "pets",
@@ -633,7 +634,7 @@
   },
   "final": {
     "title": "Pogledajte svoju šarenicu",
-    "body": "Potrebni su vam samo mobitel, dobro svjetlo i otprilike minuta.",
+    "body": "Potrebni su vam samo mobitel, dobro svjetlo i 1 do 3 minute.",
     "imageAlt": "Tamna radna soba u sumrak, s našom vlastitom šarenicom na akrilnom staklu na zidu."
   },
   "footer": {

@@ -42,7 +42,7 @@ export const et: TryCopy = {
   lang: 'et',
   meta: {
     title: 'SnapEyes Studio: iirisekunst sinu silmafotost',
-    description: 'Pildista oma silma telefoniga ja umbes minuti pärast näed oma iirist, taastatuna ja sinu valitud stiilis.',
+    description: 'Pildista oma silma telefoniga ja 1-3 minuti pärast näed oma iirist, taastatuna ja sinu valitud stiilis.',
   },
   switchLabel: 'Keel',
   /** One decimal, as Estonian writes it (3,7). */
@@ -68,7 +68,7 @@ export const et: TryCopy = {
     // the first screen's heading: the second part is set in gold
     titleA: 'PILDISTA',
     titleB: ' OMA SILMA.',
-    lead: 'Minuti pärast näed seda kunstiteosena. Tasuta.',
+    lead: '1-3 minuti pärast näed seda kunstiteosena. Tasuta.',
     addTitle: (n: number) => `Lisa silm ${n}`,
     addLead: 'Sinu partner, sinu laps või sinu teine silm. Samad sammud mis enne: tee paar võtet ja me jätame alles parima.',
     takeTurns: 'Pildistate teineteist? Tehke seda kordamööda: üks hoiab telefoni, teine vaatab otse ette. Siis vahetage.',
@@ -326,7 +326,7 @@ export const et: TryCopy = {
       iris: 'Sinu iiris',
       slider: 'Võrdle oma fotot oma taastatud iirisega',
       valueText: 'foto {n} protsenti',
-      promise: 'Taastatud, mitte kunagi üle maalitud: me ei värvi sinu iirist kunagi ümber ega vaheta seda teise silma vastu.',
+      promise: 'Me ei värvi sinu iirist kunagi ümber ega vaheta seda teise silma vastu.',
       softTip: 'Sinu foto on väike, seega paistab selle pool pehme. Tule lähemale või kasuta 2x suurendust, et võrdlus oleks teravam.',
     },
   },

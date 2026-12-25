@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SnapEyes: jūsu īstā varavīksnene kā mākslas darbs",
-    "description": "Nofotografējiet vienu aci ar telefonu un ieraugiet savu varavīksneni kā mākslas darbu: atjaunotu, nekad nepārzīmētu. Bezmaksas priekšskatījums ar ūdenszīmi, pēc tam digitāls fails, ko varat izdrukāt jebkur.",
+    "description": "Nofotografējiet vienu aci ar telefonu un ieraugiet savu varavīksneni kā mākslas darbu, tās pašas krāsā un rakstā. Bezmaksas priekšskatījums ar ūdenszīmi, pēc tam digitāls fails, ko varat izdrukāt jebkur.",
     "shareDescription": "Nofotografējiet vienu aci ar telefonu un ieraugiet savu varavīksneni kā mākslas darbu. Priekšskatījums ar ūdenszīmi ir bez maksas.",
     "locale": "lv_LV"
   },
@@ -46,7 +46,7 @@
     "lead": "Ar telefonu uzņemta jūsu acs fotogrāfija, atjaunota un ietērpta jūsu izvēlētajā stilā.",
     "micro": [
       "Bezmaksas priekšskatījums ar ūdenszīmi",
-      "Apmēram minūtes laikā",
+      "1-3 minūtēs",
       "Bez reģistrācijas"
     ],
     "fromPrice": "Digitālais fails no {from}",
@@ -61,7 +61,7 @@
   "reveal": {
     "eyebrow": "Pirms un pēc",
     "title": "Pa kreisi fotogrāfija. Pa labi varavīksnene.",
-    "intro": "Atjaunota, nekad nepārzīmēta: krāsa un raksts paliek jūsu.",
+    "intro": "Krāsa un raksts nāk no jūsu fotogrāfijas. Vissmalkākās šķiedras atjaunojam.",
     "hint": "Velciet, lai salīdzinātu",
     "sliderLabel": "Salīdziniet telefona fotogrāfiju un atjaunoto varavīksneni",
     "valueText": "fotogrāfija {n} procenti",
@@ -406,6 +406,7 @@
     "wallOnAria": "Rādīt {name} uz sienas",
     "wallOffAria": "Rādīt {name} plakanā skatā",
     "wallFile": "Cena ir par digitālo failu. Druka nav jūsu pasūtījuma daļa.",
+    "wallFilePrints": "Cena ir par digitālo failu. Izdruku varēsiet pasūtīt, kad saņemsiet failu.",
     "comboTitle": "No divām līdz {max} acīm vienā mākslas darbā",
     "comboBody": "Jūsu un jūsu mīļo cilvēku acis. Katra nākamā acs maksā papildus {price}.",
     "soonTag": "Drīzumā",
@@ -491,8 +492,8 @@
   },
   "closeups": {
     "eyebrow": "Paskatieties tuvāk",
-    "title": "Izgriezts tieši no faila",
-    "intro": "Īsts faila fragments, bez palielinājuma.",
+    "title": "Fails un izdruka tuvplānā",
+    "intro": "Varavīksnene izgriezta tieši no faila, bez palielinājuma.",
     "badge": "Faktiskais izmērs",
     "fibreTitle": "Mūsu pašu acs",
     "fibreAlt": "Mūsu pašu atjaunotās varavīksnenes tuvplāns, izgriezts no 4096 px faila: radiālas šķiedras, zeltaina kolarete un zīlītes mala.",
@@ -505,7 +506,7 @@
     "eyebrow": "Ko mēs nekad nedarām",
     "title": "Mazi solījumi, ko turam",
     "items": [
-      "Nepārzīmējam jūsu varavīksneni",
+      "Neaizstājam jūsu varavīksneni ar citu",
       "Neuzdodam piemērus par klientiem",
       "Neslēpjam, kā attēli top",
       "Nesteidzinām jūs ar viltus steigu"
@@ -562,7 +563,7 @@
       {
         "id": "look",
         "q": "Vai mana izdruka izskatīsies kā attēlos?",
-        "a": "Telpu, roku un izdruku attēli ir vizualizācijas, kas rāda, kā fails var izskatīties izdrukāts, nevis fotogrāfijas. Īsta izdruka atšķiras atkarībā no tipogrāfijas, materiāla un gaismas jūsu telpā, tāpat kā ekrāns atšķiras no sienas, un tās krāsas var atšķirties no jūsu ekrāna. Izmēri attēlos ir ilustratīvi, un daži stili tajos būs pieejami drīzumā. Palūdziet tipogrāfijai izmēģinājuma izdruku vai paraugu."
+        "a": "Telpu, roku un izdruku attēli ir vizualizācijas, kas rāda, kā fails var izskatīties izdrukāts, nevis fotogrāfijas. Īsta izdruka atšķiras atkarībā no tipogrāfijas, materiāla un gaismas jūsu telpā, tāpat kā ekrāns atšķiras no sienas, un tās krāsas var atšķirties no jūsu ekrāna. Izmēri attēlos ir ilustratīvi. Palūdziet tipogrāfijai izmēģinājuma izdruku vai paraugu."
       },
       {
         "id": "how",
@@ -603,8 +604,8 @@
       {
         "id": "time",
         "q": "Cik ilgu laiku tas aizņem?",
-        "a": "Bezmaksas priekšskatījums aizņem apmēram minūti. Kad pasūtījumus sāksim pieņemt, jūsu fails tiks veidots pilnā izšķirtspējā pēc tam, kad to apstiprināsiet, parasti dažu minūšu laikā un vēlākais {hours} stundu laikā.",
-        "aOpen": "Bezmaksas priekšskatījums aizņem apmēram minūti. Pēc samaksas jūsu fails tiek veidots pilnā izšķirtspējā, parasti dažu minūšu laikā un vēlākais {hours} stundu laikā."
+        "a": "Bezmaksas priekšskatījums aizņem 1-3 minūtes. Kad pasūtījumus sāksim pieņemt, jūsu fails tiks veidots pilnā izšķirtspējā pēc tam, kad to apstiprināsiet, parasti dažu minūšu laikā un vēlākais {hours} stundu laikā.",
+        "aOpen": "Bezmaksas priekšskatījums aizņem 1-3 minūtes. Pēc samaksas jūsu fails tiek veidots pilnā izšķirtspējā, parasti dažu minūšu laikā un vēlākais {hours} stundu laikā."
       },
       {
         "id": "photo",
@@ -616,7 +617,7 @@
         "q": "Kad varu pasūtīt?",
         "a": "Pasūtījumus sāksim pieņemt drīz. Līdz tam ir pieejams bezmaksas priekšskatījums. Lai pasūtītu, jums vajag tikai e-pasta adresi.",
         "qOpen": "Kā pasūtīt?",
-        "aOpen": "Uzreiz pēc bezmaksas priekšskatījuma, tajā pašā lapā: izvēlieties stilu, atzīmējiet rūtiņu par digitālo failu un turpiniet uz Stripe maksājuma lapu, kur samaksājat. Jūsu pasūtījuma lapa atveras uzreiz, un tās saite atnāk e-pastā. Jums vajag tikai e-pasta adresi."
+        "aOpen": "Uzreiz pēc bezmaksas priekšskatījuma, tajā pašā lapā: izvēlieties stilu un turpiniet uz Stripe maksājuma lapu, kur samaksājat. Jūsu pasūtījuma lapa atveras uzreiz, un tās saite atnāk e-pastā. Jums vajag tikai e-pasta adresi."
       },
       {
         "id": "pets",
@@ -633,7 +634,7 @@
   },
   "final": {
     "title": "Ieraugiet savu varavīksneni",
-    "body": "Vajag tikai telefonu, labu gaismu un apmēram minūti.",
+    "body": "Vajag tikai telefonu, labu gaismu un 1-3 minūtes.",
     "imageAlt": "Tumšs kabinets krēslā, pie sienas mūsu pašu varavīksnene aiz akrila stikla."
   },
   "footer": {

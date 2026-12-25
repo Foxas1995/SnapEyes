@@ -5,6 +5,8 @@ import { tileState } from './tileState';
 import { artPicture, tileCopy, tileKey, tileSizes, wallPicture, type EyeId, type GalleryGroup, type GalleryTile } from './gallery';
 import type { LandingPricesState } from './prices';
 import { Picture, PriceGate, type PictureAsset } from './ui';
+import { usePrintsOffered } from './ordering';
+import { useMarket } from '../shared/useMarket';
 
 function WallIcon() {
   return (
@@ -74,6 +76,7 @@ export function StyleTile({ tile, group, eye, wallOn, wallAsked, onWall, prices,
   // src/landing/tileStyle.ts); else the tile says Soon and prints no price. The name is the registry's.
   const state = tileState(tile.id, sale);
   const forSale = state.sale === 'sale';
+  const prints = usePrintsOffered(useMarket());
   const key = tileKey(group, tile);
   const { n: name, d: desc } = tileCopy(c, tile);
   const wide = group === 'two' || group === 'family';
@@ -164,7 +167,7 @@ export function StyleTile({ tile, group, eye, wallOn, wallAsked, onWall, prices,
         </div>
         {/* a price next to a picture of a printed piece says what the price is for (the wall view only; the flat artwork is the file); a tile with no price (it says Soon) has
             nothing to explain (release review H-m8) */}
-        {on && forSale && <p className="lp-file">{t('styles.wallFile')}</p>}
+        {on && forSale && <p className="lp-file">{t(prints ? 'styles.wallFilePrints' : 'styles.wallFile')}</p>}
       </figcaption>
     </figure>
   );

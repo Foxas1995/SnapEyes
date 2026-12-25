@@ -131,9 +131,9 @@ const Tile: React.FC<{ t: ServerTile; m: PickerModel; allSoon: boolean; eyes: Ca
               <span className="sr-only">{T.picker.tileMaking(t.name)}</span>
             </>
           )}
-          {failed && <span className="absolute inset-0 flex items-center justify-center px-2 text-center text-[11px] text-zinc-300 bg-white/5">{T.picker.tileFailed}</span>}
+          {failed && <span className="absolute inset-0 flex items-center justify-center px-2 text-center text-[13px] text-zinc-300 bg-white/5">{T.picker.tileFailed}</span>}
           {pick && (
-            <span data-testid="recommended" className="absolute top-1.5 left-1.5 rounded-full bg-gold text-black text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">{T.picker.recommended}</span>
+            <span data-testid="recommended" className="absolute top-1.5 left-1.5 rounded-full bg-gold text-black text-[12px] font-bold uppercase tracking-wider px-2 py-0.5">{T.picker.recommended}</span>
           )}
         </span>
         <span className="block px-2 py-1.5">
@@ -141,17 +141,17 @@ const Tile: React.FC<{ t: ServerTile; m: PickerModel; allSoon: boolean; eyes: Ca
             <span className="text-xs font-bold text-zinc-100 min-w-0 break-words leading-tight">{t.name}</span>
             {price && <span data-testid="tile-price" className="shrink-0 text-xs font-semibold text-gold-light whitespace-nowrap">{price}</span>}
             {!allSoon && isSoon(t) && (
-              <span data-testid="soon" className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-amber-200 border border-amber-400/40 rounded-full px-1.5 py-px">{T.picker.soon}</span>
+              <span data-testid="soon" className="shrink-0 text-[12px] font-bold uppercase tracking-wider text-amber-200 border border-amber-400/40 rounded-full px-1.5 py-px">{T.picker.soon}</span>
             )}
           </span>
-          {line && <span data-testid="style-line" className="block text-[11px] text-zinc-400 mt-0.5">{line}</span>}
-          {reason && <span data-testid="reason" className="block text-[11px] text-zinc-300 mt-0.5">{reason}</span>}
+          {line && <span data-testid="style-line" className="block text-[13px] text-zinc-400 mt-0.5">{line}</span>}
+          {reason && <span data-testid="reason" className="block text-[13px] text-zinc-300 mt-0.5">{reason}</span>}
         </span>
       </button>
       {failed && (
         <div className="px-2 pb-2">
           <button type="button" data-testid="tile-retry" onClick={m.onRetryTiles}
-            className="min-h-[36px] px-2.5 rounded-lg border border-white/20 bg-white/10 text-[11px] font-semibold text-zinc-100 flex items-center gap-1.5">
+            className="min-h-[36px] px-2.5 rounded-lg border border-white/20 bg-white/10 text-[13px] font-semibold text-zinc-100 flex items-center gap-1.5">
             <RefreshCcw className="w-3 h-3" /> {T.result.retry}
           </button>
         </div>
@@ -161,7 +161,7 @@ const Tile: React.FC<{ t: ServerTile; m: PickerModel; allSoon: boolean; eyes: Ca
           {looks.map((l) => (
             <button key={l.code} type="button" aria-pressed={selected && m.look === l.code} data-testid={`look-${l.code}`}
               onClick={() => { m.onLook(l.code); m.onStyle(t.id); }}
-              className={`min-h-[36px] px-2.5 rounded-lg border text-[11px] font-semibold ${selected && m.look === l.code ? 'border-gold bg-gold/10 text-gold' : 'border-white/15 bg-white/5 text-zinc-200'}`}>
+              className={`min-h-[36px] px-2.5 rounded-lg border text-[13px] font-semibold ${selected && m.look === l.code ? 'border-gold bg-gold/10 text-gold' : 'border-white/15 bg-white/5 text-zinc-200'}`}>
               {lookName(l.code)}{l.soon && !allSoon ? ` · ${T.picker.soon}` : ''}
             </button>
           ))}

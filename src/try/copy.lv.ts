@@ -41,7 +41,7 @@ export const lv: TryCopy = {
   lang: 'lv',
   meta: {
     title: 'SnapEyes Studio - Varavīksnenes māksla no jūsu acs fotogrāfijas',
-    description: 'Nofotografējiet savu aci ar telefonu un apmēram minūtes laikā ieraugiet savu varavīksneni, atjaunotu un jūsu izvēlētajā stilā.',
+    description: 'Nofotografējiet savu aci ar telefonu un 1-3 minūšu laikā ieraugiet savu varavīksneni, atjaunotu un jūsu izvēlētajā stilā.',
   },
   switchLabel: 'Valoda',
   /** One decimal, as Latvian writes it (3,7). */
@@ -67,7 +67,7 @@ export const lv: TryCopy = {
     // the first screen's heading: the second part is set in gold
     titleA: 'NOFOTOGRAFĒJIET',
     titleB: ' SAVU ACI.',
-    lead: 'Pēc minūtes redzēsiet to kā mākslas darbu. Bez maksas.',
+    lead: 'Pēc 1-3 minūtēm redzēsiet to kā mākslas darbu. Bez maksas.',
     addTitle: (n: number) => `Pievienojiet ${n}. aci`,
     addLead: 'Jūsu partnera, jūsu bērna vai jūsu otra acs. Tie paši soļi kā iepriekš: uzņemiet dažus kadrus, un mēs paturēsim labāko.',
     takeTurns: 'Fotografējat viens otru? Mainieties: viens tur telefonu, otrs skatās taisni uz priekšu. Pēc tam samainieties.',
@@ -324,7 +324,7 @@ export const lv: TryCopy = {
       iris: 'Jūsu varavīksnene',
       slider: 'Salīdziniet savu fotogrāfiju ar atjaunoto varavīksneni',
       valueText: 'fotogrāfija {n} procenti',
-      promise: 'Atjaunota, nekad nepārzīmēta: mēs nekad nepārkrāsojam jūsu varavīksneni un neaizstājam to ar citu aci.',
+      promise: 'Mēs nekad nepārkrāsojam jūsu varavīksneni un neaizstājam to ar citu aci.',
       softTip: 'Jūsu fotogrāfija ir maza, tāpēc tās puse izskatās neasa. Pieejiet tuvāk vai izmantojiet 2x tuvinājumu, lai salīdzinājums būtu asāks.',
     },
   },

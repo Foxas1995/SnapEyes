@@ -21,8 +21,8 @@ export function emptyWords(n = 1): WordsModel {
 }
 
 const INPUT = 'w-full bg-white/5 border border-white/15 rounded-lg px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-gold aria-[invalid=true]:border-rose-400/70';
-const LABEL = 'block text-[11px] font-semibold text-zinc-300 mb-1';
-const BAD = 'text-[11px] text-rose-200 mt-1';
+const LABEL = 'block text-[13px] font-semibold text-zinc-300 mb-1';
+const BAD = 'text-[13px] text-rose-200 mt-1';
 
 /** The sentence for a problem of the words (the form shows it under the field it belongs to). */
 export function problemText(p: NameProblem): string {
@@ -53,7 +53,7 @@ export const Words: React.FC<{ model: WordsModel }> = ({ model: w }) => {
   }
   return (
     <fieldset data-testid="words" className="mt-4 border-0 p-0 m-0 min-w-0">
-      <legend className="text-[10px] uppercase tracking-widest text-zinc-300 mb-1.5 p-0">{T.picker.names.title}</legend>
+      <legend className="text-[12px] uppercase tracking-widest text-zinc-300 mb-1.5 p-0">{T.picker.names.title}</legend>
       <div className={`grid gap-2 ${total > 1 ? 'sm:grid-cols-2' : ''}`}>
         {w.names.map((v, i) => {
           const id = `name-${i + 1}`;

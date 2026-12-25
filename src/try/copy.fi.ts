@@ -38,7 +38,7 @@ export const fi: TryCopy = {
   lang: 'fi',
   meta: {
     title: 'SnapEyes Studio: iiristaidetta silmäsi kuvasta',
-    description: 'Ota puhelimella kuva silmästäsi ja näe noin minuutissa oma iiriksesi entisöitynä ja valitsemassasi tyylissä.',
+    description: 'Ota puhelimella kuva silmästäsi ja näe 1-3 minuutissa oma iiriksesi entisöitynä ja valitsemassasi tyylissä.',
   },
   switchLabel: 'Kieli',
   /** One decimal, as Finnish writes it (3,7). */
@@ -64,7 +64,7 @@ export const fi: TryCopy = {
     // the first screen's heading: the second part is set in gold
     titleA: 'KUVAA',
     titleB: ' SILMÄSI.',
-    lead: 'Minuutin päästä näet sen taideteoksena. Ilmaiseksi.',
+    lead: '1-3 minuutin päästä näet sen taideteoksena. Ilmaiseksi.',
     addTitle: (n: number) => `Lisää silmä ${n}`,
     addLead: 'Kumppanisi, lapsesi tai toinen silmäsi. Samat vaiheet kuin äsken: ota muutama otos, niin säilytämme parhaan.',
     takeTurns: 'Kuvaatteko toisianne? Vuorotelkaa: toinen pitää puhelinta, toinen katsoo suoraan eteenpäin. Vaihtakaa sitten.',
@@ -319,7 +319,7 @@ export const fi: TryCopy = {
       iris: 'Iiriksesi',
       slider: 'Vertaa kuvaasi entisöityyn iirikseesi',
       valueText: 'kuvaa {n} prosenttia',
-      promise: 'Entisöity, ei koskaan uudelleen maalattu: emme koskaan väritä iiristäsi uudelleen emmekä vaihda sitä toiseen silmään.',
+      promise: 'Emme koskaan väritä iiristäsi uudelleen emmekä vaihda sitä toiseen silmään.',
       softTip: 'Kuvasi on pieni, joten sen puolikas näyttää pehmeältä. Mene lähemmäs tai käytä 2x-zoomia, niin vertailusta tulee terävämpi.',
     },
   },

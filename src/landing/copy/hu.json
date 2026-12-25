@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SnapEyes: A valódi íriszed műalkotásként",
-    "description": "Fotózd le az egyik szemedet a telefonoddal, és lásd az íriszedet műalkotásként: helyreállítva, soha át nem festve. Ingyenes vízjeles előnézet, majd egy digitális fájl, amelyet bárhol kinyomtathatsz.",
+    "description": "Fotózd le az egyik szemedet a telefonoddal, és lásd az íriszedet műalkotásként, a saját színével és mintázatával. Ingyenes vízjeles előnézet, majd egy digitális fájl, amelyet bárhol kinyomtathatsz.",
     "shareDescription": "Fotózd le az egyik szemedet a telefonoddal, és nézd meg a saját íriszedet műalkotásként. A vízjeles előnézet ingyenes.",
     "locale": "hu_HU"
   },
@@ -46,7 +46,7 @@
     "lead": "Egy telefonos fotó a szemedről, helyreállítva és a választott stílusban megformálva.",
     "micro": [
       "Ingyenes vízjeles előnézet",
-      "Kb. egy perc alatt",
+      "1-3 perc alatt",
       "Regisztráció nélkül"
     ],
     "fromPrice": "Digitális fájl, induló ár: {from}",
@@ -61,7 +61,7 @@
   "reveal": {
     "eyebrow": "Előtte és utána",
     "title": "Balra fotó, jobbra írisz.",
-    "intro": "Helyreállítva, soha át nem festve: a szín és a mintázat a tiéd marad.",
+    "intro": "A szín és a mintázat a fotódról származik. A legfinomabb rostokat helyreállítjuk.",
     "hint": "Húzd az összehasonlításhoz",
     "sliderLabel": "Hasonlítsd össze a telefonos fotót és a helyreállított íriszt",
     "valueText": "fotó {n} százalék",
@@ -406,6 +406,7 @@
     "wallOnAria": "{name} megjelenítése a falon",
     "wallOffAria": "{name} megjelenítése fal nélkül",
     "wallFile": "Az ár a digitális fájlra vonatkozik. A nyomtatás nem része a rendelésnek.",
+    "wallFilePrints": "Az ár a digitális fájlra vonatkozik. Nyomatot akkor rendelhetsz, amikor a fájl már nálad van.",
     "comboTitle": "Kettőtől {max} szemig egy alkotáson",
     "comboBody": "A szemed és azoké, akiket szeretsz. Minden további szem felára: {price}.",
     "soonTag": "Hamarosan",
@@ -491,8 +492,8 @@
   },
   "closeups": {
     "eyebrow": "Nézd közelebbről",
-    "title": "Közvetlenül a fájlból kivágva",
-    "intro": "A fájl valódi részlete, nagyítás nélkül.",
+    "title": "A fájl és a nyomat közelről",
+    "intro": "Az írisz közvetlenül a fájlból van kivágva, nagyítás nélkül.",
     "badge": "Eredeti méret",
     "fibreTitle": "A saját szemünk",
     "fibreAlt": "Közelkép a saját helyreállított íriszünkről, a 4096 px-es fájlból kivágva: sugárirányú rostok, aranyszínű íriszgallér és a pupilla széle.",
@@ -505,7 +506,7 @@
     "eyebrow": "Amit sosem teszünk",
     "title": "Apró ígéretek, betartva",
     "items": [
-      "Nem festjük át az íriszedet",
+      "Nem cseréljük az íriszedet másikra",
       "Nem mutatunk példát vásárlóként",
       "Nem titkoljuk, hogyan készülnek a képek",
       "Nem sürgetünk hamisan"
@@ -562,7 +563,7 @@
       {
         "id": "look",
         "q": "Olyan lesz a nyomatom, mint a képeken?",
-        "a": "A helyiségekről, kezekről és nyomatokról készült képek vizualizációk arról, hogyan nézhet ki egy fájl kinyomtatva, nem fényképek. A valódi nyomat a nyomdától, az anyagtól és a szobád fényétől függően eltér ezektől, ahogyan a képernyő is másként mutat, mint a fal, és a színei is eltérhetnek a képernyőn látottaktól. A képeken látható méretek szemléltető jellegűek, és a rajtuk látható stílusok egy része hamarosan lesz elérhető. Kérj a nyomdától próbanyomatot vagy mintát."
+        "a": "A helyiségekről, kezekről és nyomatokról készült képek vizualizációk arról, hogyan nézhet ki egy fájl kinyomtatva, nem fényképek. A valódi nyomat a nyomdától, az anyagtól és a szobád fényétől függően eltér ezektől, ahogyan a képernyő is másként mutat, mint a fal, és a színei is eltérhetnek a képernyőn látottaktól. A képeken látható méretek szemléltető jellegűek. Kérj a nyomdától próbanyomatot vagy mintát."
       },
       {
         "id": "how",
@@ -603,8 +604,8 @@
       {
         "id": "time",
         "q": "Mennyi ideig tart?",
-        "a": "Az ingyenes előnézet kb. egy percig tart. Amint a rendelés elindul, a fájlt a jóváhagyásod után készítjük el teljes felbontásban, általában néhány percen belül, legkésőbb {hours} órán belül.",
-        "aOpen": "Az ingyenes előnézet kb. egy percig tart. A fizetés után a fájlt teljes felbontásban készítjük el, általában néhány percen belül, legkésőbb {hours} órán belül."
+        "a": "Az ingyenes előnézet 1-3 percig tart. Amint a rendelés elindul, a fájlt a jóváhagyásod után készítjük el teljes felbontásban, általában néhány percen belül, legkésőbb {hours} órán belül.",
+        "aOpen": "Az ingyenes előnézet 1-3 percig tart. A fizetés után a fájlt teljes felbontásban készítjük el, általában néhány percen belül, legkésőbb {hours} órán belül."
       },
       {
         "id": "photo",
@@ -616,7 +617,7 @@
         "q": "Mikor rendelhetek?",
         "a": "A rendelés hamarosan indul. Addig az ingyenes előnézet elérhető. A rendeléshez csak egy e-mail-címre van szükséged.",
         "qOpen": "Hogyan rendelhetek?",
-        "aOpen": "Közvetlenül az ingyenes előnézeted után, ugyanazon az oldalon: válaszd ki a stílust, jelöld be a digitális fájlra vonatkozó négyzetet, és lépj tovább a Stripe fizetési oldalára, ahol fizetsz. A rendelési oldalad azonnal megnyílik, a linkjét pedig e-mailben is elküldjük. Csak egy e-mail-címre van szükséged."
+        "aOpen": "Közvetlenül az ingyenes előnézeted után, ugyanazon az oldalon: válaszd ki a stílust, és lépj tovább a Stripe fizetési oldalára, ahol fizetsz. A rendelési oldalad azonnal megnyílik, a linkjét pedig e-mailben is elküldjük. Csak egy e-mail-címre van szükséged."
       },
       {
         "id": "pets",
@@ -633,7 +634,7 @@
   },
   "final": {
     "title": "Nézd meg a saját íriszedet",
-    "body": "Csak a telefonodra, jó fényre és kb. egy percre van szükséged.",
+    "body": "Csak a telefonodra, jó fényre és 1-3 percre van szükséged.",
     "imageAlt": "Egy sötét dolgozószoba alkonyatkor, a falon a saját íriszünk akrilüveg mögött."
   },
   "footer": {

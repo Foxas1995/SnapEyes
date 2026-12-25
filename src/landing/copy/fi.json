@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SnapEyes: aito iiriksesi taiteena",
-    "description": "Kuvaa yksi silmäsi puhelimella ja näe iiriksesi taiteena: entisöitynä, ei koskaan uudelleen maalattuna. Ilmainen vesileimattu esikatselu, sitten digitaalinen tiedosto, jonka voit tulostaa missä tahansa.",
+    "description": "Kuvaa yksi silmäsi puhelimella ja näe iiriksesi taiteena, sen omissa väreissä ja kuvioissa. Ilmainen vesileimattu esikatselu, sitten digitaalinen tiedosto, jonka voit tulostaa missä tahansa.",
     "shareDescription": "Kuvaa yksi silmäsi puhelimella ja näe oma iiriksesi taiteena. Vesileimattu esikatselu on ilmainen.",
     "locale": "fi_FI"
   },
@@ -46,7 +46,7 @@
     "lead": "Puhelimella otettu kuva silmästäsi, entisöitynä ja valitsemassasi tyylissä.",
     "micro": [
       "Ilmainen vesileimattu esikatselu",
-      "Noin minuutissa",
+      "1-3 minuutissa",
       "Ei rekisteröitymistä"
     ],
     "fromPrice": "Digitaalinen tiedosto alkaen {from}",
@@ -61,7 +61,7 @@
   "reveal": {
     "eyebrow": "Ennen ja jälkeen",
     "title": "Vasemmalla kuva. Oikealla iiris.",
-    "intro": "Entisöity, ei koskaan uudelleen maalattu: väri ja kuvio pysyvät sinun.",
+    "intro": "Väri ja kuvio tulevat valokuvastasi. Hienoimmat säikeet entisöimme.",
     "hint": "Vedä ja vertaa",
     "sliderLabel": "Vertaa puhelinkuvaa ja entisöityä iiristä",
     "valueText": "kuvaa {n} prosenttia",
@@ -406,6 +406,7 @@
     "wallOnAria": "Näytä {name} seinällä",
     "wallOffAria": "Näytä {name} ilman seinää",
     "wallFile": "Hinta koskee digitaalista tiedostoa. Tulostus ei kuulu tilaukseesi.",
+    "wallFilePrints": "Hinta koskee digitaalista tiedostoa. Tulosteen voit tilata, kun olet saanut tiedoston.",
     "comboTitle": "Kahdesta {max} silmään samassa taideteoksessa",
     "comboBody": "Sinun silmäsi ja rakkaittesi silmät. Jokainen lisäsilmä maksaa {price} lisää.",
     "soonTag": "Pian",
@@ -491,8 +492,8 @@
   },
   "closeups": {
     "eyebrow": "Katso lähempää",
-    "title": "Rajattu suoraan tiedostosta",
-    "intro": "Aito pala tiedostosta, suurentamatta.",
+    "title": "Tiedosto ja tuloste läheltä",
+    "intro": "Iiris on rajattu suoraan tiedostosta, suurentamatta.",
     "badge": "Todellinen koko",
     "fibreTitle": "Oma silmämme",
     "fibreAlt": "Lähikuva omasta entisöidystä iiriksestämme, rajattu 4096 px:n tiedostosta: säteittäisiä säikeitä, kultainen kollaretti ja pupillin reuna.",
@@ -505,7 +506,7 @@
     "eyebrow": "Mitä emme koskaan tee",
     "title": "Pieniä lupauksia, jotka pidämme",
     "items": [
-      "Emme maalaa iiristäsi uudelleen",
+      "Emme vaihda iiristäsi toiseen",
       "Emme esitä esimerkkejä asiakkaina",
       "Emme piilota, miten kuvat on tehty",
       "Emme hoputa sinua tekaistulla kiireellä"
@@ -562,7 +563,7 @@
       {
         "id": "look",
         "q": "Näyttääkö tulosteeni samalta kuin kuvissa?",
-        "a": "Kuvat huoneista, käsistä ja tulosteista ovat havainnekuvia siitä, miltä tiedosto voi näyttää tulostettuna, eivät valokuvia. Oikea tuloste vaihtelee tulostuspalvelun, materiaalin ja huoneesi valon mukaan, samalla tavalla kuin näyttö eroaa seinästä, ja sen värit voivat poiketa näytöstäsi. Kuvien koot ovat suuntaa antavia, ja osa niissä näkyvistä tyyleistä tulee tilattavaksi pian. Pyydä tulostuspalvelulta vedos tai näyte."
+        "a": "Kuvat huoneista, käsistä ja tulosteista ovat havainnekuvia siitä, miltä tiedosto voi näyttää tulostettuna, eivät valokuvia. Oikea tuloste vaihtelee tulostuspalvelun, materiaalin ja huoneesi valon mukaan, samalla tavalla kuin näyttö eroaa seinästä, ja sen värit voivat poiketa näytöstäsi. Kuvien koot ovat suuntaa antavia. Pyydä tulostuspalvelulta vedos tai näyte."
       },
       {
         "id": "how",
@@ -603,8 +604,8 @@
       {
         "id": "time",
         "q": "Kuinka kauan se kestää?",
-        "a": "Ilmainen esikatselu kestää noin minuutin. Kun tilaaminen avautuu, tiedostosi tehdään täydellä tarkkuudella sen jälkeen, kun olet hyväksynyt sen, yleensä muutamassa minuutissa ja viimeistään {hours} tunnin kuluessa.",
-        "aOpen": "Ilmainen esikatselu kestää noin minuutin. Kun olet maksanut, tiedostosi tehdään täydellä tarkkuudella, yleensä muutamassa minuutissa ja viimeistään {hours} tunnin kuluessa."
+        "a": "Ilmainen esikatselu kestää 1-3 minuuttia. Kun tilaaminen avautuu, tiedostosi tehdään täydellä tarkkuudella sen jälkeen, kun olet hyväksynyt sen, yleensä muutamassa minuutissa ja viimeistään {hours} tunnin kuluessa.",
+        "aOpen": "Ilmainen esikatselu kestää 1-3 minuuttia. Kun olet maksanut, tiedostosi tehdään täydellä tarkkuudella, yleensä muutamassa minuutissa ja viimeistään {hours} tunnin kuluessa."
       },
       {
         "id": "photo",
@@ -616,7 +617,7 @@
         "q": "Milloin voin tilata?",
         "a": "Tilaaminen avautuu pian. Siihen asti käytössäsi on ilmainen esikatselu. Tilaamiseen tarvitset vain sähköpostiosoitteen.",
         "qOpen": "Miten tilaan?",
-        "aOpen": "Heti ilmaisen esikatselun jälkeen, samalla sivulla: valitse tyyli, rastita digitaalista tiedostoa koskeva ruutu ja siirry Stripen maksusivulle, jossa maksat. Tilaussivusi avautuu heti, ja saat sen linkin sähköpostiisi. Tarvitset vain sähköpostiosoitteen."
+        "aOpen": "Heti ilmaisen esikatselun jälkeen, samalla sivulla: valitse tyyli ja siirry Stripen maksusivulle, jossa maksat. Tilaussivusi avautuu heti, ja saat sen linkin sähköpostiisi. Tarvitset vain sähköpostiosoitteen."
       },
       {
         "id": "pets",
@@ -633,7 +634,7 @@
   },
   "final": {
     "title": "Näe oma iiriksesi",
-    "body": "Tarvitset vain puhelimesi, hyvän valon ja noin minuutin.",
+    "body": "Tarvitset vain puhelimesi, hyvän valon ja 1-3 minuuttia.",
     "imageAlt": "Tumma työhuone iltahämärässä, seinällä oma iiriksemme akryylilasin takana."
   },
   "footer": {

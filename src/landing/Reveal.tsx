@@ -1,5 +1,5 @@
 // The Reveal (BUILD_PLAN section 2): "Photo left. Iris right." A real phone photo and the same iris restored, cut through the
-// pupil, for the example eyes (grey green and our own), under ONE line (restored, never repainted); under it the three up strip and the
+// pupil, for the example eyes (grey green and our own), under ONE line (what comes from the photo and what is rebuilt); under it the three up strip and the
 // quiet call to action. The table of what comes from the photo and what the AI adds went into the FAQ's answer "How does it work?" in the
 // lean pass of 2026-10-22 (the owner: too much text, "AI AI AI" everywhere). Replaces BeforeAfter.tsx.
 //

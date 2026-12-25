@@ -8,7 +8,7 @@
 import { startTransition, useRef } from 'react';
 import { useLang } from './lang';
 import { useCopy } from './copy/useCopy';
-import { useOrderingOpen } from './ordering';
+import { useOrderingClosed } from './ordering';
 import { useGiftHref, useTryHref } from './links';
 import { useHeaderChrome } from './shell/chrome';
 import { SiteTopView } from './SiteTopView';
@@ -21,7 +21,7 @@ export function SiteTop() {
   // the pressed button follows the visitor's choice at once; the words follow when that language's file has arrived
   const { lang, setLang } = useLang();
   const market = useMarket();
-  const open = useOrderingOpen();
+  const open = !useOrderingClosed();
   const tryHref = useTryHref();
   // the gift page's link is there from the first frame (the shell has it too): the market is added to it once it is known
   const giftHref = useGiftHref() || `/gift?lang=${lang}`;

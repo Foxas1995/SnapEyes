@@ -45,7 +45,7 @@ export type LegalLang = Lang;
  *  edition's own section), in every language of every edition. The terms, the withdrawal page, the legal notice and the consent version are as they were.
  *  2026-12-02 (the owner's decision): the privacy policy says what the e-mail before the result on the Lithuanian /try and its letters keep (api/_lib/lead.py:
  *  the sections preview, operations, services, retention, storage and required), in every language of every edition; nothing else moved. */
-export const LEGAL_UPDATED = '2026-12-02';
+export const LEGAL_UPDATED = '2026-12-25';
 
 /** Which edition of the legal texts a market's customers read. "au" (the Australian market, api/_lib/markets.py): the
  *  terms with the Australian Consumer Law ("Your rights in Australia"), prices in A$ without GST, the withdrawal right

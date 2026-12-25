@@ -153,7 +153,7 @@ export const BuyCard: React.FC<Props> = (props) => {
     <>
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm font-semibold text-zinc-100">{label}</span>
-        <span data-testid="price" className="font-luxury text-2xl font-bold text-gold-light whitespace-nowrap">{fmt(cents)}</span>
+        <span data-testid="price" data-price className="font-luxury text-2xl font-bold text-gold-light whitespace-nowrap">{fmt(cents)}</span>
       </div>
       {samples > 0 && <p className="text-[11px] text-amber-200/90 mt-2">{T.price.sampleNotCounted(samples)}</p>}
     </>
@@ -318,7 +318,7 @@ const PayBar: React.FC<{ thumb?: string; price: string; label: string; busy: boo
           <div className="flex items-center gap-3">
             <button type="button" aria-label={T.result.artwork} onClick={() => go(document.querySelector('[data-testid=artwork]'))} className="shrink-0 flex items-center gap-2 min-h-[44px]">
               {p.thumb && <img {...NO_SAVE} src={p.thumb} alt="" className="w-11 h-11 rounded-lg object-cover bg-black" />}
-              <span className="font-luxury text-lg font-bold text-gold-light whitespace-nowrap">{p.price}</span>
+              <span data-price className="font-luxury text-lg font-bold text-gold-light whitespace-nowrap">{p.price}</span>
             </button>
             <button type="button" data-testid="pay-bar-buy" disabled={p.waits} onClick={() => (p.toCard ? go(card()) : p.onBuy())}
               className={`flex-1 min-w-0 min-h-[44px] px-2 rounded-xl text-sm leading-tight font-bold flex items-center justify-center gap-2 ${p.waits ? 'bg-white/10 text-zinc-300' : 'gold-metal'}`}>

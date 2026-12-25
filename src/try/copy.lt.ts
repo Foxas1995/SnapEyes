@@ -29,7 +29,7 @@ export const lt: TryCopy = {
   lang: 'lt',
   meta: {
     title: 'SnapEyes Studio - rainelės menas iš Jūsų akies nuotraukos',
-    description: 'Nufotografuokite savo akį telefonu ir maždaug per minutę pamatykite savo rainelę, atkurtą ir pateiktą Jūsų pasirinktu stiliumi.',
+    description: 'Nufotografuokite savo akį telefonu ir per 1-3 minutes pamatykite savo rainelę, atkurtą ir pateiktą Jūsų pasirinktu stiliumi.',
   },
   switchLabel: 'Kalba',
   /** One decimal, as Lithuanian writes it (3,7). */
@@ -55,7 +55,7 @@ export const lt: TryCopy = {
     // the first screen's heading: the second part is set in gold
     titleA: 'NUFOTOGRAFUOKITE',
     titleB: ' SAVO AKĮ.',
-    lead: 'Po minutės pamatysite ją paverstą kūriniu. Nemokamai.',
+    lead: 'Po 1-3 minučių pamatysite ją paverstą kūriniu. Nemokamai.',
     addTitle: (n: number) => `Pridėti akį ${n}`,
     addLead: 'Partnerio, vaiko arba kita Jūsų akis. Tie patys žingsniai kaip anksčiau: padarykite kelis kadrus, o mes pasiliksime geriausią.',
     takeTurns: 'Fotografuojate vienas kitą? Darykite tai paeiliui: vienas laiko telefoną, kitas žiūri tiesiai į priekį. Tada apsikeiskite.',
@@ -306,7 +306,7 @@ export const lt: TryCopy = {
       iris: 'Jūsų rainelė',
       slider: 'Palyginkite nuotrauką su atkurta rainele',
       valueText: 'nuotrauka {n} %',
-      promise: 'Atkurta, niekada neperpiešta: niekada nekeičiame Jūsų rainelės spalvos ir nepakeičiame jos kita akimi.',
+      promise: 'Niekada nekeičiame Jūsų rainelės spalvos ir nepakeičiame jos kita akimi.',
       softTip: 'Jūsų nuotrauka maža, todėl jos pusė atrodo minkšta. Prisiartinkite arba naudokite 2x priartinimą, kad palyginimas būtų ryškesnis.',
     },
   },

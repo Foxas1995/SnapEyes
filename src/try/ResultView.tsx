@@ -134,8 +134,8 @@ export const ResultView: React.FC<Props> = (p) => {
                 <img {...NO_SAVE} src={e.thumb} alt="" className={`fx-pick w-12 h-12 rounded-full object-cover border-2 ${flagged.has(i + 1) ? 'border-amber-400' : i === idx ? 'fx-pop border-gold ring-2 ring-gold/40' : 'border-white/15 opacity-75'}`} />
                 <span className={`text-[10px] font-bold leading-tight text-center ${i === idx ? 'text-gold' : 'text-zinc-300'}`}>
                   {T.result.eyeLabel(i + 1)}
-                  {e.sample && <span className="block text-[9px] font-semibold text-amber-200/90">{T.result.sampleLabel}</span>}
-                  {flagged.has(i + 1) && <span data-testid={`chip-retake-${i + 1}`} className="block text-[9px] font-semibold text-amber-200">{T.picker.chipRetake}</span>}
+                  {e.sample && <span className="block text-[12px] font-semibold text-amber-200/90">{T.result.sampleLabel}</span>}
+                  {flagged.has(i + 1) && <span data-testid={`chip-retake-${i + 1}`} className="block text-[12px] font-semibold text-amber-200">{T.picker.chipRetake}</span>}
                 </span>
               </button>
             ))}
@@ -160,14 +160,14 @@ export const ResultView: React.FC<Props> = (p) => {
           <button onClick={() => p.onRetake(eye.id)} className="self-start min-h-[44px] px-4 rounded-xl border border-amber-400/50 text-amber-50 font-semibold hover:bg-amber-400/10">{retakeLabel}</button>
         </div>
       ) : pupilWide(eye) && (
-        <p data-testid="pupil-hint" className="text-[11px] text-zinc-300 mt-3 flex gap-1.5"><Info aria-hidden="true" className="w-3.5 h-3.5 shrink-0 mt-px text-zinc-400" /> <span>{T.result.pupilWide}</span></p>
+        <p data-testid="pupil-hint" className="text-[13px] text-zinc-300 mt-3 flex gap-1.5"><Info aria-hidden="true" className="w-3.5 h-3.5 shrink-0 mt-px text-zinc-400" /> <span>{T.result.pupilWide}</span></p>
       )}
       {/* decision 5 speaks about the customer's own photo, so the sample gets its own line instead of the card */}
       {eye.sample
         ? <p className="text-xs text-amber-100 mt-3 bg-amber-950/25 border border-amber-500/30 rounded-xl p-3">{T.result.sampleNote}</p>
         : <WhatWeDid eye={eye} colourNote={colourNote} promised={measured && !colourNote} soft={measured && !!rev.rv?.soft && !p.live}
           file={soonSelected || samples ? null : T.result.previewFile(expected.w === expected.h)} />}
-      {eye.stored && <p className="text-[11px] text-emerald-400 mt-2 flex items-center gap-1"><Check className="w-3 h-3" /> {T.result.stored}</p>}
+      {eye.stored && <p className="text-[13px] text-emerald-400 mt-2 flex items-center gap-1"><Check className="w-3 h-3" /> {T.result.stored}</p>}
       {/* a quiet text button (2026-12-02, the owner: it was the biggest button of the screen, above the price) */}
       <button data-testid="retake" onClick={() => p.onRetake(eye.id)}
         className={`mx-auto min-h-[44px] px-3 text-xs underline underline-offset-4 flex items-center justify-center gap-1.5 ${(eye.colourOff && !eye.sample) || flagged.has(idx + 1) ? 'text-amber-100' : 'text-zinc-300'}`}>
@@ -203,7 +203,7 @@ export const ResultView: React.FC<Props> = (p) => {
         <h2 className="font-luxury text-xl font-bold">{artTitle}</h2>
         {/* beside the picture, not over it: the engine's watermark banner runs along its top edge */}
         {samples > 0 && (
-          <span data-testid="sample-badge" className="shrink-0 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-amber-400/50 text-amber-200 bg-amber-500/10">{T.result.sampleBadge}</span>
+          <span data-testid="sample-badge" className="shrink-0 text-[12px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-amber-400/50 text-amber-200 bg-amber-500/10">{T.result.sampleBadge}</span>
         )}
       </div>
       {noPreview ? (
@@ -238,33 +238,33 @@ export const ResultView: React.FC<Props> = (p) => {
           </div>
           {/* under a shown artwork only; what the file is stands in the buy card and in "How it works?" (2026-12-02: the price comes right after this line) */}
           {shown && (
-            <p data-testid="preview-note" className="text-[11px] text-zinc-300 mt-2">
+            <p data-testid="preview-note" className="text-[13px] text-zinc-300 mt-2">
               {!allSample && soonSelected ? `${T.result.previewReduced} ${soonLook ? T.picker.soonLookNote(lookName(soonLook)) : T.picker.soonNote}` : T.result.previewReduced}
             </p>
           )}
         </>
       )}
-      {fallback === 'overlap_fallback' && <p data-testid="wide-pupil" className="text-[11px] text-sky-100 mt-2">{T.picker.widePupil}</p>}
-      {fallback === 'stack_contrast' && <p data-testid="stack-note" className="text-[11px] text-sky-100 mt-2">{T.picker.stack}</p>}
+      {fallback === 'overlap_fallback' && <p data-testid="wide-pupil" className="text-[13px] text-sky-100 mt-2">{T.picker.widePupil}</p>}
+      {fallback === 'stack_contrast' && <p data-testid="stack-note" className="text-[13px] text-sky-100 mt-2">{T.picker.stack}</p>}
       {/* the style on screen draws an eye that failed its rule: one calm line, no warning sign (the eye's own retake button is under its before/after) */}
       {p.picker.advisory.length > 0 && (
-        <p role="status" data-testid="advisory-note" className="text-[11px] text-zinc-300 mt-2 flex gap-1.5">
+        <p role="status" data-testid="advisory-note" className="text-[13px] text-zinc-300 mt-2 flex gap-1.5">
           <Info aria-hidden="true" className="w-3.5 h-3.5 shrink-0 mt-px text-zinc-400" /> <span>{T.picker.advisory(p.picker.advisory, n)}</span>
         </p>
       )}
-      {samples > 0 && <p className="text-[11px] text-amber-200/90 mt-2">{allSample ? T.result.sampleArtworkNote : T.result.mixedArtworkNote}</p>}
+      {samples > 0 && <p className="text-[13px] text-amber-200/90 mt-2">{allSample ? T.result.sampleArtworkNote : T.result.mixedArtworkNote}</p>}
     </div>
   );
 
   const styles = (
     <div>
-      <p className="text-[10px] uppercase tracking-widest text-zinc-300">{T.result.style}</p>
+      <p className="text-[12px] uppercase tracking-widest text-zinc-300">{T.result.style}</p>
       {/* the styles these eyes can take; a style held back for them is not shown, and nothing under the list asks for a retake (the owner, 2026-10-22) */}
       <StylePicker model={p.picker} />
 
       {p.layoutOptions.length > 1 && (
         <div className="mt-3">
-          <p className="text-[10px] uppercase tracking-widest text-zinc-300 mb-1.5">{T.result.layout}</p>
+          <p className="text-[12px] uppercase tracking-widest text-zinc-300 mb-1.5">{T.result.layout}</p>
           <div role="radiogroup" aria-label={T.result.layout} className={`grid gap-2 ${p.layoutOptions.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
             {p.layoutOptions.map((l) => (
               <button key={l} role="radio" aria-checked={p.layout === l} onClick={() => p.onLayout(l)}
@@ -275,7 +275,7 @@ export const ResultView: React.FC<Props> = (p) => {
           </div>
         </div>
       )}
-      {hub && <p data-testid="centre-note" className="text-[11px] text-zinc-300 mt-2">{T.picker.options.centreNote}</p>}
+      {hub && <p data-testid="centre-note" className="text-[13px] text-zinc-300 mt-2">{T.picker.options.centreNote}</p>}
       {/* the places of the eyes: two eyes swap, three rotate (a new arrangement of the same eyes; the style keeps its look) */}
       {sel && sel.legacy !== 1 && (n === 2 || n === 3) && (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -304,7 +304,7 @@ export const ResultView: React.FC<Props> = (p) => {
           <img {...NO_SAVE} src={shown.src} alt="" style={{ ...NO_SAVE.style, ...WALL.panel }} className="absolute" />
         </div>
       </div>
-      <p className="text-[11px] text-zinc-300 mt-2">{T.result.wallLine}</p>
+      <p className="text-[13px] text-zinc-300 mt-2">{T.result.wallLine}</p>
     </div>
   ) : null;
 
@@ -325,9 +325,9 @@ export const ResultView: React.FC<Props> = (p) => {
         )}
       </div>
       {/* less text around the price (the owner, 2026-11-26): no line under the two buttons while another eye fits; the artwork's limit only once it is reached */}
-      {n >= MAX_EYES && <p className="text-[11px] text-zinc-400 mt-2">{T.result.full(MAX_EYES)}</p>}
+      {n >= MAX_EYES && <p className="text-[13px] text-zinc-400 mt-2">{T.result.full(MAX_EYES)}</p>}
       {/* the day's free previews (8 per connection): said beside the button that spends the next one, and only once 2 or fewer are left */}
-      {p.quota && p.quota.left <= QUOTA_SHOW_AT && <p data-testid="quota" className="text-[11px] text-zinc-400 mt-1">{T.result.quota(p.quota.left, p.quota.limit)}</p>}
+      {p.quota && p.quota.left <= QUOTA_SHOW_AT && <p data-testid="quota" className="text-[13px] text-zinc-400 mt-1">{T.result.quota(p.quota.left, p.quota.limit)}</p>}
     </div>
   );
 
@@ -392,7 +392,7 @@ const WhatWeDid: React.FC<{ eye: Eye; colourNote: boolean; promised: boolean; so
       </div>
       <details data-testid="how-it-works" className="border-t border-white/10">
         <summary className="cursor-pointer px-3 py-3 min-h-[44px] text-xs font-semibold text-zinc-200">{T.result.how}</summary>
-        <div className="px-3 pb-3 flex flex-col gap-2 text-[11px] leading-snug text-zinc-300">
+        <div className="px-3 pb-3 flex flex-col gap-2 text-[13px] leading-snug text-zinc-300">
           <p data-testid="transparency">{T.result.transparency}</p>
           {!colourNote && (promised ? <p data-testid="promise">{T.result.reveal.promise}</p> : <p data-testid="nothing">{D.nothing}</p>)}
           {/* the shared library of plates (release review H-M1): the page says "we never hide what the AI does", so the sentence the terms carry is here too */}
@@ -408,8 +408,8 @@ const WhatWeDid: React.FC<{ eye: Eye; colourNote: boolean; promised: boolean; so
 };
 
 const FidelityBadge: React.FC<{ eye: Eye }> = ({ eye }) => (eye.fallback
-  ? <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-amber-400/40 text-amber-200 bg-amber-500/10">{T.result.badgeFallback}</span>
-  : <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-gold/50 text-gold bg-gold/10">{T.result.badgeMacro}</span>);
+  ? <span className="shrink-0 text-[12px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-amber-400/40 text-amber-200 bg-amber-500/10">{T.result.badgeFallback}</span>
+  : <span className="shrink-0 text-[12px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border border-gold/50 text-gold bg-gold/10">{T.result.badgeMacro}</span>);
 
 /** Where the discs of a layout go in a 20 x 16 box, so that "Fusion" and "Side by side", a trio, a ring and the rest read at a glance. The ids are the
  *  registry's (api/_lib/styles_registry.py layouts): the old ones and the v3 ones; an id this does not know draws as one disc. */

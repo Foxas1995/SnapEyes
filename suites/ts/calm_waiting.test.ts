@@ -50,6 +50,6 @@ export async function run(): Promise<Row[]> {
   setCopyLang('en');
   check('the words\' one button in every language, short, starting with "+"', opens.every((x) => x.startsWith('+ ') && x.split(/\s+/).length <= 6 && !DASH.test(x)), opens.join(' | '));
   const fb = readFileSync('src/try/Feedback.tsx', 'utf8');
-  check('the feedback box under the result: the heading and the chips, no paragraph (the retake box keeps its line)', fb.includes("{where !== 'result' && <p className=\"text-[11px] text-zinc-400\">{F.hint[where]}</p>}"));
+  check('the feedback box under the result: the heading and the chips, no paragraph (the retake box keeps its line)', fb.includes("{where !== 'result' && <p className=\"text-[13px] text-zinc-400\">{F.hint[where]}</p>}"));
   return out;
 }

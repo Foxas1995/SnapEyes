@@ -129,7 +129,7 @@ FIELDS = {
     "fb": {"w": "c", "c": "c", "x": "c", "eyes": "n", "txt": "c", "src": "c", "med": "c", "cmp": "c", "trm": "c", "cnt": "c", "lang": "c", "market": "c", "dev": "c", "br": "c", "cc": "c"},
     "letter": {"what": "c"},       # a letter of api/_lib/lead.py went (l1, l2, l2b, l3, l4, later): a count, nothing of whom it went to (2026-12-02)
 }
-HIT_STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift", "mail", "later", "back")      # api/_lib/counter.py STEPS (a test holds the two equal)
+HIT_STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift", "mail", "later", "back", "cam", "cam_on", "cam_no", "seen", "gift_go")      # api/_lib/counter.py STEPS (a test holds the two equal)
 FB_PLACES = ("result", "retake")                                               # api/_lib/feedback.py PLACES (a test holds the two equal)
 # The events the endpoints write for a visitor's request carry, besides their own fields, where the request came from as codes (api/_lib/counter.py context, put in by record()): the campaign
 # (src, med, cmp, trm, cnt), the device class (dev), the browser family (br), the country (cc) and the page's language and price market. Nothing else of the request.
@@ -517,7 +517,7 @@ def _fx(agg, ev, metric, value):
 
 def _fx_ms(agg, ev, what):
     ms = ev.get("ms")
-    if isinstance(ms, (int, float)) and not isinstance(ms, bool) and ms >= 0:
+    if ev.get("src") != "own" and isinstance(ms, (int, float)) and not isinstance(ms, bool) and ms >= 0:      # the owner's own tests are no visitor's wait
         _tinc(agg, "fx_ms", f"{what}|{ev.get('dev') or '-'}|{ev.get('br') or '-'}|{hist_bucket(ms)}")
 
 
@@ -528,7 +528,8 @@ def _server_counts(agg, ev):
     if kind == "analyze":
         _step(agg, ev, "an")
         verdict = ev.get("verdict") or ("ok" if ev.get("ok", True) else "no_eye")
-        if ev.get("ok") is not False and verdict in ("good", "ok", "weak") and not ev.get("blocked"):
+        # a circle that is not locked reads "weak" but gets no ticket (api/analyze.py verdict_for): it is no usable photo
+        if ev.get("ok") is not False and verdict in ("good", "ok", "weak") and not ev.get("blocked") and ev.get("locked") is not False:
             _step(agg, ev, "anok")
         _fx(agg, ev, "req", "analyze")
         _fx(agg, ev, "an_verdict", verdict)
@@ -844,9 +845,11 @@ def add(agg, ev):
         step = ev.get("step")
         if step in HIT_STEPS:
             _tinc(agg, "hits", hit_key(step, ev))
-            _tinc(agg, "hit_cc", f"{step}|{ev.get('cc') or 'xx'}")
+            # the country and time tables carry no source, so the owner's own tests (src "own", api/_lib/traffic.py OWN) are left out here, where the source is still known
+            if ev.get("src") != "own":
+                _tinc(agg, "hit_cc", f"{step}|{ev.get('cc') or 'xx'}")
             took = ev.get("took")
-            if step == "result" and isinstance(took, (int, float)) and not isinstance(took, bool) and took >= 0:
+            if ev.get("src") != "own" and step == "result" and isinstance(took, (int, float)) and not isinstance(took, bool) and took >= 0:
                 _tinc(agg, "hit_ms", f"{ev.get('dev') or '-'}|{ev.get('br') or '-'}|{ttp_bucket(took)}")
     elif kind == "fb":
         w, c = ev.get("w"), ev.get("c")

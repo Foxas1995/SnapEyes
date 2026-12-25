@@ -29,7 +29,7 @@ export const FunnelPage: React.FC<{ call: Call }> = ({ call }) => {
     <div className="flex flex-col gap-4">
       <H2>Piltuvas</H2>
       <FilterBar days={days} setDays={setDays} filters={filters} setFilters={setFilters} available={data?.available} busy={busy} onReload={reload}
-        note="Žingsniai eina tokia tvarka, kokia lankytojas juos pasiekia. Skaičiai yra puslapių atidarymai ir paspaudimai (ne unikalūs žmonės). „Atidarė užsakymo puslapį“ yra grįžimas po apmokėjimo: skirtumas tarp „Paspaudė pirkti“ ir jo rodo, kiek žmonių nebaigė mokėti." />
+        note="Žingsniai eina tokia tvarka, kokia lankytojas juos pasiekia. Skaičiai yra puslapių atidarymai ir paspaudimai (ne unikalūs žmonės). Nuo 2026-12-25 nuotrauka ir peržiūra skaičiuojamos kartą per puslapio atidarymą (iki tol kiekvienas bandymas ir kiekviena akis), o „Pamatė kainą“ skaičiuojama tik nuo tada. „Atidarė užsakymo puslapį“ yra grįžimas po apmokėjimo: skirtumas tarp „Paspaudė pirkti“ ir jo rodo, kiek žmonių nebaigė mokėti." />
       {err && <Notice>{err}</Notice>}
       {data && <Partial partial={data.partial} recording={data.recording} />}
       {busy && !data && <Spinner />}
@@ -38,6 +38,10 @@ export const FunnelPage: React.FC<{ call: Call }> = ({ call }) => {
           <section className={`${CARD} flex flex-col gap-3`}>
             <h3 className="text-sm font-bold">Visas piltuvas</h3>
             {num(steps.landing) === 0 && num(steps.try) === 0 ? <p className={`text-sm ${MUTED}`}>Šiuo laikotarpiu dar nėra apsilankymų.</p> : <FunnelBars steps={steps} order={FUNNEL_STEPS} title="Piltuvas" />}
+            {num(steps.cam) > 0 && <p className="text-sm">Paspaudė fotografuoti: <b>{num(steps.cam)}</b>, mūsų kamera įsijungė: <b>{num(steps.cam_on)}</b>, neįsijungė (neleista ar nepalaikoma): <b>{num(steps.cam_no)}</b>. Likę išėjo ties leidimo klausimu.</p>}
+            {num(steps.gift) + num(steps.gift_go) > 0 && <p className="text-sm">Atidarė dovanų kuponą: <b>{num(steps.gift)}</b>, paspaudė jį pirkti: <b>{num(steps.gift_go)}</b>.</p>}
+            {num(data.own?.try) + num(data.own?.landing) > 0 && <p className="text-sm">Savi bandymai (į skaičius viršuje neįeina): puslapis atidarytas <b>{num(data.own?.landing) + num(data.own?.try)}</b>, peržiūra parodyta <b>{num(data.own?.result)}</b>.</p>}
+            <p className={`text-[11px] ${MUTED}`}>Kad jūsų bandymai neįeitų į skaičius, atidarykite puslapį per snapeyes.com/try?utm_source=own (galioja, kol uždarysite skirtuką).</p>
             {num(steps.soft_offer) > 0 && <p className="text-sm">Atmetus dėl neryškumo pasiūlyta tęsti su neryškia nuotrauka: <b>{num(steps.soft_offer)}</b>, tęsė: <b>{num(steps.soft_go)}</b>.</p>}
             {num(steps.mail) + num(steps.later) + num(steps.back) > 0 && <p className="text-sm">Paliko el. paštą prieš rezultatą: <b>{num(steps.mail)}</b>, paprašė nuorodos vėliau: <b>{num(steps.later)}</b>, grįžo iš laiško: <b>{num(steps.back)}</b>.</p>}
             {num(steps.soon) > 0 && <p className="text-sm">Pirkimo kortelę uždarytą (užsakymai dar neatidaryti) matė: <b>{num(steps.soon)}</b>. Tai žmonės, kurie būtų galėję pirkti.</p>}

@@ -53,7 +53,7 @@ const en = {
   lang: 'en' as Lang,
   meta: {
     title: 'SnapEyes Studio - Turn your eye photo into iris art',
-    description: 'Take a photo of your eye with your phone and see your own iris restored and set in the style you choose in about a minute.',
+    description: 'Take a photo of your eye with your phone and see your own iris restored and set in the style you choose in 1 to 3 minutes.',
   },
   switchLabel: 'Language',
   /** One decimal, as this language writes it (3.7 / 3,7). */
@@ -79,7 +79,7 @@ const en = {
     // the first screen's heading: the second part is set in gold. Calm and short (the owner, 2026-10-20: a page that has to say "for real" makes people read the opposite)
     titleA: 'PHOTOGRAPH',
     titleB: ' YOUR EYE.',
-    lead: 'In a minute you will see it turned into art. Free.',
+    lead: 'In 1 to 3 minutes you will see it turned into art. Free.',
     addTitle: (n: number) => `Add eye ${n}`,
     addLead: 'Your partner, your child, or your other eye. Same steps as before: take a few shots and we keep the best one.',
     // a couple with one phone: the back camera cannot be aimed at your own eye while you watch the screen
@@ -378,7 +378,7 @@ const en = {
       iris: 'Your iris',
       slider: 'Compare your photo with your restored iris',
       valueText: 'photo {n} percent',
-      promise: 'Restored, never repainted: we never recolour your iris or swap it for another eye.',
+      promise: 'We never recolour your iris or swap it for another eye.',
       softTip: 'Your photo is small, so its half looks soft. Move closer or use 2x zoom for a sharper comparison.',
     },
   },
@@ -646,7 +646,7 @@ const de: TryCopy = {
   lang: 'de',
   meta: {
     title: 'SnapEyes Studio - Ihr Augenfoto als Iris-Kunst',
-    description: 'Fotografieren Sie Ihr Auge mit dem Smartphone und sehen Sie Ihre eigene Iris in etwa einer Minute restauriert und im Stil Ihrer Wahl.',
+    description: 'Fotografieren Sie Ihr Auge mit dem Smartphone und sehen Sie Ihre eigene Iris in 1 bis 3 Minuten restauriert und im Stil Ihrer Wahl.',
   },
   switchLabel: 'Sprache',
   dec1: (v: number) => DE_DECIMAL.format(v),
@@ -670,7 +670,7 @@ const de: TryCopy = {
   capture: {
     titleA: 'FOTOGRAFIEREN SIE',
     titleB: ' IHR AUGE.',
-    lead: 'In einer Minute sehen Sie es als Kunstwerk. Kostenlos.',
+    lead: 'In 1 bis 3 Minuten sehen Sie es als Kunstwerk. Kostenlos.',
     addTitle: (n: number) => `Auge ${n} hinzufügen`,
     addLead: 'Ihr Partner oder Ihre Partnerin, Ihr Kind oder Ihr anderes Auge. Dieselben Schritte wie zuvor: Machen Sie ein paar Aufnahmen, wir behalten die beste.',
     takeTurns: 'Sie fotografieren sich gegenseitig? Wechseln Sie sich ab: Eine Person hält das Smartphone, die andere schaut geradeaus. Dann tauschen Sie.',
@@ -912,7 +912,7 @@ const de: TryCopy = {
       iris: 'Ihre Iris',
       slider: 'Ihr Foto mit Ihrer restaurierten Iris vergleichen',
       valueText: 'Foto {n} Prozent',
-      promise: 'Restauriert, nie neu gemalt: Wir färben Ihre Iris nie um und tauschen sie nie gegen ein anderes Auge.',
+      promise: 'Wir färben Ihre Iris nie um und tauschen sie nie gegen ein anderes Auge.',
       softTip: 'Ihr Foto ist klein, deshalb wirkt seine Hälfte weich. Gehen Sie näher heran oder nutzen Sie 2x Zoom für einen schärferen Vergleich.',
     },
   },

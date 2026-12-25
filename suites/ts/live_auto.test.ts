@@ -155,7 +155,7 @@ export async function run(): Promise<Row[]> {
   setCopyLang('en');
   const lt = words[2];
   check('the automatic words in all 8 languages: the line with the distance, three short reasons, the shutter offered; each language its own; the Lithuanian ones as the owner\'s',
-    words.every((w) => w.every((x) => typeof x === 'string' && x.length > 1 && !/[–—]/.test(x)) && w[0].includes('10-15') && w[0].length <= 140 && w.slice(1).every((x) => x.length <= 40))
+    words.every((w) => w.every((x) => typeof x === 'string' && x.length > 1 && !/[\u2013\u2014]/.test(x)) && w[0].includes('10-15') && w[0].length <= 140 && w.slice(1).every((x) => x.length <= 40))
       && new Set(words.map((w) => w.join('|'))).size === LANGS.length
       && lt[0] === 'Atsukite telefoną į akį, apie 10-15 cm. Kai rainelė bus ryški, pyptelės ir nufotografuos pats. Nejudėkite.'
       && lt[1] === 'Per tamsu, prieikite prie lango' && lt[2] === 'Priartinkite telefoną prie akies' && lt[3] === 'Laikykite ramiai, šiek tiek toliau' && lt[4] === 'Arba paspauskite mygtuką',

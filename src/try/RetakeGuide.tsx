@@ -19,7 +19,7 @@ export const RetakeGuide: React.FC<{ block: BlockCopy; code?: string; live?: boo
       <p className="text-sm font-bold text-rose-200 flex items-center gap-2">
         <RefreshCcw className="w-4 h-4 shrink-0 text-rose-300" /> {block.title}
       </p>
-      <p className="text-[10px] uppercase tracking-widest text-zinc-400 mt-3">{T.quality.guideTitle}</p>
+      <p className="text-[12px] uppercase tracking-widest text-zinc-400 mt-3">{T.quality.guideTitle}</p>
       <ol className="mt-1.5 space-y-1.5 text-xs text-zinc-200">
         {block.steps.map((s) => (live && ZOOM_WORDS.test(s) ? T.capture.liveStep : s)).map((s, i) => (
           <li key={s} className="fx-up flex gap-2" style={{ '--i': i } as React.CSSProperties}>

@@ -60,7 +60,7 @@ export async function run(): Promise<Row[]> {
   check('and keeps that code in sessionStorage snapeyes.c (written once)', r1.stored === WIRE && r1.setCalls === 1);
   for (const counter of [false, undefined, null, 'true', 1, {}]) {
     const r = await runPage({ search: AD, referrer: '', stored: null, counter });
-    check(`counter ${JSON.stringify(counter) ?? 'missing'} from /api/health: nothing is sent and nothing is stored`, r.sent.length === 0 && r.stored === null);
+    check(`counter ${JSON.stringify(counter) ?? 'missing'} from /api/health: nothing is sent; the campaign code is kept for /try and /order all the same (2026-12-25: it no longer waits for the answer)`, r.sent.length === 0 && r.stored === WIRE);
   }
   const noShell = await runPage({ search: AD, referrer: '', stored: null, counter: true, noShell: true });
   const noApi = await runPage({ search: AD, referrer: '', stored: null, counter: true, noApi: true });
@@ -85,7 +85,7 @@ export async function run(): Promise<Row[]> {
   check(`the head script and capture() make the same code over ${matrix.length} combinations of address, referrer and stored code`, diffs.length === 0, diffs.join('; '));
 
   const gz = gzipSync(Buffer.from(counterScript), { level: 6 }).length;
-  check(`the script is small: ${gz} bytes gzip on its own (about 300 inside the page, where gzip has seen the other scripts), ${counterScript.length} characters; the page's bundles do not grow`, gz < 460, String(gz));
+  check(`the script is small: ${gz} bytes gzip on its own (about 300 inside the page, where gzip has seen the other scripts), ${counterScript.length} characters; the page's bundles do not grow`, gz < 480, String(gz));
   check('it reads no cookie, no localStorage, no fbclid and no part of the address but the utm_ parameters; it sends only to /api/checkout', !/cookie|localStorage|fbclid|gclid|location\.href|location\.pathname|hash/.test(counterScript) && (counterScript.match(/sendBeacon/g) ?? []).length === 1);
   check('it is part of the head, after the early ask whose answer it reads, and not part of the page\'s modules', prefetchScript.includes('__lpApi') && counterScript.includes('__lpApi') && /counter: scripts\.counterScript/.test(readFileSync(new URL('../../vite.config.ts', import.meta.url), 'utf8')));
   return out;

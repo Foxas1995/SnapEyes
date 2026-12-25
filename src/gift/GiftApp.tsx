@@ -4,7 +4,7 @@ import { GIFT_COPY, type GiftKind } from './copy';
 import { DEFAULT_MARKET, money, withMarket } from '../shared/markets';
 import { useMarket } from '../shared/useMarket';
 import { callApi } from '../order/api';
-import { count, note as noteCounter } from '../shared/counter';
+import { count, note as noteCounter, once } from '../shared/counter';
 import { livePayment, track, voucherPurchaseId } from '../shared/metaPixel';
 import { CARD, GOLD_BTN, PLAIN_BTN } from '../order/ui';
 import { Dot } from '../motion/Tick';
@@ -132,6 +132,7 @@ export const GiftApp: React.FC = () => {
 
   const buy = async () => {
     if (busy) return;
+    once('gift_go', lang, market);       // the anonymous counter: the voucher's buy button was pressed
     setBusy(true);
     setError(null);
     const r = await callApi<{ url?: string }>('/api/checkout', { body: { gift: { amount }, market, lang }, timeoutMs: 30_000 });

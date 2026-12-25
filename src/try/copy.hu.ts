@@ -61,7 +61,7 @@ export const hu: TryCopy = {
   lang: 'hu',
   meta: {
     title: 'SnapEyes Studio - Íriszalkotás a szemfotódból',
-    description: 'Fotózd le a szemedet a telefonoddal, és kb. egy perc alatt meglátod a saját íriszedet helyreállítva, a választott stílusban.',
+    description: 'Fotózd le a szemedet a telefonoddal, és 1-3 perc alatt meglátod a saját íriszedet helyreállítva, a választott stílusban.',
   },
   switchLabel: 'Nyelv',
   dec1: (v: number) => HU_DECIMAL.format(v),
@@ -85,7 +85,7 @@ export const hu: TryCopy = {
   capture: {
     titleA: 'FOTÓZD LE',
     titleB: ' A SZEMED.',
-    lead: 'Egy perc múlva műalkotásként látod. Ingyen.',
+    lead: '1-3 perc múlva műalkotásként látod. Ingyen.',
     addTitle: (n: number) => `${n}. szem hozzáadása`,
     addLead: 'A párod, a gyermeked vagy a másik szemed. Ugyanazok a lépések, mint az előbb: készíts néhány felvételt, és a legjobbat megtartjuk.',
     takeTurns: 'Egymást fotózzátok? Felváltva csináljátok: az egyik tartja a telefont, a másik egyenesen előre néz. Aztán cseréljetek.',
@@ -332,7 +332,7 @@ export const hu: TryCopy = {
       iris: 'Az íriszed',
       slider: 'Hasonlítsd össze a fotódat a helyreállított íriszeddel',
       valueText: 'fotó {n} százalék',
-      promise: 'Helyreállítva, soha át nem festve: az íriszedet sosem színezzük át, és sosem cseréljük le másik szemre.',
+      promise: 'Az íriszedet sosem színezzük át, és sosem cseréljük le másik szemre.',
       softTip: 'A fotód kicsi, ezért a fele lágynak tűnik. Menj közelebb, vagy használj 2x-es zoomot az élesebb összehasonlításhoz.',
     },
   },

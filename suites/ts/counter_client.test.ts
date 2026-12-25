@@ -2,7 +2,8 @@
 // a no, never throws; and the tools call it where the owner's list says (/try opened, a photo chosen, the preview shown, the buy card that cannot be bought, the buy
 // button, the order page) and nowhere else (not the admin, not the legal pages). Pure page code, loaded through Vite's module runner by scripts/run_ts_tests.mjs; returns its results.
 import { readFileSync } from 'node:fs';
-import { count, note } from '../../src/shared/counter';
+import { count, note, once } from '../../src/shared/counter';
+import { inView } from '../../src/try/seen';
 
 type Row = [string, boolean, string?];
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -51,6 +52,12 @@ export async function run(): Promise<Row[]> {
     await tick();
     check('the answer is given once: a later answer changes nothing and nothing is sent twice', sent.length === 3);
 
+    once('photo', 'lt', 'lt'); once('photo', 'lt', 'lt'); once('seen', 'lt', 'lt', { eyes: 1 }); once('photo', 'lt', 'lt');
+    await tick();
+    const people = (await Promise.all(sent.slice(3).map((s) => s.body))).map((b) => JSON.parse(b).hit).join();
+    check('once() counts a page load, not a try: the second photo of a visitor is not a second one, another step still is', people === 'photo,seen', people);
+    sent.length = 3;
+
     mode = 'throws';
     const onRej = () => undefined;       // the failed beacon is a rejected promise nobody awaits: the browser logs it, the page never sees it
     process.on('unhandledRejection', onRej);
@@ -71,8 +78,15 @@ export async function run(): Promise<Row[]> {
   const orderApp = read('src/order/OrderApp.tsx');
   check('the landing page does not load this module at all (its beacon is the head script, src/landing/shell/scripts.ts counterScript: the landing\'s JavaScript does not grow)', !/shared\/counter/.test(landing));
   check('/try counts: opened, a photo chosen (not the sample eye), the restored eye on screen with the time since the photo, the buy card that cannot be bought (once), the buy button',
-    /count\('try', T\.lang, currentMarket\(\)\)/.test(tryApp) && /count\('photo', T\.lang, currentMarket\(\)(, \{ cap: capRef\.current \})?\)/.test(tryApp) && /if \(!sample\) \{ count\('result'/.test(tryApp) && /took: Date\.now\(\) - photoAt/.test(tryApp)
+    /count\('try', T\.lang, currentMarket\(\)\)/.test(tryApp) && /once\('photo', T\.lang, currentMarket\(\), \{ cap: capRef\.current \}\)/.test(tryApp) && /if \(!sample\) \{ once\('result'/.test(tryApp) && /took: Date\.now\(\) - photoAt/.test(tryApp)
     && /count\('soon'/.test(tryApp) && /soonRef/.test(tryApp) && /count\('buy'/.test(tryApp) && /noteCounter\(h\.counter\)/.test(tryApp));
+  const rect = (top: number, bottom: number, left = 0, width = 100) => ({ top, bottom, left, right: left + width, width, height: bottom - top });
+  check('the price counts as seen only when it is inside the window: not below the fold, not above it, not without a size',
+    inView(rect(300, 330), 390, 800) && !inView(rect(900, 930), 390, 800) && !inView(rect(-60, -30), 390, 800) && !inView(rect(300, 300, 0, 0), 390, 800));
+  check('/try counts the price of the finished artwork (real eyes, behind the e-mail step, for sale), once, and both prices of the buy card can be looked for',
+    /once\('seen', T\.lang, currentMarket\(\), \{ eyes: eyes\.length/.test(tryApp) && /const priced = step === 'result' && !gatedEye && !!art && [^;]*!e\.sample[^;]*ordering\?\.open === true && buying\.kind === 'normal';/.test(tryApp)
+    && (read('src/try/BuyCard.tsx').match(/data-price/g) ?? []).length === 2);
+  check('the voucher page counts its buy button', /once\('gift_go', lang, market\)/.test(read('src/gift/GiftApp.tsx')));
   check('the order page counts itself (not the withdrawal form) and reads the answer of /api/health', /count\('order', lang, market\)/.test(orderApp) && /LINK && !WITHDRAW_MODE/.test(orderApp) && /noteCounter\(h\?\.counter\)/.test(orderApp));
   const others = ['src/admin/AdminApp.tsx', 'src/legal/main.tsx', 'src/legal/LegalApp.tsx', 'src/order/WithdrawPanel.tsx', 'src/order/withdraw.ts'].map((p) => [p, read(p)] as const);
   check('the admin panel, the legal pages and the withdrawal form do not count', others.every(([, t]) => !/shared\/counter/.test(t)), others.filter(([, t]) => /shared\/counter/.test(t)).map(([p]) => p).join());

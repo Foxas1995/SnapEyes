@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SnapEyes: sinu päris iiris kunstina",
-    "description": "Pildista telefoniga üht silma ja vaata oma iirist kunstina: taastatud, mitte kunagi üle maalitud. Tasuta eelvaade vesimärgiga, seejärel digitaalne fail, mida saad trükkida kus tahes.",
+    "description": "Pildista telefoniga üht silma ja vaata oma iirist kunstina, selle enda värvi ja mustriga. Tasuta eelvaade vesimärgiga, seejärel digitaalne fail, mida saad trükkida kus tahes.",
     "shareDescription": "Pildista telefoniga üht silma ja vaata oma iirist kunstina. Vesimärgiga eelvaade on tasuta.",
     "locale": "et_EE"
   },
@@ -46,7 +46,7 @@
     "lead": "Telefoniga tehtud foto sinu silmast, taastatud ja kujundatud sinu valitud stiilis.",
     "micro": [
       "Tasuta eelvaade vesimärgiga",
-      "Umbes minutiga",
+      "1-3 minutiga",
       "Ilma registreerumiseta"
     ],
     "fromPrice": "Digitaalne fail alates {from}",
@@ -61,7 +61,7 @@
   "reveal": {
     "eyebrow": "Enne ja pärast",
     "title": "Vasakul foto. Paremal iiris.",
-    "intro": "Taastatud, mitte kunagi üle maalitud: värv ja muster jäävad sinu omaks.",
+    "intro": "Värv ja muster tulevad sinu fotost. Kõige peenemad kiud taastame.",
     "hint": "Lohista võrdlemiseks",
     "sliderLabel": "Võrdle telefonifotot ja taastatud iirist",
     "valueText": "foto {n} protsenti",
@@ -406,6 +406,7 @@
     "wallOnAria": "Näita stiili {name} seinal",
     "wallOffAria": "Näita stiili {name} otsevaates",
     "wallFile": "Hind kehtib digitaalse faili kohta. Trükkimine ei kuulu sinu tellimuse juurde.",
+    "wallFilePrints": "Hind kehtib digitaalse faili kohta. Trükitud pildi saad tellida, kui fail on käes.",
     "comboTitle": "Kaks kuni {max} silma ühel kunstiteosel",
     "comboBody": "Sinu ja sinu kallite inimeste silmad. Iga järgmine silm lisab hinnale {price}.",
     "soonTag": "Peagi",
@@ -491,8 +492,8 @@
   },
   "closeups": {
     "eyebrow": "Vaata lähemalt",
-    "title": "Lõigatud otse failist",
-    "intro": "Päris tükk failist, suurendamata.",
+    "title": "Fail ja trükitud pilt lähedalt",
+    "intro": "Iiris on lõigatud otse failist, suurendamata.",
     "badge": "Tegelik suurus",
     "fibreTitle": "Meie enda silm",
     "fibreAlt": "Lähivõte meie enda taastatud iirisest, lõigatud 4096 px failist: radiaalsed kiud, kuldne iirisekrae ja pupilli serv.",
@@ -505,7 +506,7 @@
     "eyebrow": "Mida me kunagi ei tee",
     "title": "Väikesed lubadused, mida peame",
     "items": [
-      "Ei maali sinu iirist üle",
+      "Ei vaheta sinu iirist teise vastu",
       "Ei esitle näiteid klientidena",
       "Ei varja, kuidas pildid sünnivad",
       "Ei kiirusta sind võltsi ajasurvega"
@@ -562,7 +563,7 @@
       {
         "id": "look",
         "q": "Kas minu trükitud pilt näeb välja nagu piltidel?",
-        "a": "Tubade, käte ja trükitud piltide pildid on visualiseeringud sellest, milline võib fail trükituna välja näha, mitte fotod. Päris trükk erineb sõltuvalt trükikojast, materjalist ja sinu toa valgusest, samamoodi nagu ekraan erineb seinast, ning selle värvid võivad erineda sinu ekraani omadest. Suurused piltidel on illustratiivsed ja mõned neil näha olevad stiilid avanevad peagi. Küsi trükikojalt proovitrükki või näidist."
+        "a": "Tubade, käte ja trükitud piltide pildid on visualiseeringud sellest, milline võib fail trükituna välja näha, mitte fotod. Päris trükk erineb sõltuvalt trükikojast, materjalist ja sinu toa valgusest, samamoodi nagu ekraan erineb seinast, ning selle värvid võivad erineda sinu ekraani omadest. Suurused piltidel on illustratiivsed. Küsi trükikojalt proovitrükki või näidist."
       },
       {
         "id": "how",
@@ -603,8 +604,8 @@
       {
         "id": "time",
         "q": "Kui kaua see aega võtab?",
-        "a": "Tasuta eelvaade võtab umbes minuti. Kui tellimine on avatud, valmib sinu fail täisresolutsioonis pärast seda, kui oled selle heaks kiitnud, tavaliselt mõne minutiga ja hiljemalt {hours} tunni jooksul.",
-        "aOpen": "Tasuta eelvaade võtab umbes minuti. Pärast maksmist valmib sinu fail täisresolutsioonis, tavaliselt mõne minutiga ja hiljemalt {hours} tunni jooksul."
+        "a": "Tasuta eelvaade võtab 1-3 minutit. Kui tellimine on avatud, valmib sinu fail täisresolutsioonis pärast seda, kui oled selle heaks kiitnud, tavaliselt mõne minutiga ja hiljemalt {hours} tunni jooksul.",
+        "aOpen": "Tasuta eelvaade võtab 1-3 minutit. Pärast maksmist valmib sinu fail täisresolutsioonis, tavaliselt mõne minutiga ja hiljemalt {hours} tunni jooksul."
       },
       {
         "id": "photo",
@@ -616,7 +617,7 @@
         "q": "Millal ma saan tellida?",
         "a": "Tellimine avaneb peagi. Seni on saadaval tasuta eelvaade. Tellimiseks on vaja ainult e-posti aadressi.",
         "qOpen": "Kuidas ma tellin?",
-        "aOpen": "Kohe pärast tasuta eelvaadet, samal lehel: vali stiil, märgi digitaalse faili kohta käiv kast ja jätka Stripe’i makselehele, kus maksad. Sinu tellimuse leht avaneb kohe ja selle link saabub e-kirjaga. Vaja on ainult e-posti aadressi."
+        "aOpen": "Kohe pärast tasuta eelvaadet, samal lehel: vali stiil ja jätka Stripe’i makselehele, kus maksad. Sinu tellimuse leht avaneb kohe ja selle link saabub e-kirjaga. Vaja on ainult e-posti aadressi."
       },
       {
         "id": "pets",
@@ -633,7 +634,7 @@
   },
   "final": {
     "title": "Vaata oma iirist",
-    "body": "Vaja on ainult telefoni, head valgust ja umbes minutit.",
+    "body": "Vaja on ainult telefoni, head valgust ja 1-3 minutit.",
     "imageAlt": "Hämar kabinet õhtuhämaruses, seinal meie enda iiris akrüülklaasi taga."
   },
   "footer": {

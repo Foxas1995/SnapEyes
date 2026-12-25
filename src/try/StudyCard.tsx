@@ -26,7 +26,7 @@ export const StudyCard: React.FC<{
           <div className="grid grid-cols-2 gap-1.5 mt-1.5">
             {LIGHT_ANSWERS.map((l) => (
               <button key={l} onClick={() => onLight(l)} aria-pressed={ask.light === l}
-                className={`py-2 px-2 rounded-lg border text-[11px] font-semibold ${ask.light === l ? 'bg-sky-400 text-black border-sky-300' : 'bg-white/5 border-white/10'}`}>
+                className={`py-2 px-2 rounded-lg border text-[13px] font-semibold ${ask.light === l ? 'bg-sky-400 text-black border-sky-300' : 'bg-white/5 border-white/10'}`}>
                 {T.study.lights[l]}
               </button>
             ))}

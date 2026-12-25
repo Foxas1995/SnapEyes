@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SnapEyes: Ihre echte Iris als Kunstwerk",
-    "description": "Fotografieren Sie ein Auge mit Ihrem Smartphone und sehen Sie Ihre Iris als Kunstwerk, restauriert, nie neu gemalt. Die Vorschau mit Wasserzeichen ist kostenlos. Ihre digitale Datei ist zum Drucken gemacht.",
+    "description": "Fotografieren Sie ein Auge mit Ihrem Smartphone und sehen Sie Ihre Iris als Kunstwerk, in ihrer eigenen Farbe und mit ihrem Muster. Die Vorschau mit Wasserzeichen ist kostenlos. Ihre digitale Datei ist zum Drucken gemacht.",
     "shareDescription": "Fotografieren Sie ein Auge mit dem Smartphone und sehen Sie Ihre eigene Iris als Kunstwerk. Die Vorschau mit Wasserzeichen ist kostenlos.",
     "locale": "de_DE"
   },
@@ -46,7 +46,7 @@
     "lead": "Ein Smartphone-Foto Ihres Auges, restauriert und im Stil Ihrer Wahl gestaltet.",
     "micro": [
       "Kostenlose Vorschau mit Wasserzeichen",
-      "In etwa einer Minute",
+      "In 1 bis 3 Minuten",
       "Ohne Anmeldung"
     ],
     "fromPrice": "Digitale Datei ab {from}",
@@ -61,7 +61,7 @@
   "reveal": {
     "eyebrow": "Vorher und Nachher",
     "title": "Foto links. Iris rechts.",
-    "intro": "Restauriert, nie neu gemalt: Farbe und Muster bleiben Ihre.",
+    "intro": "Farbe und Muster stammen aus Ihrem Foto. Die feinsten Fasern stellen wir wieder her.",
     "hint": "Zum Vergleichen ziehen",
     "sliderLabel": "Smartphone-Foto und restaurierte Iris vergleichen",
     "valueText": "Foto {n} Prozent",
@@ -406,6 +406,7 @@
     "wallOnAria": "{name} an einer Wand zeigen",
     "wallOffAria": "{name} flach zeigen",
     "wallFile": "Der Preis gilt für die digitale Datei. Der Druck gehört nicht zur Bestellung.",
+    "wallFilePrints": "Der Preis gilt für die digitale Datei. Einen Druck können Sie bestellen, sobald Sie die Datei haben.",
     "comboTitle": "Zwei bis {max} Augen auf einem Kunstwerk",
     "comboBody": "Ihres und die Augen der Menschen, die Sie lieben. Jedes weitere Auge kostet {price} mehr.",
     "soonTag": "Bald",
@@ -491,8 +492,8 @@
   },
   "closeups": {
     "eyebrow": "Genauer hinsehen",
-    "title": "Direkt aus der Datei geschnitten",
-    "intro": "Ein echtes Stück der Datei, nicht vergrößert.",
+    "title": "Datei und Druck aus der Nähe",
+    "intro": "Die Iris ist direkt aus der Datei geschnitten, nicht vergrößert.",
     "badge": "Originalgröße",
     "fibreTitle": "Unser eigenes Auge",
     "fibreAlt": "Eine Nahaufnahme unserer eigenen restaurierten Iris, ausgeschnitten aus der Datei mit 4096 px: radiale Fasern, ein goldener Kragen und der Rand der Pupille.",
@@ -505,10 +506,10 @@
     "eyebrow": "Was wir nie tun",
     "title": "Kleine Versprechen, eingehalten",
     "items": [
-      "Ihre Iris neu malen",
-      "Beispiele als Kunden ausgeben",
-      "Verschweigen, wie Bilder entstehen",
-      "Mit falschem Zeitdruck drängen"
+      "Wir tauschen Ihre Iris nicht gegen eine andere",
+      "Wir geben Beispiele nicht als Kunden aus",
+      "Wir verschweigen nicht, wie Bilder entstehen",
+      "Wir drängen nicht mit falschem Zeitdruck"
     ],
     "curatorEyebrow": "Hilfe",
     "curatorTitle": "Gelingt Ihnen kein scharfes Foto?",
@@ -562,7 +563,7 @@
       {
         "id": "look",
         "q": "Sieht mein Druck aus wie die Bilder?",
-        "a": "Die Bilder von Räumen, Händen und Drucken sind Visualisierungen, wie eine Datei gedruckt aussehen kann, keine Fotos. Ein echter Druck weicht ab, je nach Druckerei, Material und dem Licht in Ihrem Raum, so wie ein Bildschirm von einer Wand abweicht, und seine Farben können vom Bildschirm abweichen. Die Größen in den Bildern sind beispielhaft, und einige Stile darin folgen bald. Bitten Sie die Druckerei um einen Probedruck oder ein Muster."
+        "a": "Die Bilder von Räumen, Händen und Drucken sind Visualisierungen, wie eine Datei gedruckt aussehen kann, keine Fotos. Ein echter Druck weicht ab, je nach Druckerei, Material und dem Licht in Ihrem Raum, so wie ein Bildschirm von einer Wand abweicht, und seine Farben können vom Bildschirm abweichen. Die Größen in den Bildern sind beispielhaft. Bitten Sie die Druckerei um einen Probedruck oder ein Muster."
       },
       {
         "id": "how",
@@ -603,8 +604,8 @@
       {
         "id": "time",
         "q": "Wie lange dauert es?",
-        "a": "Die kostenlose Vorschau dauert etwa eine Minute. Sobald Bestellungen möglich sind, wird Ihre Datei nach Ihrer Freigabe in voller Auflösung erstellt, meist innerhalb weniger Minuten und spätestens innerhalb von {hours} Stunden.",
-        "aOpen": "Die kostenlose Vorschau dauert etwa eine Minute. Nach der Zahlung wird Ihre Datei in voller Auflösung erstellt, meist innerhalb weniger Minuten und spätestens innerhalb von {hours} Stunden."
+        "a": "Die kostenlose Vorschau dauert 1 bis 3 Minuten. Sobald Bestellungen möglich sind, wird Ihre Datei nach Ihrer Freigabe in voller Auflösung erstellt, meist innerhalb weniger Minuten und spätestens innerhalb von {hours} Stunden.",
+        "aOpen": "Die kostenlose Vorschau dauert 1 bis 3 Minuten. Nach der Zahlung wird Ihre Datei in voller Auflösung erstellt, meist innerhalb weniger Minuten und spätestens innerhalb von {hours} Stunden."
       },
       {
         "id": "photo",
@@ -616,7 +617,7 @@
         "q": "Wann kann ich bestellen?",
         "a": "Bestellungen sind bald möglich. Bis dahin ist die kostenlose Vorschau verfügbar. Zum Bestellen brauchen Sie nur eine E-Mail-Adresse.",
         "qOpen": "Wie bestelle ich?",
-        "aOpen": "Direkt nach Ihrer kostenlosen Vorschau, auf derselben Seite: Wählen Sie Ihren Stil, setzen Sie das Häkchen zur digitalen Datei und gehen Sie weiter zur Zahlungsseite von Stripe, auf der Sie bezahlen. Danach öffnet sich sofort Ihre Bestellseite, und ihren Link erhalten Sie per E-Mail. Sie brauchen nur eine E-Mail-Adresse."
+        "aOpen": "Direkt nach Ihrer kostenlosen Vorschau, auf derselben Seite: Wählen Sie Ihren Stil und gehen Sie weiter zur Zahlungsseite von Stripe, auf der Sie bezahlen. Danach öffnet sich sofort Ihre Bestellseite, und ihren Link erhalten Sie per E-Mail. Sie brauchen nur eine E-Mail-Adresse."
       },
       {
         "id": "pets",
@@ -633,7 +634,7 @@
   },
   "final": {
     "title": "Sehen Sie Ihre eigene Iris",
-    "body": "Sie brauchen nur Ihr Smartphone, gutes Licht und etwa eine Minute.",
+    "body": "Sie brauchen nur Ihr Smartphone, gutes Licht und 1 bis 3 Minuten.",
     "imageAlt": "Ein dunkles Arbeitszimmer in der Dämmerung, an der Wand unsere eigene Iris hinter Acrylglas."
   },
   "footer": {

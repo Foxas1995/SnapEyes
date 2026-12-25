@@ -224,7 +224,7 @@ async function browser(dist, shotsDir) {
       const f = (s) => s.replace(/\{(\w+)\}/g, (w, k) => copy.facts[k] ?? w);
       const text = decode(parts[l]);
       for (const [what, s] of [['the line under the globe', copy.hero.globeNote], ['the lead', f(copy.hero.lead)],
-        ['the bar sentence', copy.bar.soon], ["the poster's alt text", copy.hero.globeAlt]]) {
+        ['the bar sentence', copy.bar.open], ["the poster's alt text", copy.hero.globeAlt]]) {
         if (!text.includes(s)) note(`static HTML (${l}): ${what} is missing ("${s.slice(0, 50)}")`);
       }
       if (!/<figcaption class="lp-globe-note">[^<]+<\/figcaption><\/figure>/.test(parts[l])) note(`static HTML (${l}): the honest line is not the caption of the globe's figure (.lp-globe-note)`);

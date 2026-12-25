@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SnapEyes: Your Real Iris as Art",
-    "description": "Photograph one eye with your phone and see your iris as art, restored, never repainted. Free watermarked preview, then a digital file to print anywhere.",
+    "description": "Photograph one eye with your phone and see your iris as art, in its own colour and pattern. Free watermarked preview, then a digital file to print anywhere.",
     "shareDescription": "Photograph one eye with your phone and see your own iris as art. The watermarked preview is free.",
     "locale": "en_GB"
   },
@@ -46,7 +46,7 @@
     "lead": "A phone photo of your eye, restored and set in the style you choose.",
     "micro": [
       "Free watermarked preview",
-      "In about a minute",
+      "In 1 to 3 minutes",
       "No sign-up"
     ],
     "fromPrice": "Digital file from {from}",
@@ -61,7 +61,7 @@
   "reveal": {
     "eyebrow": "Before and after",
     "title": "Photo left. Iris right.",
-    "intro": "Restored, never repainted: the colour and the pattern stay yours.",
+    "intro": "Colour and pattern come from your photo. We rebuild the finest fibres.",
     "hint": "Drag to compare",
     "sliderLabel": "Compare the phone photo and the restored iris",
     "valueText": "photo {n} percent",
@@ -406,6 +406,7 @@
     "wallOnAria": "Show {name} on a wall",
     "wallOffAria": "Show {name} flat",
     "wallFile": "The price is for the digital file. Printing is not part of your order.",
+    "wallFilePrints": "The price is for the digital file. You can order a print once you have it.",
     "comboTitle": "Two to {max} eyes on one artwork",
     "comboBody": "Yours and the eyes of the people you love. Each further eye adds {price}.",
     "soonTag": "Soon",
@@ -491,8 +492,8 @@
   },
   "closeups": {
     "eyebrow": "Look closer",
-    "title": "Cropped straight from the file",
-    "intro": "A real piece of the file, not enlarged.",
+    "title": "The file and the print, up close",
+    "intro": "The iris is cropped straight from the file, not enlarged.",
     "badge": "Actual size",
     "fibreTitle": "Our own eye",
     "fibreAlt": "A close-up of our own restored iris, cropped from the 4096 px file: radial fibres, a gold collarette and the edge of the pupil.",
@@ -505,10 +506,10 @@
     "eyebrow": "What we never do",
     "title": "Small promises, kept",
     "items": [
-      "Repaint your iris",
-      "Present examples as customers",
-      "Hide how pictures are made",
-      "Rush you with false urgency"
+      "We don't swap your iris for another",
+      "We don't present examples as customers",
+      "We don't hide how pictures are made",
+      "We don't rush you with false urgency"
     ],
     "curatorEyebrow": "Help",
     "curatorTitle": "Can't get a sharp shot?",
@@ -562,7 +563,7 @@
       {
         "id": "look",
         "q": "Will my print look like the pictures?",
-        "a": "The pictures of rooms, hands and prints are visualisations of how a file can look once printed, not photographs. A real print differs with the print shop, the material and the light in your room, the same way a screen differs from a wall, and its colours can differ from your screen. Sizes in the pictures are illustrative, and some styles in them open soon. Ask the print shop for a proof or a sample."
+        "a": "The pictures of rooms, hands and prints are visualisations of how a file can look once printed, not photographs. A real print differs with the print shop, the material and the light in your room, the same way a screen differs from a wall, and its colours can differ from your screen. Sizes in the pictures are illustrative. Ask the print shop for a proof or a sample."
       },
       {
         "id": "how",
@@ -603,8 +604,8 @@
       {
         "id": "time",
         "q": "How long does it take?",
-        "a": "The free preview takes about a minute. Once ordering opens, your file is made in full resolution after you approve it, usually within minutes and at the latest within {hours} hours.",
-        "aOpen": "The free preview takes about a minute. After you pay, your file is made in full resolution, usually within minutes and at the latest within {hours} hours."
+        "a": "The free preview takes 1 to 3 minutes. Once ordering opens, your file is made in full resolution after you approve it, usually within minutes and at the latest within {hours} hours.",
+        "aOpen": "The free preview takes 1 to 3 minutes. After you pay, your file is made in full resolution, usually within minutes and at the latest within {hours} hours."
       },
       {
         "id": "photo",
@@ -616,7 +617,7 @@
         "q": "When can I order?",
         "a": "Ordering opens soon. Until then the free preview is available. You only need an email address to order.",
         "qOpen": "How do I order?",
-        "aOpen": "Right after your free preview, on the same page: choose your style, tick the box about the digital file and continue to Stripe's payment page, where you pay. Your order page opens straight away, and its link comes by email. You only need an email address."
+        "aOpen": "Right after your free preview, on the same page: choose your style and continue to Stripe's payment page, where you pay. Your order page opens straight away, and its link comes by email. You only need an email address."
       },
       {
         "id": "pets",
@@ -633,7 +634,7 @@
   },
   "final": {
     "title": "See your own iris",
-    "body": "All it takes is your phone, good light and about a minute.",
+    "body": "All it takes is your phone, good light and 1 to 3 minutes.",
     "imageAlt": "A dark study at dusk with our own iris behind acrylic glass on the wall."
   },
   "footer": {

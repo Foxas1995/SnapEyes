@@ -62,6 +62,8 @@ export interface LiveCameraProps {
   audio?: AudioContext | null;
   onFrames: (files: File[], cap: Cap) => void;
   onFail: (why: LiveFail) => void;
+  /** the camera shows its first picture (the counter's step cam_on) */
+  onReady?: () => void;
   onClose: () => void;
 }
 
@@ -114,7 +116,7 @@ function visible(): { top: number; h: number; vvH: number; vvTop: number; inner:
 }
 
 const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, burstLine, countLine, cancel, holdStill, done, light, shutter, close, debug, auto = false,
-  autoLine = '', whyLines, orTap = '', audio: given = null, onFrames, onFail, onClose }) => {
+  autoLine = '', whyLines, orTap = '', audio: given = null, onFrames, onFail, onReady, onClose }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const doneRef = useRef(false);
@@ -219,6 +221,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
         if (!alive) return;
         setShot((s) => ({ ...s, video: { w: v.videoWidth, h: v.videoHeight } }));
         setReady(true);
+        onReady?.();
       } catch (e) {
         if (alive) fail(e);
       }
