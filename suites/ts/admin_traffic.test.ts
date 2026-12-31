@@ -139,6 +139,7 @@ export async function run(): Promise<Row[]> {
   // the pages: wiring and words
   const app = read('src/admin/AdminApp.tsx');
   check('the admin app has the five pages and groups its tabs in three rows (day to day, visitors and advertising, tools)', ['sources', 'funnel', 'why', 'photos', 'ads'].every((p) => app.includes(`'${p}'`) && app.includes(`route.page === '${p}'`)) && /Lankytojai ir reklama/.test(app) && /TAB_GROUPS/.test(app));
+  check('the login reads the key from the field when it is sent: a key the browser filled in by itself must not leave the button grey', /field\.current\?\.value/.test(app) && /ref=\{field\}/.test(app) && /disabled=\{busy\}>\{busy && <Spinner \/>\}Prisijungti/.test(app));
   const orders = read('src/admin/Orders.tsx');
   check('the orders list shows the source of an order and filters by it', /šaltinis: \$\{campText\(r\.camp\)\}/.test(orders) && /aria-label="Šaltinis"/.test(orders));
   check('the order detail names the source', /Šaltinis \(reklama\)/.test(read('src/admin/OrderDetail.tsx')) && /DailyCard/.test(read('src/admin/Summary.tsx')));
