@@ -333,7 +333,7 @@ export const lv: TryCopy = {
   picker: {
     groups: { one: 'Tikai jūs', two: 'Jūs abi', family: 'Ģimene' },
     groupIntro: {
-      one: 'Viena varavīksnene, viena pati uz melna fona vai savā visumā.',
+      one: 'Ja vēlaties, zemāk izvēlieties efektu.',
       two: 'Partnerim: divas varavīksnenes, kas satiekas.',
       family: 'Ģimenei: katra varavīksnene saglabā savu krāsu.',
     },

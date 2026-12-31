@@ -297,6 +297,34 @@ for design in LU.DESIGNS:
             why_c.append((design, fmt, res))
 check("on the 4:5 canvas and the phone wallpaper (9:19.5) every look draws with the iris identical, at least 22 percent of the width", ok_c, why_c)
 
+# Iris Echo and a wide pupil (2026-12-31, the owner's own eye: the enlarged pupil showed as a broad black ring round the iris)
+from _lib.styles.lumen import echo as EC  # noqa: E402
+_rho = np.array([0.0, 0.5, 1.0, 1.5, 2.4])
+check("Iris Echo reads the iris at rho / zoom while the pupil hides behind the iris (as before), and from the pupil's edge on when it is wider; its own limb stays at the zoom",
+      np.array_equal(EC.echo_rho(_rho, 2.4, 0.30), _rho / 2.4) and np.array_equal(EC.echo_rho(_rho, 2.4, 0.0), _rho / 2.4)
+      and abs(float(EC.echo_rho(np.array([1.0]), 2.4, 0.55)[0]) - 0.58) < 1e-9 and abs(float(EC.echo_rho(np.array([2.4]), 2.4, 0.55)[0]) - 1.0) < 1e-9
+      and bool(np.all(np.diff(EC.echo_rho(np.linspace(0, 2.4, 200), 2.4, 0.55)) > 0)), EC.echo_rho(_rho, 2.4, 0.55).tolist())
+
+
+def echo_ring(pupil_r, old=False):
+    """The mean luma (0 to 255) of the echo just outside the iris (1.12 to 1.30 R), and whether the look's facts say where a wide pupil's echo starts."""
+    keep = EC.echo_rho
+    if old:
+        EC.echo_rho = lambda rho, zoom, pupil, clear=0.0: rho / zoom
+    try:
+        r = LU.render("echo", C.Iris(SI.png_bytes_of(kind="green", pupil="round", seed=5, pupil_r=pupil_r), f"wide{pupil_r}"), "1:1", 512)
+    finally:
+        EC.echo_rho = keep
+    a = np.asarray(r.img.convert("L"), np.float32)
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    q = np.hypot(xx + 0.5 - r.d.cx, yy + 0.5 - r.d.cy) / r.d.R
+    return float(a[(q >= 1.12) & (q <= 1.30)].mean()), "from" in r.ctx.log["echo"], hashlib.sha256(a.tobytes()).hexdigest()
+
+
+ring_n, ring_w, ring_wo, ring_no = echo_ring(0.27), echo_ring(0.56), echo_ring(0.56, old=True), echo_ring(0.27, old=True)
+check("an eye with a wide pupil (0.56 of the iris): the echo starts right behind the iris, no black ring (it was one), and an eye with a small pupil is drawn as before, byte for byte",
+      ring_w[0] > 0.5 * ring_n[0] and ring_wo[0] < 0.25 * ring_n[0] and ring_w[1] and not ring_n[1] and ring_n[2] == ring_no[2], (ring_n[:2], ring_w[:2], ring_wo[:2]))
+
 # ============================================================================================ 4. determinism and the seed
 section("4. determinism, the seed and the size")
 for design in LU.DESIGNS:

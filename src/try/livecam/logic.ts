@@ -265,8 +265,9 @@ export function debugLine(f: Facts): string {
 // 12-02..12-04 caught the room (no_eye) and faces from afar, and the countdown of 12-10 only guesses the moment. His own test of 12-11 gave the sharpest
 // photo of all ways with our camera at 3x, so the camera stays and the page finds the moment itself: about 7 times a second the middle of the video (the
 // part inside the circle, the darkness meter's crop) is drawn small and looked at; when a dark, roughly round pupil sits near the middle with a brighter
-// iris around it, in enough light and sharp, for LOCK_MS on end, a buzz and a tone, a focus at the middle, then the burst. On only for ?auto=1 first.
+// iris around it, in enough light and sharp, for LOCK_MS on end, a buzz and a tone, a focus at the middle, then the burst. For ?auto=1 first; for everybody
+// since 2026-12-31, after the owner's own phone found his eye with it.
 // The switch is here (/try reads it); the detector is pure too but in ./see.ts, so its code rides in the camera's own chunk, not in /try's.
 export const AUTO_KEY = 'snapeyes.auto';
-/** Automatic capture for everybody whose live camera is on: flip this to true (the owner's word after his phones; ?auto=0 still turns it off for a tab). */
-export const AUTO_DEFAULT = false;
+/** Automatic capture for everybody whose live camera is on: true since 2026-12-31 (?auto=0 turns it off for a tab). */
+export const AUTO_DEFAULT = true;

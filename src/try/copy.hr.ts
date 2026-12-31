@@ -331,7 +331,7 @@ export const hr: TryCopy = {
   picker: {
     groups: { one: 'Samo vi', two: 'Vas dvoje', family: 'Obitelj' },
     groupIntro: {
-      one: 'Jedna šarenica, sama na crnom ili u vlastitom svemiru.',
+      one: 'Ako želite, odaberite efekt u nastavku.',
       two: 'Za partnera: dvije šarenice koje se susreću.',
       family: 'Za obitelj: svaka šarenica zadržava svoju boju.',
     },

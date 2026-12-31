@@ -328,7 +328,7 @@ export const fi: TryCopy = {
   picker: {
     groups: { one: 'Vain sinä', two: 'Te kaksi', family: 'Perhe' },
     groupIntro: {
-      one: 'Yksi iiris, yksin mustalla tai omassa universumissaan.',
+      one: 'Valitse halutessasi tehoste alta.',
       two: 'Kumppanille: kaksi iiristä, jotka kohtaavat.',
       family: 'Perheelle: jokainen iiris säilyttää oman värinsä.',
     },

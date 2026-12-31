@@ -347,18 +347,19 @@ with patched(public=scenario_lid, built=("singles", "universe")):
           and C.why_unavailable("solo.clean", 1, LID_FAIL) == "gate" and C.why_unavailable("solo.gold", 1, LID_FAIL_BROWN) == "gate" and C.why_unavailable("solo.powder", 1, LID_FAIL) is None
           and C.why_unavailable("solo.splash", 1, LID_FAIL) is None and C.why_unavailable("solo.clean", 1, [{"cls": "own", "gate": GATE_OK}]) is None and C.why_unavailable("solo.clean", 1) is None)
     p_brown_ok, p_brown_lid = C.tile_list(1, PASS_BROWN), C.tile_list(1, LID_FAIL_BROWN)
-    check("the recommended tile for dark brown eyes is Celestial Gold while the eye passes and moves on when the eye fails the lid rule (never a held tile, no reason line from the pick table of a style that was "
+    check("the first style of one eye is Clean Iris (2026-12-31, the owner: first without an effect), with no reason line, while the eye passes; where it is not live the pick tables answer: "
+          "the recommended tile for dark brown eyes is Celestial Gold while the eye passes and moves on when the eye fails the lid rule (never a held tile, no reason line from the pick table of a style that was "
           "not picked): the first buyable tile, Powder Burst",
-          (p_brown_ok["pick"], p_brown_ok["reason"]) == ("solo.gold", "reason.solo_gold.dark_brown") and (p_brown_lid["pick"], p_brown_lid["reason"]) == ("solo.powder", None)
+          (p_brown_ok["pick"], p_brown_ok["reason"]) == ("solo.clean", None) and (p_brown_lid["pick"], p_brown_lid["reason"]) == ("solo.powder", None)
           and C.pick_for(1, LID_FAIL) == "solo.powder", (p_brown_lid["pick"], p_brown_lid["reason"]))
 with patched(public=scenario_prod, built=("singles",)):
     t_prod = C.tile_list(1, LID_FAIL)
     row_prod = {x["id"]: x for x in t_prod["tiles"]}
     check("production today (only Clean Iris and Celestial Gold live, the advisory styles Soon): an eye that fails the lid rule has NO style it can buy: the pick is null, both live tiles are held back with the reason "
-          "gate and the Soon ones are still drawn (available), so the page can show a free preview and the retake state; a passing eye is recommended Celestial Gold, as before",
+          "gate and the Soon ones are still drawn (available), so the page can show a free preview and the retake state; a passing eye is shown Clean Iris first",
           t_prod["pick"] is None and t_prod["reason"] is None and not row_prod["solo.clean"]["available"] and not row_prod["solo.gold"]["available"]
           and row_prod["solo.clean"]["stage"] == row_prod["solo.gold"]["stage"] == "live" and all(row_prod[i]["available"] and row_prod[i]["stage"] == "preview" for i in ("solo.powder", "solo.splash", "solo.radiance"))
-          and C.tile_list(1, PASS_BROWN)["pick"] == "solo.gold" and C.tile_list(1, [{"cls": "own", "gate": GATE_OK}])["pick"] == "solo.gold", (t_prod["pick"], {k: (v["stage"], v["available"]) for k, v in row_prod.items()}))
+          and C.tile_list(1, PASS_BROWN)["pick"] == "solo.clean" and C.tile_list(1, [{"cls": "own", "gate": GATE_OK}])["pick"] == "solo.clean", (t_prod["pick"], {k: (v["stage"], v["available"]) for k, v in row_prod.items()}))
 with patched(public=lambda s: s["solo.powder"].update(stage="live"), built=("singles",)):
     check("engine_for: module, design, looks, clean, gate rules, plates, atlas, canvases, the default plan of one art step, fill and work sizes",
           C.engine_for("solo.splash", 1) == {"module": "singles", "design": "splash", "looks": {}, "clean": 0, "gate_rules": "lid", "plates": ["P-SP-CROWN"],

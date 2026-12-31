@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { AUTO_DEFAULT, AUTO_KEY, TICK_TONE, COUNT_TONE, autoOn } from '../../src/try/livecam/logic';
 import {
   AUTO_KEEP, AUTO_MAX_TAKES, AUTO_TAKES, FOCUS_WAIT_MS, HINT_AFTER_MS, HINT_EVERY_MS, LOCK_MS, LOCK_TONE, SEE_EVERY_MS, SEE_SIDE, TAP_AFTER_MS,
-  edgeSharp, grayOf, pickSharpest, pictureScore, seeCrop, seeEye, watchStart, watchStep, type Seen,
+  edgeSharp, grayOf, pickSharpest, pictureScore, seeCrop, seeEye, watchStart, watchStep, withoutLamp, type Seen,
 } from '../../src/try/livecam/see';
 import { T, setCopyLang } from '../../src/try/copy';
 
@@ -86,6 +86,19 @@ export async function run(): Promise<Row[]> {
   const noisySoft = (() => { const r = rnd(3), g = blur(eye(), 3); for (let i = 0; i < g.length; i++) g[i] += 16 * (r() - 0.5); return g; })();
   check('noise does not pass for sharpness: a noisy sharp eye is ok, a noisy blurred one is not', seeEye(noisy, N).ok && seeEye(noisySoft, N).why === 'blur',
     `${show(seeEye(noisy, N))} ${show(seeEye(noisySoft, N))}`);
+  // the light's reflection in the pupil (2026-12-31, the owner: with the light on it did not find the iris): a white spot with a pale haze, small to large
+  const lamp = (g: Float32Array, r: number, dx = 0, dy = 0, haze = 1.8) => g.map((v, i) => {
+    const d = Math.hypot((i % N) + 0.5 - N / 2 - dx, Math.floor(i / N) + 0.5 - N / 2 - dy);
+    return d < r ? 252 : v + (252 - v) * 0.4 * Math.exp(-(((d - r) / (haze * r)) ** 2));
+  });
+  const big26 = eye({ pr: 26, ir: 68 });
+  const lit = [lamp(eye(), 3), lamp(eye(), 5), lamp(eye(), 7, 2, 1, 0.6), lamp(big26, 6), lamp(big26, 10, 0, 0, 1), lamp(big26, 10, 4, 2, 0.8)].map((g) => seeEye(g, N));
+  check('with the light on: a white reflection with its haze in the pupil, small to large, in the middle or beside it, does not hide the eye', lit.every((s) => s.ok), lit.map(show).join(' '));
+  const litSoft = seeEye(lamp(blur(eye({ pr: 26, ir: 68 }), 5), 8), N), wall = [21, 22, 23].map((s) => seeEye(lamp(texture(s, 110, 50), 7), N));
+  check('the light does not make an eye of anything else: a blurred eye stays blurred, a wall with a bright spot is no eye', !litSoft.ok && wall.every((s) => !s.ok), [litSoft, ...wall].map(show).join(' '));
+  const plain = eye();
+  check('an eye without a reflection is read as before (nothing is taken out), and an iris inside a dark rim is no reflection', withoutLamp(plain, N) === null && withoutLamp(plain.map((v, i) => {
+    const d = Math.hypot((i % N) + 0.5 - N / 2, Math.floor(i / N) + 0.5 - N / 2); return d > 43 && d < 48 ? 40 : v; }), N) === null);
   const e1 = edgeSharp(eye(), N, N / 2, N / 2, 15, 100), e2 = edgeSharp(blur(eye(), 2), N, N / 2, N / 2, 15, 100);
   check('the edge measure does not depend on the light: the same eye at 60 percent light gives the same sharpness', Math.abs(edgeSharp(scale(eye(), 0.6), N, N / 2, N / 2, 15, 60) - e1) < 0.01 && e1 > 2 * e2,
     JSON.stringify([e1, e2]));
@@ -129,12 +142,12 @@ export async function run(): Promise<Row[]> {
   check('the score of a picture: a sharp eye over a softer one over a blurred one, any eye over a frame with none', sc[0] > sc[1] && sc[1] > sc[2] && sc[2] > sc[3] && sc[3] >= sc[4],
     JSON.stringify(sc.map((v) => Math.round(v * 1000) / 1000)));
 
-  // ---- the switch: ?auto=1 for the owner's test, kept for the tab; nobody else (AUTO_DEFAULT)
+  // ---- the switch: on for everybody since 2026-12-31 (AUTO_DEFAULT, the owner's phone found his eye); ?auto=0 and ?auto=1 are kept for the tab
   const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m }; };
   const s1 = mem();
   const seq = [autoOn('?auto=1&lang=lt', s1), autoOn('?lang=lt', s1), autoOn('?auto=0', s1), autoOn('', s1)];
-  check('the switch: ?auto=1 turns it on for the tab (kept in sessionStorage), ?auto=0 off (kept too); everybody else gets AUTO_DEFAULT, which is off',
-    AUTO_DEFAULT === false && seq.join() === 'true,true,false,false' && s1.m.get(AUTO_KEY) === '0' && !autoOn('', mem()) && !autoOn('?auto=2', mem()) && autoOn('?auto=1', null),
+  check('the switch: ?auto=1 turns it on for the tab (kept in sessionStorage), ?auto=0 off (kept too); everybody else gets AUTO_DEFAULT, which is on',
+    AUTO_DEFAULT === true && seq.join() === 'true,true,false,false' && s1.m.get(AUTO_KEY) === '0' && autoOn('', mem()) && autoOn('?auto=2', mem()) && autoOn('', null) && !autoOn('?auto=0', null),
     JSON.stringify(seq));
   const app = readFileSync('src/try/TryApp.tsx', 'utf8'), cam = readFileSync('src/try/livecam/LiveCamera.tsx', 'utf8'), logic = readFileSync('src/try/livecam/logic.ts', 'utf8');
   check('the page: automatic only where the live camera is on and the switch says so; the sound opened inside the gold button\'s tap and handed to the view',
@@ -143,7 +156,7 @@ export async function run(): Promise<Row[]> {
       && !/from '\.\/livecam\/see'/.test(app) && !logic.includes("from './see'"));   // the detector stays out of /try's own chunk
   check('the view: without auto everything as before (the countdown line, 4 pictures, the darkness meter); with it the detector, the moment\'s buzz and tone, a focus at the middle, then 6 pictures of which the sharpest 4 go',
     cam.includes('const want = auto ? AUTO_TAKES : BURST;') && cam.includes('}, (k) => setTaken(k), want, auto ? AUTO_MAX_TAKES : MAX_TAKES);') && cam.includes('const kept = auto ? pickSharpest(res.kept, AUTO_KEEP) : res.kept;')
-      && cam.includes('if (auto) return;') && cam.includes('if (!auto || !ready || busy || finished || counting || locked) return;') && cam.includes('buzz(LOCK_BUZZ);')
+      && cam.includes('if (auto) return;') && cam.includes('if (!auto || !ready || busy || finished || counting || locked || settling) return;') && cam.includes('buzz(LOCK_BUZZ);')
       && cam.includes('tone(audio, LOCK_TONE.hz, LOCK_TONE.ms);') && cam.includes('focusMiddle();') && cam.includes('}, FOCUS_WAIT_MS);') && cam.includes("c.focusMode = 'single-shot';")
       && cam.includes('{taken} / {want}') && cam.includes("${offer && !count && !locked && !busy ? 'ring-4 ring-gold' : ''}") && cam.includes('onClick={tapShutter}'));
   check('the moment\'s tone is its own (between the countdown\'s and the picture\'s), short; the focus has about 400 ms', LOCK_TONE.hz > COUNT_TONE.hz && LOCK_TONE.hz !== TICK_TONE.hz

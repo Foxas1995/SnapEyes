@@ -315,7 +315,7 @@ export const lt: TryCopy = {
   picker: {
     groups: { one: 'Tik Jūs', two: 'Jūs dviese', family: 'Šeima' },
     groupIntro: {
-      one: 'Viena rainelė, viena juodame fone arba savo pačios visatoje.',
+      one: 'Jei norite, žemiau pasirinkite efektą.',
       two: 'Partneriui: dvi rainelės, kurios susitinka.',
       family: 'Šeimai: kiekviena rainelė išlaiko savo spalvą.',
     },

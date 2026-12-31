@@ -15,9 +15,9 @@
 //   default   (2026-12-02) an Android and an iPhone without ?cam=1 get the camera view by itself, with no facts line; a refusal opens the capture input with
 //             no grey line. The iPhone runs without ImageCapture, as a real one does: its four pictures are frames of the video
 //   auto      (2026-12-11, the owner: "daryk automatinį, tinka") Chrome's fake camera plays a video file made here from the sample eye (a temp folder, never
-//             the repository): with ?auto=1 the eye video (1.6 s blurred, then sharp) locks and sends the 4 sharpest of 6 pictures with no shutter press;
+//             the repository): without anything in the address (on for everybody since 2026-12-31) the eye video (1.6 s blurred, then sharp) locks and sends the 4 sharpest of 6 pictures with no shutter press;
 //             a video with no eye (skin and lashes) never shoots, says the reason after 3 s and highlights the shutter after 12 s, whose press runs the
-//             countdown and the burst as before; a video of the blurred eye only never shoots and says to hold still. Without ?auto=1 none of it shows.
+//             countdown and the burst as before; a video of the blurred eye only never shoots and says to hold still. With ?auto=0 none of it shows (the manual parts above run so).
 //             --shots <dir> saves phone screenshots of the automatic view (waiting, with a reason, the shutter offered, at the moment)
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -83,7 +83,7 @@ const j = async (page, expr) => JSON.parse(await page.eval(`JSON.stringify(${exp
 try {
   // ---- burst
   {
-    const page = await open('/try?lang=lt&cam=1');
+    const page = await open('/try?lang=lt&cam=1&auto=0');
     await page.goto(`${origin}/try?lang=lt`);           // the same tab without ?cam=1: it remembers
     await page.loaded();
     await waitFor(page, "!!document.querySelector('[data-testid=camera-direct]')", 20000);
@@ -110,7 +110,7 @@ try {
     const countLine = await page.eval("(document.querySelector('[data-testid=live-countline]') || {}).textContent || ''");
     ok('countdown', countLine === 'Paspaudę turėsite 3 sekundes atsukti telefoną į akį.', `before the tap a line under the hint says the 3 seconds: "${countLine}"`);
     ok('auto', !(await page.eval("!!document.querySelector('[data-testid=live-autoline]') || !!document.querySelector('[data-testid=live-why]')")),
-      'without ?auto=1 the view has no automatic line and no reason line (everything as before)');
+      'with ?auto=0 the view has no automatic line and no reason line (the manual way as before)');
     const clicksBefore = (await j(page, 'window.__clicks')).length;
     await tap(page, 'live-shutter');
     // what the person sees during the burst, sampled until the view closes: the count, the shutter, the "Done"
@@ -152,7 +152,7 @@ try {
   // a second tap during the countdown cancels it: no burst, nothing sent, the view stays open and ready with its lines back; the close button during a
   // countdown stops it too
   {
-    const page = await open('/try?lang=lt&cam=1');
+    const page = await open('/try?lang=lt&cam=1&auto=0');
     await tap(page, 'camera-direct');
     await waitFor(page, "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled", 10000);
     await tap(page, 'live-shutter');
@@ -174,7 +174,7 @@ try {
 
   // the close button stops the camera too (a hidden page does the same in the code: not drivable in a headless tab)
   {
-    const page = await open('/try?lang=en&cam=1');
+    const page = await open('/try?lang=en&cam=1&auto=0');
     await tap(page, 'camera-direct');
     await waitFor(page, "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled", 10000);
     await page.eval("document.querySelector('[data-testid=live-close]').click()");
@@ -186,7 +186,7 @@ try {
 
   // ---- an in-app browser (Messenger's Android web view reports more height than it shows): the controls keep out of the top 72 and the bottom 100 px
   {
-    const page = await open('/try?lang=lt&cam=1', 'fake', FB_UA, [360, 740]);
+    const page = await open('/try?lang=lt&cam=1&auto=0', 'fake', FB_UA, [360, 740]);
     await tap(page, 'camera-direct');
     await waitFor(page, "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled", 10000);
     // the words at the top (before the tap, and the count during the burst) keep clear of the close button and inside the band the web view surely shows:
@@ -201,14 +201,25 @@ try {
       `at 360 x 740 in Messenger's browser the hint, the second line and the count keep 72 px below the top and clear of the close button (before ${JSON.stringify(w1)}, during ${JSON.stringify(w2)})`);
     await waitFor(page, "!document.querySelector('[data-testid=live-camera]')", 20000);
     await page.close();
-    const page2 = await open('/try?lang=lt&cam=1', 'fake', FB_UA);
+    // automatic (what everybody gets): its longer line, in the four longest languages, keeps clear too and stays above the circle
+    for (const l of ['lt', 'de', 'hu', 'fi']) {
+      const p = await open(`/try?lang=${l}`, 'fake', FB_UA, [360, 740]);
+      await tap(p, 'camera-direct');
+      await waitFor(p, "!!document.querySelector('[data-testid=live-autoline]')", 10000);
+      const w = await j(p, words);
+      const low = Math.max(...w.lines.map((r) => r.b ?? 0));
+      ok('inapp', clear(w) && w.lines.length >= 2, `${l}: the automatic lines at 360 x 740 keep clear of the close button (${JSON.stringify(w)}, lowest ${low})`);
+      if (shots) { mkdirSync(shots, { recursive: true }); writeFileSync(join(shots, `inapp_auto_${l}.png`), await p.shot()); }
+      await p.close();
+    }
+    const page2 = await open('/try?lang=lt&cam=1&auto=0', 'fake', FB_UA);
     await tap(page2, 'camera-direct');
     await waitFor(page2, "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled", 10000);
     const g = await j(page2, "(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const v = r('[data-testid=live-camera]'), h = r('[data-testid=live-hint]'), x = r('[data-testid=live-close]'), s = r('[data-testid=live-shutter]'); return { vTop: Math.round(v.top), vBottom: Math.round(v.bottom), hint: Math.round(h.top - v.top), close: Math.round(x.top - v.top), shutter: Math.round(v.bottom - s.bottom), vv: Math.round(visualViewport.height) }; })()");
     ok('inapp', g.hint >= 72 && g.close >= 72 && g.shutter >= 100 && g.vBottom - g.vTop === g.vv,
       `in Messenger's browser the hint and the close button stand 72 px or more below the view's top and the shutter 100 px or more above its bottom; the view is the visual viewport (${JSON.stringify(g)})`);
     await page2.close();
-    const plain = await open('/try?lang=lt&cam=1');
+    const plain = await open('/try?lang=lt&cam=1&auto=0');
     await tap(plain, 'camera-direct');
     await waitFor(plain, "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled", 10000);
     const p2 = await j(plain, "(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const v = r('[data-testid=live-camera]'), s = r('[data-testid=live-shutter]'); return { shutter: Math.round(v.bottom - s.bottom) }; })()");
@@ -225,7 +236,7 @@ try {
     try {
       const page = await dark.page({ width: 390, height: 844, mobile: true });
       await page.send('Page.addScriptToEvaluateOnNewDocument', { source: SPY('fake') });
-      await page.goto(`${origin}/try?lang=lt&cam=1`);
+      await page.goto(`${origin}/try?lang=lt&cam=1&auto=0`);
       await page.loaded();
       await waitFor(page, "!!document.querySelector('[data-testid=camera-direct]')", 20000);
       await sleep(600);
@@ -301,12 +312,12 @@ try {
       return page;
     };
     try {
-      // the eye: an Android's own default camera with ?auto=1 (no ?cam=1); nobody touches the shutter
+      // the eye: an Android's own default camera, nothing in the address; nobody touches the shutter
       await withFile(files.eye, async (b) => {
-        const page = await openIn(b, '/try?lang=lt&auto=1', AND_UA);
+        const page = await openIn(b, '/try?lang=lt', AND_UA);
         const t0 = Date.now();
         const first = await j(page, state);
-        ok('auto', first && first.line === AUTO_LINE && !first.countline && !first.why, `with ?auto=1 the line instead of the countdown's says what will happen (${JSON.stringify(first)})`);
+        ok('auto', first && first.line === AUTO_LINE && !first.countline && !first.why, `with nothing in the address the line instead of the countdown's says what will happen (${JSON.stringify(first)})`);
         const seen = { counts: [], locked: false, gold: false, lockAt: 0, done: false, countdown: false, why: new Set() };
         let lockShot = false;
         for (let t1 = Date.now(); Date.now() - t1 < 30000;) {
@@ -331,7 +342,7 @@ try {
       });
       // no eye: never shoots; the reason after 3 s, the shutter offered after 12 s; its press runs the countdown and the burst (4 of 6)
       await withFile(files.skin, async (b) => {
-        const page = await openIn(b, '/try?lang=lt&cam=1&auto=1', null);
+        const page = await openIn(b, '/try?lang=lt&cam=1', null);
         const t0 = Date.now();
         await sleep(800);
         await snap(page, 'auto_1_waiting');
@@ -358,7 +369,7 @@ try {
       });
       // the eye, blurred all the time: never shoots, says to hold still
       await withFile(files.blur, async (b) => {
-        const page = await openIn(b, '/try?lang=lt&auto=1', IOS_UA);
+        const page = await openIn(b, '/try?lang=lt', IOS_UA);
         await sleep(5000);
         const st = await j(page, state);
         ok('auto', st && st.sent === 0 && !st.locked && !st.count && st.why === 'Laikykite ramiai, šiek tiek toliau',
@@ -399,9 +410,9 @@ try {
     const step = await page.eval("[...document.querySelectorAll('[data-testid=capture-guide] li')].map((e) => e.textContent).join(' | ')");
     await tap(page, 'camera-direct');
     const opened = await waitFor(page, "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled", 10000);
-    const st = await j(page, "({ facts: !!document.querySelector('[data-testid=live-facts]'), clicks: window.__clicks.length, hint: (document.querySelector('[data-testid=live-camera]') || {}).textContent || '' })");
-    ok('default', opened && !st.facts && st.clicks === 0 && st.hint.includes('Laikykite akį apskritime') && /apie 10-15\scm/.test(step),
-      `${who} without ?cam=1: the gold button opens the camera view, no facts line, no input opened, the tips say the live distance (${JSON.stringify(st)}; ${step})`);
+    const st = await j(page, "({ facts: !!document.querySelector('[data-testid=live-facts]'), auto: !!document.querySelector('[data-testid=live-autoline]'), clicks: window.__clicks.length, hint: (document.querySelector('[data-testid=live-camera]') || {}).textContent || '' })");
+    ok('default', opened && !st.facts && st.auto && st.clicks === 0 && st.hint.includes('Laikykite akį apskritime') && /apie 10-15\scm/.test(step),
+      `${who} without ?cam=1: the gold button opens the camera view with automatic capture on, no facts line, no input opened, the tips say the live distance (${JSON.stringify(st)}; ${step})`);
     await tap(page, 'live-shutter');
     const sent = await waitFor(page, "window.__sent.filter((b) => b.device && b.device.source === 'live').length >= 4 && !document.querySelector('[data-testid=live-camera]')", 30000);
     const caps = await j(page, "window.__sent.map((b) => b.device && b.device.cap && b.device.cap.how)");

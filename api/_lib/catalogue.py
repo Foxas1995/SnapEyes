@@ -39,6 +39,7 @@ LAYOUT_NAMES = LN.LAYOUT_NAMES     # {layout id: {en, de, lt, hu}}: the words (a
 LAYOUT_LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv")
 PLATES_VERSION = R.PLATES_VERSION
 DEFAULT_STYLE = R.DEFAULT_STYLE
+FIRST_STYLE = R.FIRST_STYLE
 
 STAGES = ("planned", "lab", "preview", "live")        # low to high; "retired" stands outside the ranking
 STAGE_RANK = {s: i for i, s in enumerate(STAGES)}
@@ -524,13 +525,16 @@ def lid_heavy(profile):
 
 
 def pick_for(n, profiles=None, skip=()):
-    """The recommended tile: among the tiles the customer can BUY now (live and available), the first whose pick lists the set's
+    """The recommended tile, the one shown first: among the tiles the customer can BUY now (live and available), for one eye FIRST_STYLE (Clean Iris
+    since 2026-12-31, the owner: the iris without an effect first, the effects are the customer's choice); else the first whose pick lists the set's
     colour class, else DEFAULT_STYLE if it is one of them, else the first. None when nothing can be bought. The table is
     price blind: it reads the class and the stage, never the price. skip: ids the engine itself refused when it came to draw them (a
     refusal the profile did not predict, api/compose.py): they are no longer buyable for these eyes."""
     buyable = [t for t in tiles_for(n, profiles) if t["stage"] == "live" and t["available"] and t["id"] not in skip]
     if isinstance(profiles, (list, tuple)) and any(lid_heavy(p) for p in profiles):
         buyable = [t for t in buyable if t["id"] not in LID_ADVICE] or buyable          # never the only buyable tile taken away: then it stays the pick
+    if n == 1 and any(t["id"] == FIRST_STYLE for t in buyable):
+        return FIRST_STYLE
     cls = set_class(profiles)
     for t in buyable:
         if cls in STYLES[t["id"]]["pick"]:

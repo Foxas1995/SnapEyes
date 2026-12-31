@@ -196,8 +196,9 @@ const COUNTDOWN = { js: 389, css: 64 };
 // and the landing loads none of it. AUTOCAP is what this script still counts, measured per chunk, gzip level 6, on the tree with it against its parent (58b5cc4,
 // both built the same way): the live camera's own chunk, which only /try loads when the camera opens (LiveCamera-*.js 4,847 to 7,351 B, +2,504 B: the detector
 // of src/try/livecam/see.ts and the view's automatic parts). The stylesheets did not move; /try's own chunk (not counted here) grew by 852 B, the words in
-// eight languages and the switch. Re-measure it when the detector or the camera view change.
-const AUTOCAP = { js: 2504, css: 0 };
+// eight languages and the switch. Since 2026-12-31 (on for everybody; the detector sees past the reflection of the phone's own light) + 424 B: the same chunk, 7,415 to
+// 7,839 B against its parent (164f837, both built the same way). Re-measure it when the detector or the camera view change.
+const AUTOCAP = { js: 2928, css: 0 };
 // The counted steps of 2026-12-25 (the owner: "ištaisyk klaidas ir skaitiklį") are named in the privacy policy, in eight languages: a legal text, not motion, and the landing
 // loads none of it. COUNTED is only the legal pages' entry (main-*.js 213,163 to 213,519 B, +356 B), measured per chunk, gzip level 6, on the tree with it against its parent
 // (cb9c86e, both built the same way). Everything else this script counts moved by +155 B of JavaScript (the landing's corrected sentences, the second price note of a style tile and

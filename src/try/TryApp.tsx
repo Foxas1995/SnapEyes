@@ -77,8 +77,8 @@ const CAM_MODE = typeof window !== 'undefined'
   : 'off';
 const CAM = CAM_MODE !== 'off';
 const CAM_TEST = CAM_MODE === 'test';
-// automatic capture inside the live camera (2026-12-11, the owner: "daryk automatinį, tinka"): the page finds the iris and shoots by itself. Only for the test
-// link ?auto=1 first (kept for the tab like ?cam=1, ?auto=0 off); for everybody whose live camera is on: AUTO_DEFAULT = true in src/try/livecam/logic.ts
+// automatic capture inside the live camera (2026-12-11, the owner: "daryk automatinį, tinka"): the page finds the iris and shoots by itself, for
+// everybody whose live camera is on since 2026-12-31 (AUTO_DEFAULT in src/try/livecam/logic.ts; ?auto=0 turns it off for the tab)
 const AUTO = CAM && typeof window !== 'undefined' && autoOn(window.location.search, (() => { try { return window.sessionStorage; } catch { return null; } })());
 const loadCamera = () => import('./livecam/LiveCamera');
 const LiveCamera = lazy(loadCamera);

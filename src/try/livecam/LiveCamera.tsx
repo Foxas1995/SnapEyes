@@ -16,7 +16,8 @@
 // camera at the eye, so the page finds the moment itself: about 7 times a second the circle's part of the video is looked at (see.ts seeEye: a round dark
 // pupil near the middle, a brighter iris around it, enough light, a sharp edge); good for half a second on end, it buzzes, plays one tone, asks a focus at
 // the middle and takes 6 pictures, of which the 4 sharpest go (measured on the phone the same way). Waiting, it says the main reason after about 3 s and
-// offers the shutter after about 12 s; the shutter is there all the time and runs the countdown as before.
+// offers the shutter after about 12 s; the shutter is there all the time and runs the countdown as before. On for everybody since 2026-12-31; the same day the
+// detector learned to look past the light's own reflection in the pupil (see.ts withoutLamp), and a switched light restarts the wait.
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Check, X, Flashlight } from 'lucide-react';
 import {
@@ -288,7 +289,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
   // (watchStep). Not during a countdown (the shutter was pressed), after the moment, during the burst; a cancelled countdown starts the wait again
   const counting = count > 0;
   useEffect(() => {
-    if (!auto || !ready || busy || finished || counting || locked) return;
+    if (!auto || !ready || busy || finished || counting || locked || settling) return;     // a switched light: its exposure settles first
     const c = document.createElement('canvas');
     c.width = SEE_SIDE; c.height = SEE_SIDE;
     const g = c.getContext('2d', { willReadFrequently: true });
@@ -312,7 +313,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
     }, SEE_EVERY_MS);
     return () => { window.clearInterval(id); c.width = 0; c.height = 0; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auto, ready, busy, finished, counting, locked, zoom]);
+  }, [auto, ready, busy, finished, counting, locked, settling, zoom]);
 
   // the moment: one short buzz and one tone (the page's sound, opened in the tap that opened the view), a focus at the middle, FOCUS_WAIT_MS, the burst
   useEffect(() => {

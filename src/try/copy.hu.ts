@@ -341,7 +341,7 @@ export const hu: TryCopy = {
   picker: {
     groups: { one: 'Csak te', two: 'Ti ketten', family: 'Család' },
     groupIntro: {
-      one: 'Egy írisz, egyedül fekete háttéren, vagy egy saját univerzumba ágyazva.',
+      one: 'Ha szeretnél, válassz lent egy effektet.',
       two: 'A párodnak: két írisz, amelyek találkoznak.',
       family: 'A családodnak: minden írisz megtartja a saját színét.',
     },

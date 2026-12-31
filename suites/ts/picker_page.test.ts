@@ -63,7 +63,7 @@ export async function run(): Promise<Row[]> {
   const m1 = model(1, singles, [eye(1)], { priceOf, look: 'echo' }, 'solo.powder', 'reason.solo_powder.own');
   const h1 = renderToStaticMarkup(createElement(StylePicker, { model: m1 }));
   check('the picker: the landing\'s group word and line for one eye, the list labelled, one tile per style in the server\'s order', has(h1, 'style-picker') && h1.includes('data-group="one"') && text(h1).includes('Just you')
-    && text(h1).includes('One iris, alone on black or set in a universe of its own.') && /aria-label="Styles for your eyes"/.test(h1)
+    && text(h1).includes('Pick an effect below if you like.') && /aria-label="Styles for your eyes"/.test(h1)
     && [...h1.matchAll(/data-testid="tile-([a-z-]+)"/g)].map((m) => m[1]).filter((s) => s !== 'price' && s !== 'list').join() === 'powder-burst,universe,radiance,clean-iris');
   check('the recommended tile is framed, says Recommended and carries its reason line; it is the only one', (h1.match(/data-testid="recommended"/g) ?? []).length === 1 && text(h1).includes('Recommended') && text(h1).includes('Your own colours, turned to powder'));
   check('a live tile prints its price (the black class and the art class), a Soon tile prints none but the word Soon', (h1.match(/data-testid="tile-price"/g) ?? []).length === 3 && h1.includes('P-BLACK') && !/Radiance[^<]*<[^>]*>[^<]*P-/.test(h1)

@@ -26,6 +26,9 @@ are single lines of the form NAME = value.
   PLATES_VERSION  the version of the plate library a render may pick from (a plate added later never changes an older pick)
   DEFAULT_STYLE   the style a preview falls back to when a request names none the server knows (a style of one eye the customer can see:
                   since the cutover a v3 style, Powder Burst; the recommended tile for grey eyes is Radiance once it is live, until then this one)
+  FIRST_STYLE     the style shown first for ONE eye, whatever its class, when that eye can take it (catalogue.pick_for): Clean Iris since 2026-12-31
+                  (the owner: first without an effect, the effects are the customer's choice). Where it is held back, and for two eyes and more, the
+                  pick tables below answer, then DEFAULT_STYLE
   EFFECTIVE_DEFAULT  the stage a style of the v3 engine has until the owner's recorded tick in the admin page says otherwise: "preview" since the
                   cutover, so that raising a ceiling to live in this file never makes anything orderable by itself (the owner's L0 and L1 ticks and
                   his switch do, api/_lib/stage_overrides.py); "" means the ceiling alone decides (the state before the cutover). The six legacy
@@ -64,6 +67,7 @@ Fields of an entry (all are required):
 STYLES_SCHEMA = 1
 PLATES_VERSION = 1
 DEFAULT_STYLE = "solo.halo"
+FIRST_STYLE = "solo.clean"
 EFFECTIVE_DEFAULT = "preview"
 STYLES = {
     "solo.clean": {

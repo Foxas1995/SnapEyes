@@ -395,9 +395,9 @@ check("a set that passes is untouched: every single is available, the policy of 
       all(d_pass[i]["available"] and d_pass[i]["why"] is None for i in SINGLES) and (d_pass["solo.clean"]["gate"], d_pass["solo.gold"]["gate"]) == ("hard", "hard")
       and all("image" in t for t in batch_pass["tiles"] if t["id"] in SINGLES), {k: (v["available"], v["why"]) for k, v in d_pass.items()})
 check("the recommended tile is never a held one: a failing own-colour eye is recommended Powder Burst, a failing dark brown eye (the colour Celestial Gold is recommended for) is not recommended Gold and gets no "
-      "reason line, and a passing dark brown eye is still recommended Celestial Gold with its reason",
+      "reason line, and a passing eye of any class is shown Clean Iris first, with no reason line (2026-12-31, the owner: first without an effect)",
       r_fail["pick"]["id"] == "solo.powder" and r_brown_fail["pick"]["id"] == "solo.powder" and r_brown_fail["pick"]["reason"] is None
-      and (r_brown_ok["pick"]["id"], r_brown_ok["pick"]["reason"]) == ("solo.gold", "reason.solo_gold.dark_brown") and one_pick["style"] == "solo.powder",
+      and (r_brown_ok["pick"]["id"], r_brown_ok["pick"]["reason"]) == ("solo.clean", None) and one_pick["style"] == "solo.powder",
       (r_fail["pick"], r_brown_fail["pick"], r_brown_ok["pick"], one_pick.get("style")))
 check("asked alone, Clean Iris or Celestial Gold for the failing eye is 422 style_unavailable, why gate, the style named, the sentence of the gate, no retry; Powder Burst for the same eye is drawn",
       all(getattr(e, "status", None) == 422 and e.body["reason"] == "style_unavailable" and e.body["why"] == "gate" and e.body["retry"] is False and e.body["error"] == CMP.WORDS["gate"]["en"] for e in (e_clean, e_gold))

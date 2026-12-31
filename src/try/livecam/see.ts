@@ -27,6 +27,10 @@ export const PUPIL_FILL = 0.5;            // ...and filled at least this much (a
 export const RING_STEP = 25;              // the iris ring (1.3 to 2.3 pupil radii) is at least this much brighter than the pupil
 export const SHARP_MIN = 0.17;            // the pupil's edge (edgeSharp). Set on 2026-12-11 on 300 real live photos of 12-02..12-11: 66 of the 80 the server
                                           // accepted lock (0.25: 44), none of the 78 with no eye, 27 of the 89 too blurry (the server still refuses those)
+export const LAMP_TOP = 215;              // the light's reflection in the pupil (withoutLamp): white at its top...
+export const LAMP_STEP = 25;              // ...at least this much brighter than the dark around it that closes it in...
+export const LAMP_R_MAX = 0.2;            // ...its radius, haze and all, at most this part of the side; the dark around it is darker than the middle grey by PUPIL_SPREAD
+export const LAMP_CUT = 0.6;              // the pupil's cut on the second look, when the light's haze lies over the pupil too
 
 /** The square the detector reads from a w x h picture: the darkness meter's crop (the middle half of what the view shows, `crop` being our CSS zoom, 1 on
  *  a real zoom), made square on its shorter side. On a phone held upright with the track at 3x this is about the circle the view draws. */
@@ -130,9 +134,60 @@ export function quartile(g: ArrayLike<number>, n: number): number {
   return k * 4 + 2;
 }
 
-/** What the detector sees in the square: ok when the light is enough, a round pupil sits near the middle with a brighter iris around it, and its edge is
- *  sharp; otherwise the reason (dark: too dark; far: no pupil, too small or off the middle; blur: an eye, not sharp). */
+/** The middle grey of the square (a histogram's median). */
+function middle(g: ArrayLike<number>, n: number): number {
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < n * n; i++) hist[Math.max(0, Math.min(255, Math.round(g[i])))] += 1;
+  let mid = 0;
+  for (let acc = 0; mid < 255; mid++) { acc += hist[mid]; if (acc >= (n * n) / 2) break; }
+  return mid;
+}
+
+/** The square with the light's reflection taken out of the pupil, or null when there is none. The phone's light sits beside the lens, so it shines back
+ *  from inside the pupil: a white spot, often with a pale haze, and the pupil is no longer one dark disc (2026-12-31, the owner: "with the light on it does
+ *  not find the iris, without it it does"). Every pixel is brought down to the brightest level it can be reached at from the border of the square (a flood
+ *  from the border, brightest first); only what is closed in by darker pixels changes. Of that, only a spot that is white at its top (LAMP_TOP), near the
+ *  middle, no larger than a pupil and closed in by the dark of a pupil is taken out: an iris inside its dark rim and a window's reflection stay as they are. */
+export function withoutLamp(g: ArrayLike<number>, n: number): Float32Array | null {
+  const N = n * n, lev = new Int16Array(N).fill(-1), next = new Int32Array(N), head = new Int32Array(256).fill(-1);
+  const val = (i: number) => Math.max(0, Math.min(255, Math.round(g[i])));
+  const push = (i: number, v: number) => { lev[i] = v; next[i] = head[v]; head[v] = i; };
+  for (let k = 0; k < n; k++) for (const i of [k, (n - 1) * n + k, k * n, k * n + n - 1]) if (lev[i] < 0) push(i, val(i));
+  for (let v = 255; v >= 0; v--) {
+    while (head[v] >= 0) {
+      const i = head[v], x = i % n; head[v] = next[i];
+      for (const j of [x > 0 ? i - 1 : -1, x < n - 1 ? i + 1 : -1, i - n, i + n]) if (j >= 0 && j < N && lev[j] < 0) push(j, Math.min(v, val(j)));
+    }
+  }
+  const seen = new Uint8Array(N), out = Float32Array.from(g), c = n / 2, dark = middle(g, n) - PUPIL_SPREAD;
+  let found = false;
+  for (let i0 = 0; i0 < N; i0++) {
+    if (seen[i0] || val(i0) - lev[i0] < LAMP_STEP) continue;
+    const part = [i0]; seen[i0] = 1;
+    let top = 0, sx = 0, sy = 0, rim = 0;
+    for (let k = 0; k < part.length; k++) {
+      const i = part[k], x = i % n; top = Math.max(top, g[i]); rim = Math.max(rim, lev[i]); sx += x; sy += (i - x) / n;
+      for (const j of [x > 0 ? i - 1 : -1, x < n - 1 ? i + 1 : -1, i - n, i + n]) if (j >= 0 && j < N && !seen[j] && val(j) - lev[j] >= LAMP_STEP) { seen[j] = 1; part.push(j); }
+    }
+    if (top < LAMP_TOP || rim > dark || part.length > Math.PI * (LAMP_R_MAX * n) ** 2) continue;
+    if (Math.hypot(sx / part.length + 0.5 - c, sy / part.length + 0.5 - c) > 0.35 * n) continue;
+    found = true;
+    for (const i of part) out[i] = lev[i];
+  }
+  return found ? out : null;
+}
+
+/** What the detector sees in the square, the light's reflection taken out first (its own hard edge would also pass for a sharp pupil). */
 export function seeEye(g: ArrayLike<number>, n: number): Seen {
+  const clean = withoutLamp(g, n);
+  if (!clean) return lookAt(g, n);
+  const first = lookAt(clean, n);
+  return first.why === 'far' ? lookAt(clean, n, LAMP_CUT) : first;
+}
+
+/** One look at the square: ok when the light is enough, a round pupil sits near the middle with a brighter iris around it, and its edge is
+ *  sharp; otherwise the reason (dark: too dark; far: no pupil, too small or off the middle; blur: an eye, not sharp). */
+function lookAt(g: ArrayLike<number>, n: number, part = PUPIL_CUT): Seen {
   let sum = 0;
   for (let i = 0; i < n * n; i++) sum += g[i];
   const luma = sum / (n * n);
@@ -142,10 +197,7 @@ export function seeEye(g: ArrayLike<number>, n: number): Seen {
   if (tooDark(quartile(g, n))) return no('dark');
   const s = boxBlur(g, n, 2);
   // the middle grey (a histogram's median) and the darkest spot in the middle disc
-  const hist = new Uint32Array(256);
-  for (let i = 0; i < n * n; i++) hist[Math.max(0, Math.min(255, Math.round(s[i])))] += 1;
-  let mid = 0;
-  for (let acc = 0; mid < 255; mid++) { acc += hist[mid]; if (acc >= (n * n) / 2) break; }
+  const mid = middle(s, n);
   const c = n / 2, search = 0.35 * n;
   let lo = 256, at = -1;
   for (let y = Math.floor(c - search); y < c + search; y++) {
@@ -157,7 +209,7 @@ export function seeEye(g: ArrayLike<number>, n: number): Seen {
   }
   if (at < 0 || mid - lo < PUPIL_SPREAD) return no('far');
   // the pupil: the dark pixels joined to that spot (4 neighbours), given up once larger than any pupil could be
-  const cut = lo + PUPIL_CUT * (mid - lo);
+  const cut = lo + part * (mid - lo);
   const maxA = Math.PI * (PUPIL_R_MAX * n) ** 2 * 1.5;
   const seen = new Uint8Array(n * n), stack = new Int32Array(n * n);
   let top = 0, area = 0, sx = 0, sy = 0, sv = 0, bx0 = n, bx1 = 0, by0 = n, by1 = 0;

@@ -388,7 +388,7 @@ const en = {
   picker: {
     groups: { one: 'Just you', two: 'Two of you', family: 'Family' },
     groupIntro: {
-      one: 'One iris, alone on black or set in a universe of its own.',
+      one: 'Pick an effect below if you like.',
       two: 'For a partner: two irises that meet.',
       family: 'For a family: each iris keeps its own colour.',
     },
@@ -920,7 +920,7 @@ const de: TryCopy = {
   picker: {
     groups: { one: 'Nur Sie', two: 'Sie zu zweit', family: 'Familie' },
     groupIntro: {
-      one: 'Eine Iris, allein auf Schwarz oder in einem eigenen Universum.',
+      one: 'Wenn Sie möchten, wählen Sie unten einen Effekt.',
       two: 'Für Ihren Partner: zwei Iriden, die sich treffen.',
       family: 'Für eine Familie: Jede Iris behält ihre eigene Farbe.',
     },
