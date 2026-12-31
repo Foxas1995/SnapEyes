@@ -3321,6 +3321,61 @@ def _chroma_maps(Y, Ys, CB, CR, r_frac=None):
     return w, mcb, mcr, k.astype(np.float32)
 
 
+# The same on a blue, grey or green iris (2026-12-31, the owner's own green eye: a violet arc over the pupil), which _pupil_rim leaves alone: only
+# where the PHOTO is dark (its pupil, wider or higher than the one the model drew) and the render shows lit iris. The dark pixels' colour is the
+# sensor's noise, a violet that the brightness lift makes up to 2.5 times stronger; there the iris' colour just beyond the dark takes its place.
+COOL_RIM_RHO = 0.68              # nothing beyond this radius: a lid's shadow is not the pupil
+COOL_RIM_LIT = 0.80              # iris the colour is read from: at least this share of the ring's light in the photo
+COOL_RIM_FALL = 0.07             # ...the nearer to the dark edge the more it counts (iris radii)
+COOL_RIM_SECTORS = (72, 14.0)    # read per angle, blended over this many degrees
+COOL_RIM_OFF = 4.0               # a pixel's colour is off this far (Cb/Cr units) from the iris' there
+COOL_RIM_COUNT = (400.0, 900.0)  # the guard: so many such pixels (per 1024 x 1024), none at the first, full from the second
+
+
+def _cool_rim(Y, Ys, CB, CR, r_frac, strength):
+    """(weight, Cb, Cr) for the dark of the photo's pupil under iris the render drew, on a cool iris; None when there is nothing to do."""
+    n = Y.shape[0]
+    ax = (np.arange(n) - n / 2 + 0.5) / (r_frac * n)
+    rr = np.sqrt(ax[None, :] ** 2 + ax[:, None] ** 2).astype(np.float32)
+    ramp = lambda a, lo, hi: np.clip((a - lo) / (hi - lo), 0.0, 1.0)
+    sig = max(1.0, n * CHROMA_LIFT_SIGMA)
+    yl, ysl = _blur_f(Y, sig), _blur_f(Ys, sig)
+    band = (rr > 0.55) & (rr < 0.85)
+    ry, rys = max(float(np.median(yl[band])), 1.0), max(float(np.median(ysl[band])), 1.0)
+    q = ysl / rys
+    dark = (1.0 - ramp(q, *PUPIL_RIM_DARK)) * (1.0 - ramp(rr, COOL_RIM_RHO - 0.06, COOL_RIM_RHO))
+    lit = ramp(yl / ry, *PUPIL_RIM_LIT)
+    cand = (dark > 0.5) & (lit > 0.5)
+    px = (1024.0 / n) ** 2
+    if cand.sum() * px < COOL_RIM_COUNT[0]:
+        return None
+    ns, deg = COOL_RIM_SECTORS
+    sec = ((np.arctan2(ax[:, None], ax[None, :]) / (2 * math.pi) % 1.0) * ns).astype(np.int32) % ns
+    edge = np.zeros(ns, np.float32)
+    np.maximum.at(edge, sec[cand], rr[cand])
+    edge = np.maximum(edge, float(np.percentile(rr[cand], 50)))
+    free = (q > COOL_RIM_LIT) & (rr < 0.90) & (rr > edge[sec])
+    if free.sum() < 200:
+        return None
+    wt = np.exp(-(rr[free] - edge[sec[free]]) / COOL_RIM_FALL)
+    d = np.minimum(np.arange(ns), ns - np.arange(ns)) * 360.0 / ns
+    kern = np.fft.rfft(np.exp(-0.5 * (d / deg) ** 2))
+    turn = lambda v: np.fft.irfft(np.fft.rfft(np.bincount(sec[free], weights=wt * v, minlength=ns)) * kern, n=ns)
+    den = np.maximum(turn(np.ones(int(free.sum()))), 1e-6)
+    lu, lv = turn(CB[free] - 128.0) / den, turn(CR[free] - 128.0) / den
+    t = (np.arctan2(ax[:, None], ax[None, :]) / (2 * math.pi) % 1.0) * ns - 0.5
+    k0 = np.floor(t).astype(np.int32); f = (t - k0).astype(np.float32); k0 %= ns; k1 = (k0 + 1) % ns
+    U = (lu[k0] * (1.0 - f) + lu[k1] * f).astype(np.float32)
+    V = (lv[k0] * (1.0 - f) + lv[k1] * f).astype(np.float32)
+    off = float((cand & (np.hypot(CB - 128.0 - U, CR - 128.0 - V) > COOL_RIM_OFF)).sum()) * px
+    gate = float(ramp(off, *COOL_RIM_COUNT)) * strength
+    if gate <= 0.0:
+        return None
+    w = np.clip(_blur_f(dark.astype(np.float32), max(1.0, n * PUPIL_RIM_GROW)) * 1.3, 0.0, 1.0) * gate
+    cf = np.maximum(ramp(Y / ry, *PUPIL_RIM_TONE), ramp(yl / ry, *PUPIL_RIM_AMONG))   # neutral on the render's own dark pupil, as in _pupil_rim
+    return w.astype(np.float32), (128.0 + U * cf).astype(np.float32), (128.0 + V * cf).astype(np.float32)
+
+
 def _pupil_rim(src, Y, Ys, CB, CR, r_frac=None):
     """(weight, Cb, Cr) planes for the pupil rim, or None when there is nothing to do. src: the photo; Y, Ys: the
     render's and the photo's luma; CB, CR: the locked chroma, all at one size. Near the photo's pupil (PUPIL_RIM_REACH
@@ -3340,7 +3395,7 @@ def _pupil_rim(src, Y, Ys, CB, CR, r_frac=None):
     lean = float((np.median(CB[core]) - np.median(CR[core])) / math.sqrt(2.0))
     warm = float(np.clip((REFL_IRIS_BLUE[1] - lean) / (REFL_IRIS_BLUE[1] - REFL_IRIS_BLUE[0]), 0.0, 1.0))
     if warm <= 0.0:
-        return None
+        return _cool_rim(Y, Ys, CB, CR, r_frac, 1.0) if BOXC_ON else None
     pc = pupil_circle(src, r_frac)
     if pc is None:
         pc = pupil_circle_chroma(src, r_frac)
@@ -3494,6 +3549,9 @@ TONE_HOLD_LEVEL = 105.0         # a photo's ring may be lifted to this luma (130
 TONE_HOLD_LIFT = 1.08           # ...or by this factor (1.17 until 2026-12-02), whichever is more
 TONE_HOLD_DARK = (20.0, 45.0)   # photo luma (low-passed) where nothing is held / all of it: the pupil keeps the render's own level
 TONE_HOLD_SLACK = 0.02          # a ring lift this much over the allowance is left alone
+TONE_HOLD_LIT = (30.0, 70.0)    # render luma (low-passed) over the photo's dark: from here to here it is iris the model drew inside the photo's
+                                # wider pupil, and it is held by the ring's own factor (2026-12-31, the owner's eye: the iris went from 174 to 110
+                                # and the arc over the pupil stayed at 124, a pale crescent); the render's own pupil, below it, keeps its level
 
 
 def tone_hold(out, src, r_frac=None, parts=False):
@@ -3523,6 +3581,8 @@ def tone_hold(out, src, r_frac=None, parts=False):
     keep = np.clip((lo_s - d0) / max(d1 - d0, 1e-3), 0.0, 1.0)
     target = 1.0 + (np.maximum(lift, 1.0) - 1.0) * (1.0 - held * keep)
     g = np.where(lift > 1.0, target / lift, 1.0)
+    drawn = np.clip((_blur_f(Y, sig) - TONE_HOLD_LIT[0]) / (TONE_HOLD_LIT[1] - TONE_HOLD_LIT[0]), 0.0, 1.0) * (1.0 - keep) * (rr < TONE_HOLD_RING[1])
+    g = np.minimum(g, 1.0 - (1.0 - min(1.0, float(np.median(g[ring])))) * drawn)
     y2 = Image.fromarray(np.clip(Y * g, 0, 255).astype(np.uint8))
     res = Image.merge("YCbCr", (y2, cb, cr)).convert("RGB")
     note["held"] = round(held, 3)
@@ -4124,6 +4184,166 @@ def glare_recolour(out, src, r_frac=None, strict=True):
     except Exception as e:  # noqa: the render as it was
         print("snapeyes glare_recolour " + json.dumps({"error": _scrub(repr(e))[:160]}), flush=True)
         return out
+
+
+# ---- the colour of a reflection the vision model boxed (2026-12-31, the owner's own green eye by a window: a blue spot, two turquoise panes and
+# a violet ring round the pupil in the restoration). reflection_chroma judges a reflection by its blue lean against the iris and so must leave
+# blue, grey and green eyes alone (REFL_IRIS_BLUE; his eye leans 8.5, the limit is 4); a window mirrored there kept its colour, and chroma_lock
+# painted it on the fibres. Analyze names every reflection by a box, whatever the iris' colour: inside those boxes a patch that is lighter than
+# the iris beside it and bluer (or, on a coloured iris, greyer) takes the iris' colour of its own radius from the angles next to the box. Only
+# the colour: the light, the fibres and everything outside the boxes stay. A warmer patch (pigment) is never touched.
+BOXC_ON = (os.environ.get("SNAPEYES_BOXCHROMA") or "on").strip().lstrip("\ufeff").strip().lower() not in ("off", "0", "false", "no")
+BOXC_SIDE = 256                 # the patch is judged on a copy this size
+BOXC_GROW = 0.015               # a box is grown by this share of the side: the pane's soft edge...
+BOXC_FEATHER = 0.010            # ...and its weight is blurred by this much
+BOXC_BAND = (0.30, 0.97)        # radii that are judged; the inner one never inside the pupil's edge + 0.04
+BOXC_REF = (0.05, 5.0, 25.0)    # the iris' colour beside it: radius bins (iris radii), angle bins and angular sigma (degrees)
+BOXC_LIFT = (2.0, 10.0)         # luma above the iris beside it: a reflection adds light
+BOXC_BLUE = (1.5, 4.0)          # Cb/Cr units towards blue-cyan: none at the first, full from the second
+BOXC_BLUE_ALONE = (7.0, 12.0)   # ...and so much bluer that it counts without being lighter (what a fill leaves of a blue pane)
+BOXC_DARK = 0.70                # the iris' colour is not read where the photo is darker than this share of its ring: the pupil's edge, a lash
+BOXC_GREY = (0.25, 0.50, 6.0)   # ...or this share of the iris' own colourfulness lost (an iris of at least the third, Cb/Cr units)
+BOXC_MAX = 0.50                 # boxes over more than this share of the ring leave no iris to read the colour from
+
+
+def box_chroma(crop, r_px, boxes, pupil_rho=None):
+    """The crop with the iris' own colour inside the reflection boxes (pixels, [x0, y0, x1, y1]); the very object when nothing is found."""
+    if not BOXC_ON or not boxes:
+        return crop
+    try:
+        S, n = crop.size[0], BOXC_SIDE
+        k = n / float(S)
+        y, cb, cr = crop.convert("YCbCr").split()
+        lo = lambda im: _blur_f(np.asarray(im.resize((n, n), Image.BOX), np.float32), 1.2)
+        Y, CB, CR = lo(y), lo(cb), lo(cr)
+        ax = (np.arange(n) + 0.5 - n / 2.0) / (r_px * k)
+        X, YY = np.meshgrid(ax, ax)
+        rho = np.hypot(X, YY)
+        inner = max(BOXC_BAND[0], (pupil_rho or 0.0) + 0.04)
+        ring = (rho > inner) & (rho < BOXC_BAND[1]) & (Y > 12.0)
+        inb = np.zeros((n, n), bool)
+        g = BOXC_GROW * n
+        for b in boxes:
+            x0, y0, x1, y1 = (float(v) * k for v in b)
+            inb[max(0, int(math.floor(y0 - g))):max(0, int(math.ceil(y1 + g))), max(0, int(math.floor(x0 - g))):max(0, int(math.ceil(x1 + g)))] = True
+        free = ring & ~inb & (Y > BOXC_DARK * float(np.median(Y[ring]))) if ring.any() else ring
+        if free.sum() < 200 or not (ring & inb).any() or (ring & inb).sum() > BOXC_MAX * ring.sum():
+            return crop
+        # the iris' colour and light at each radius and angle, read outside the boxes only
+        nr, na = int(math.ceil(1.0 / BOXC_REF[0])), int(round(360.0 / BOXC_REF[1]))
+        ri = np.clip((rho / BOXC_REF[0]).astype(int), 0, nr - 1)
+        ai = ((np.degrees(np.arctan2(YY, X)) % 360.0) / BOXC_REF[1]).astype(int) % na
+        idx = ri * na + ai
+        d = np.minimum(np.arange(na), na - np.arange(na)) * BOXC_REF[1]
+        kern = np.exp(-0.5 * (d / BOXC_REF[2]) ** 2)
+        spin = np.fft.rfft(kern)
+        def spread(p):                                        # round the circle, then a little across the radii
+            h = np.bincount(idx[free], weights=p[free], minlength=nr * na).reshape(nr, na)
+            h = np.fft.irfft(np.fft.rfft(h, axis=1) * spin, n=na, axis=1)
+            return h + 0.5 * (np.vstack([h[1:], h[-1:] * 0]) + np.vstack([h[:1] * 0, h[:-1]]))
+        den = spread(np.ones((n, n), np.float32))
+        ok = den > 3.0
+        ref = lambda p: np.where(ok, spread(p) / np.maximum(den, 1e-6), np.median(p[free]))[ri, ai].astype(np.float32)
+        RY, RCB, RCR = (_blur_f(ref(p), 2.0) for p in (Y, CB, CR))
+        ramp = lambda v, a: np.clip((v - a[0]) / (a[1] - a[0]), 0.0, 1.0)
+        u, v = RCB - 128.0, RCR - 128.0
+        c2 = u * u + v * v
+        own = ((CB - 128.0) * u + (CR - 128.0) * v) / np.maximum(c2, 1.0)            # 1: as colourful as the iris beside it, 0: grey
+        grey = ramp(1.0 - own, BOXC_GREY[:2]) * (c2 >= BOXC_GREY[2] ** 2)
+        lean = ((CB - RCB) - (CR - RCR)) / math.sqrt(2.0)
+        w = np.maximum(np.maximum(ramp(lean, BOXC_BLUE), grey) * ramp(Y - RY, BOXC_LIFT), ramp(lean, BOXC_BLUE_ALONE)) * (inb & (rho > inner - 0.04) & (rho < 1.0))
+        if float(w.max()) < 0.05:
+            return crop
+        w = np.clip(_blur_f(w.astype(np.float32), BOXC_FEATHER * n) * 1.4, 0.0, 1.0)
+        big = lambda a: np.asarray(Image.fromarray(a.astype(np.float32), mode="F").resize((S, S), Image.BILINEAR), np.float32)
+        W = big(w)
+        CBf, CRf = np.asarray(cb, np.float32), np.asarray(cr, np.float32)
+        plane = lambda a: Image.fromarray(np.clip(np.round(a), 0, 255).astype(np.uint8))
+        new = Image.merge("YCbCr", (y, plane(CBf + (big(RCB) - CBf) * W), plane(CRf + (big(RCR) - CRf) * W))).convert("RGB")
+        return Image.fromarray(np.where((W > 0.004)[..., None], np.asarray(new), np.asarray(crop.convert("RGB"))))
+    except Exception as e:  # noqa: the crop as it was
+        print("snapeyes box_chroma " + json.dumps({"error": _scrub(repr(e))[:160]}), flush=True)
+        return crop
+
+
+# ---- the red edge of a lid (2026-12-31, the owner's own eye with the phone's light: two orange patches at the foot of the restoration). The wet red
+# margin of a lower lid that lid_cap_mask does not take for a cap keeps its colour in the photo, and chroma_lock paints it on the fibres the model drew
+# there. An iris has no red of its own: pigment, a freckle and a brown sector go yellow as they go red (Cb falls with Cr), a lid's margin goes red
+# alone. rim_red gives such a patch the iris' colour of its own radius beside it, as much of it as the patch is light. Only a patch that comes from
+# the rim above or below: the true orange round a pupil (his 215102) is never touched. Colour only, and only for chroma_lock: every step and gate that
+# has to see a lid keeps the photo as it was.
+RIMR_ON = (os.environ.get("SNAPEYES_RIMRED") or "on").strip().lstrip("\ufeff").strip().lower() not in ("off", "0", "false", "no")
+RIMR_RHO = (0.55, 0.65)         # nothing inside the first radius, all from the second
+RIMR_AXIS = (65.0, 80.0)        # degrees from straight up or down: all within the first, nothing past the second
+RIMR_RED = (2.0, 5.0)           # Cr above the iris beside it: none at the first, full from the second...
+RIMR_CB = (0.35, 2.5)           # ...less this many times what Cb falls beyond this share of the Cr step (yellow or brown, not red)
+RIMR_BAND = (0.84, 0.97)        # the red must be in this band at its angle...
+RIMR_EDGE = (0.25, 0.55)        # ...in this share of it: none at the first, full from the second
+RIMR_CORE = (8.0, 0.002)        # and somewhere clearly red: this much, over this share of the disc
+RIMR_SIGMA = 40.0               # the iris beside it: angular sigma, degrees
+
+
+def rim_red(crop, r_frac=None):
+    """The crop with the iris' own colour where a lid's red margin lies on it (the text above); the very object when there is none."""
+    if not RIMR_ON:
+        return crop
+    try:
+        S, n = crop.size[0], BOXC_SIDE
+        r_frac = r_frac or iris_radius_frac()
+        y, cb, cr = crop.convert("YCbCr").split()
+        lo = lambda im: _blur_f(np.asarray(im.resize((n, n), Image.BOX), np.float32), 1.2)
+        Y, CB, CR = lo(y), lo(cb), lo(cr)
+        ax = (np.arange(n) + 0.5 - n / 2.0) / (r_frac * n)
+        X, YY = np.meshgrid(ax, ax)
+        rho = np.hypot(X, YY)
+        ramp = lambda v, a: np.clip((v - a[0]) / (a[1] - a[0]), 0.0, 1.0)
+        ring = (rho > 0.30) & (rho < 0.98) & (Y > 12.0)
+        if ring.sum() < 500:
+            return crop
+        nr, na = 20, 72
+        ri = np.clip((rho * nr).astype(int), 0, nr - 1)
+        ai = ((np.degrees(np.arctan2(YY, X)) % 360.0) / 5.0).astype(int) % na
+
+        def red(ry, rcb, rcr):                                  # against the iris beside it, as colourful as a place this dark can be
+            q = np.clip(Y / np.maximum(ry, 1.0), 0.35, 1.0)
+            dr, db = CR - 128.0 - (rcr - 128.0) * q, CB - 128.0 - (rcb - 128.0) * q
+            return dr - RIMR_CB[1] * np.maximum(0.0, -db - RIMR_CB[0] * np.maximum(dr, 0.0))
+
+        rows = [ring & (ri == i) for i in range(nr)]
+        med = lambda p: np.array([np.median(p[m]) if m.any() else np.median(p[ring]) for m in rows], np.float32)[ri]
+        zone = ramp(rho, RIMR_RHO) * (1.0 - ramp(np.degrees(np.arctan2(np.abs(X), np.abs(YY))), RIMR_AXIS)) * (rho < 1.0)
+        cand = (red(med(Y), med(CB), med(CR)) > RIMR_RED[0]) & (zone > 0) & ring
+        free = ring & ~(_blur_f(cand.astype(np.float32), 3.0) > 0.08) & (Y > BOXC_DARK * float(np.median(Y[ring])))
+        if not cand.any() or free.sum() < 200:
+            return crop
+        # the iris beside it: per radius, from the angles near by, without the candidates and the dark
+        idx = ri * na + ai
+        d = np.minimum(np.arange(na), na - np.arange(na)) * 5.0
+        spin = np.fft.rfft(np.exp(-0.5 * (d / RIMR_SIGMA) ** 2))
+
+        def spread(p):
+            h = np.bincount(idx[free], weights=p[free], minlength=nr * na).reshape(nr, na)
+            return np.fft.irfft(np.fft.rfft(h, axis=1) * spin, n=na, axis=1)
+        den = spread(np.ones((n, n), np.float32))
+        ref = lambda p: _blur_f(np.where(den > 3.0, spread(p) / np.maximum(den, 1e-6), np.median(p[free]))[ri, ai].astype(np.float32), 2.0)
+        RY, RCB, RCR = ref(Y), ref(CB), ref(CR)
+        p = red(RY, RCB, RCR)
+        band = (rho > RIMR_BAND[0]) & (rho < RIMR_BAND[1])
+        share = np.bincount(ai[band], weights=(p[band] > RIMR_RED[0]).astype(float), minlength=na) / np.maximum(np.bincount(ai[band], minlength=na), 1)
+        share = np.max([np.roll(share, q) for q in (-2, -1, 0, 1, 2)], 0)
+        w = ramp(p, RIMR_RED) * zone * _blur_f(ramp(share, RIMR_EDGE)[ai].astype(np.float32), 1.5)
+        if float(((p > RIMR_CORE[0]) & (w > 0.5) & ring & (rho < RIMR_BAND[1])).sum()) < RIMR_CORE[1] * float((rho < 1.0).sum()):
+            return crop
+        q = np.clip(Y / np.maximum(RY, 1.0), 0.35, 1.0)        # a darker place holds less colour: chroma_lock lifts it with the light
+        w = np.clip(_blur_f(w.astype(np.float32), 2.0) * 1.5, 0.0, 1.0)
+        big = lambda a: np.asarray(Image.fromarray(a.astype(np.float32), mode="F").resize((S, S), Image.BILINEAR), np.float32)
+        W = big(w)
+        mix = lambda ch, r: Image.fromarray(np.clip(np.round(np.asarray(ch, np.float32) * (1.0 - W) + big(128.0 + (r - 128.0) * q) * W), 0, 255).astype(np.uint8))
+        new = Image.merge("YCbCr", (y, mix(cb, RCB), mix(cr, RCR))).convert("RGB")
+        return Image.fromarray(np.where((W > 0.004)[..., None], np.asarray(new), np.asarray(crop.convert("RGB"))))
+    except Exception as e:  # noqa: the crop as it was
+        print("snapeyes rim_red " + json.dumps({"error": _scrub(repr(e))[:160]}), flush=True)
+        return crop
 
 
 DARK_BLEND = 24.0        # below this luminance a colour ratio is noise, so the lift is applied as an offset

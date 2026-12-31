@@ -269,5 +269,103 @@ dme = float(np.abs(small_e[inside] - prev_e[inside]).mean())
 check("a master with the edge mode reduced to 1024 px is its preview drawn finer (mean difference inside the disc under 6 levels) and has no bright rim either",
       dme < 6.0 and lum(small_e, rim_b) <= 1.03 * lum(small_e, inner_b), (round(dme, 2), round(lum(small_e, rim_b), 1), round(lum(small_e, inner_b), 1)))
 
+section("5. the colour of a reflection (2026-12-31, the owner's own green eye by a window: a blue spot, turquoise panes, a violet arc over the pupil)")
+RF = L.iris_radius_frac(1.12)
+_ax = (np.arange(1024) + 0.5 - 512.0) / (RF * 1024)
+_X, _Y = np.meshgrid(_ax, _ax)
+_rho = np.hypot(_X, _Y)
+
+
+def ycc(im):
+    return np.asarray(im.convert("YCbCr"), np.float32)
+
+
+def pane(im, box, add):
+    """The photo with a soft pane of light over a box (fractions of the side): RGB added, clipped, only on the iris."""
+    a = np.asarray(im.convert("RGB"), np.float32).copy()
+    x0, y0, x1, y1 = (int(v * 1024) for v in box)
+    m = np.zeros((1024, 1024), bool)
+    m[y0:y1, x0:x1] = True
+    m &= (_rho > 0.40) & (_rho < 0.95)
+    a[m] = np.clip(a[m] + np.asarray(add, np.float32), 0, 255)
+    return Image.fromarray(a.astype(np.uint8)), m
+
+
+BOX = (0.66, 0.40, 0.80, 0.60)
+PXB = [[v * 1024 for v in BOX]]
+for kind in ("green", "blue", "grey", "dark_brown"):
+    eye0 = SI.make(kind=kind, seed=11).convert("RGB")
+    lit, m = pane(eye0, BOX, (8, 45, 70))
+    fixed = L.box_chroma(lit, RF * 1024, PXB, 0.27)
+    core_ = m & (_rho > 0.45) & (_rho < 0.90)
+    d0 = np.abs(ycc(lit)[..., 1:] - ycc(eye0)[..., 1:])[core_].mean()
+    d1 = np.abs(ycc(fixed)[..., 1:] - ycc(eye0)[..., 1:])[core_].mean()
+    far = np.ones((1024, 1024), bool)
+    far[int(BOX[1] * 1024) - 60:int(BOX[3] * 1024) + 60, int(BOX[0] * 1024) - 60:int(BOX[2] * 1024) + 60] = False
+    same = np.array_equal(np.asarray(fixed)[far], np.asarray(lit)[far])
+    lum = np.abs(ycc(fixed)[..., 0] - ycc(lit)[..., 0]).max()
+    check(f"{kind}: a boxed blue-turquoise pane takes the iris' own colour (the colour error falls to under 40 percent), its light stays and nothing changes away from the box",
+          d1 < 0.40 * d0 and same and lum <= 2.0, (round(float(d0), 2), round(float(d1), 2), same, float(lum)))
+g0 = SI.make(kind="green", seed=11).convert("RGB")
+warm_, mw = pane(g0, BOX, (45, 25, -10))
+check("a warm patch inside a box (pigment, lighter and yellower than the iris) keeps its colour",
+      np.abs(np.asarray(L.box_chroma(warm_, RF * 1024, PXB, 0.27), np.int16) - np.asarray(warm_, np.int16))[mw & (_rho > 0.45) & (_rho < 0.9)].mean() < 1.5)
+check("no box, or boxes over most of the iris: the very same picture comes back",
+      L.box_chroma(warm_, RF * 1024, [], 0.27) is warm_ and L.box_chroma(warm_, RF * 1024, [[60, 60, 960, 960]], 0.27) is warm_)
+# the photo's pupil is wider than the one the model drew: the dark pixels carry the sensor's violet
+photo = np.asarray(SI.make(kind="blue", seed=11, pupil_r=0.44).convert("RGB"), np.float32).copy()
+photo[_rho < 0.42] = (20, 9, 17)
+photo = Image.fromarray(photo.astype(np.uint8))
+render = SI.make(kind="blue", seed=11, pupil_r=0.30).convert("RGB")
+zone = (_rho > 0.33) & (_rho < 0.40)
+want = np.median(ycc(photo)[(_rho > 0.47) & (_rho < 0.55)], 0)
+L.BOXC_ON = False
+old = L.chroma_lock(render, photo, r_frac=RF)
+L.BOXC_ON = True
+new = L.chroma_lock(render, photo, r_frac=RF)
+e_old, e_new = (float(np.hypot(*(np.median(ycc(x)[zone], 0)[1:] - want[1:]))) for x in (old, new))
+check("a cool iris: where the photo is still its pupil and the render draws iris, the colour is the iris' beside it, not the dark's violet",
+      e_new < 4.0 and e_old > 2.0 * e_new, (round(e_old, 2), round(e_new, 2)))
+out_ = _rho > 0.72
+check("...and the iris beyond is untouched, and an eye whose pupil the model kept is as before",
+      np.array_equal(np.asarray(new)[out_], np.asarray(old)[out_]) and np.abs(np.asarray(L.chroma_lock(g0, g0, r_frac=RF), np.int16) - np.asarray(g0, np.int16))[(_rho > 0.32) & (_rho < 0.95)].mean() < 2.0)
+
+_yl = lambda im: np.asarray(im.convert("L"), np.float32)
+pale = Image.fromarray(np.clip(np.asarray(render, np.float32) * 1.6, 0, 255).astype(np.uint8))
+held, hnote = L.tone_hold(pale, photo, RF, parts=True)
+ring_ = (_rho > 0.50) & (_rho < 0.85)
+f_ring, f_zone = (float(np.median(_yl(held)[z]) / np.median(_yl(pale)[z])) for z in (ring_, zone))
+pup_ = _rho < 0.22
+check("the iris drawn over the photo's pupil is held with the ring (no pale crescent is left), and the render's own pupil keeps its level",
+      hnote["held"] > 0.2 and f_ring < 0.92 and abs(f_zone - f_ring) < 0.10 and np.abs(_yl(held)[pup_] - _yl(pale)[pup_]).max() <= 2.0,
+      (hnote, round(f_ring, 3), round(f_zone, 3), float(np.abs(_yl(held)[pup_] - _yl(pale)[pup_]).max())))
+
+# a lid's red margin on the lower rim (the owner's eye with the phone's light), and what must not be taken for one
+def patch(im, sel, dy, dcb, dcr):
+    a = ycc(im).copy()
+    a[sel] += np.asarray((dy, dcb, dcr), np.float32)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "YCbCr").convert("RGB")
+
+
+_deg = np.degrees(np.arctan2(_Y, _X))
+low = (_rho > 0.78) & (_rho < 1.0) & (_deg > 55) & (_deg < 125)
+for kind in ("green", "blue", "grey"):
+    eye0 = SI.make(kind=kind, seed=11).convert("RGB")
+    lidded = patch(eye0, low, -12, -4, 16)
+    fixed = L.rim_red(lidded, RF)
+    core_ = low & (_rho > 0.84) & (_rho < 0.95) & (_deg > 65) & (_deg < 115)
+    e0, e1 = (float((ycc(x)[..., 2] - ycc(eye0)[..., 2])[core_].mean()) for x in (lidded, fixed))
+    away = _rho < 0.55
+    check(f"{kind}: a red lid margin on the lower rim takes the iris' colour (under a quarter of its red is left), the inner iris and the light stay",
+          e0 > 10.0 and abs(e1) < 0.25 * e0 and np.array_equal(np.asarray(fixed)[away], np.asarray(lidded)[away])
+          and np.abs(ycc(fixed)[..., 0] - ycc(lidded)[..., 0]).max() <= 2.0, (round(e0, 1), round(e1, 1)))
+eye0 = SI.make(kind="green", seed=11).convert("RGB")
+brown_ = patch(eye0, low, -12, -18, 16)
+orange_ = patch(eye0, (_rho > 0.30) & (_rho < 0.66) & (_deg < -40) & (_deg > -140), 0, -8, 18)
+side_ = patch(eye0, (_rho > 0.78) & (_rho < 1.0) & (np.abs(_deg) < 12), -5, -4, 16)
+plain_ = [patch(SI.make(kind=k, seed=q).convert("RGB"), _rho > 9, 0, 0, 0) for k in SI.PALETTES for q in (11, 12)]
+check("brown pigment on the rim, orange round the pupil, red at the side and ten plain eyes of every colour: the very same picture comes back",
+      all(L.rim_red(x, RF) is x for x in (eye0, brown_, orange_, side_, *plain_)), [L.rim_red(x, RF) is x for x in (eye0, brown_, orange_, side_, *plain_)])
+
 print(f"\n{sum(RESULTS)} of {len(RESULTS)} passed")
 sys.exit(0 if all(RESULTS) else 1)

@@ -118,7 +118,7 @@ def _draw(mode, base, source, r_frac, pad, way_out=True):
         out = raw = _model(base, way_out)
         # this is the product now, so the colour is locked all the way to the client's own photo:
         # the model may sculpt structure and light, it may not decide what colour their eye is
-        out = L.chroma_lock(out, base)
+        out = L.chroma_lock(out, L.rim_red(base, r_frac))   # (a lid's red margin is not the eye's colour: 2026-12-31)
         out = L.pupil_lock(out, base, r_frac)   # nor how wide their pupil is: no iris where the photo shows none
         out = L.lid_recolour(out, base, r_frac)   # where a thin lid covered the iris, the iris's colour, never the lid's skin (2026-11-26)
         out = L.lid_rim_cracks(out, base, r_frac)   # and the cracks the model drew into a thin lower lid's rim sliver lifted out (2026-11-26)
@@ -126,7 +126,7 @@ def _draw(mode, base, source, r_frac, pad, way_out=True):
         fid = L.ssim_lowfreq(base, out, r_frac)
     else:
         out = raw = L.gemini_image(L.PROMPT_ENHANCE, base, thinking="high")
-        out = L.chroma_lock(out, base)   # the model restores structure; the colour stays the client's own
+        out = L.chroma_lock(out, L.rim_red(base, r_frac))   # the model restores structure; the colour stays the client's own
         out = L.pupil_lock(out, base, r_frac)
         out = L.lid_recolour(out, base, r_frac)   # where a thin lid covered the iris, the iris's colour, never the lid's skin (2026-11-26)
         out = L.lid_rim_cracks(out, base, r_frac)   # and the cracks the model drew into a thin lower lid's rim sliver lifted out (2026-11-26)

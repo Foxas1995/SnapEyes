@@ -8,7 +8,8 @@ the whole disc in one pass and restores the fibres over the fill without a seam.
 Last, a veil (a wide, soft reflection of a window or the sky over part of the iris, L.veil_fix) loses the light it
 added, so the render and its colour lock no longer paint it as blue-grey fibres; with no veil found (veil_pct 0) the
 crop is exactly the one before.
-Then a dark lash curtain over the iris (lash shadow and fringe the eyelid gate does not see, _lib/lashfill.py): measured
+Then the colour a boxed reflection put on the iris, on an iris of any colour (L.box_chroma; none found: the crop itself).
+Before that, a dark lash curtain over the iris (lash shadow and fringe the eyelid gate does not see, _lib/lashfill.py): measured
 on the finished crop, and only where the measurement arms it the thin dark strokes are filled from the same iris at the
 same radius; a quiet gate returns the crop untouched and adds no key to the reply.
 Reply: {ok, glare_pct, lid_pct, veil_pct, changed, used_sr, pupil_overlap, crop[, curtain][, lid_cap]}. glare_pct and lid_pct are
@@ -112,7 +113,9 @@ def deglare(body):
         if lid_pct > 0:
             base, rem = RF.lid_remnant(base, lid_hard, pad, pr / L.iris_radius_frac(pad) if pupil_ok else None)
         base, curtain = LF.curtain_fix(base, pad, pr / L.iris_radius_frac(pad) if pupil_ok else None, lid_pct, raw, hard)
-        changed = bool(pupil_changed or lid_pct > 0 or veil > 0 or void > 0 or rem > 0 or (curtain or {}).get("verdict") == "fill")
+        toned = L.box_chroma(base, r_px, boxes, pr / L.iris_radius_frac(pad) if pupil_ok else None)   # a boxed reflection's colour is the room's, not the iris'
+        boxed, base = toned is not base, toned
+        changed = bool(pupil_changed or lid_pct > 0 or veil > 0 or void > 0 or rem > 0 or boxed or (curtain or {}).get("verdict") == "fill")
         RF.log(void, rem)
         E.record("deglare", glare_pct=round(pct, 2), lid_pct=round(lid_pct, 2), changed=changed, used_sr=used_sr, model_call=False)
         return RF.tag({"ok": True, "glare_pct": round(pct, 2), "lid_pct": round(lid_pct, 2), "veil_pct": round(100.0 * veil, 2),
@@ -165,6 +168,7 @@ def deglare(body):
     if lid_pct > 0:                         # a lid fill: the highlight and shadow just outside its mask (none: clean itself)
         clean, rem = RF.lid_remnant(clean, lid_hard, pad, prho)
     clean, curtain = LF.curtain_fix(clean, pad, prho, lid_pct, raw, lid_glare)
+    clean = L.box_chroma(clean, r_px, boxes, prho)       # as above: a boxed reflection's colour is the room's, not the iris'
     RF.log(void, rem)
     E.record("deglare", glare_pct=round(pct, 2), lid_pct=round(lid_pct, 2), changed=True, used_sr=used_sr, model_call=DEGLARE_MODEL)
     return RF.tag({"ok": True, "glare_pct": round(pct, 2), "lid_pct": round(lid_pct, 2), "veil_pct": round(100.0 * veil, 2),
