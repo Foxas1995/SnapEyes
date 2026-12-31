@@ -37,6 +37,8 @@ export const AI_MATERIAL: Readonly<Record<Lang, string>> = {
     'Mõnes stiilis on pulber, vedelik, leek või tolm teie iirise ümber tehisintellekti loodud materjal ühisest kogust, seega võib teise kliendi kunstiteos sisaldada sama tükki. Teie iiris säilitab teie foto värvid, mustri ja paigutuse; kõige peenemad kiud taastab tehisintellekt, nagu eespool kirjeldatud.',
   lv:
     'Dažos stilos pulveris, šķidrums, liesma vai putekļi ap jūsu varavīksneni ir mākslīgā intelekta radīts materiāls no kopīgas bibliotēkas, tāpēc cita klienta mākslas darbā var būt tas pats elements. Jūsu varavīksnene saglabā jūsu fotogrāfijas krāsas, rakstu un izvietojumu; vissmalkākās šķiedras, kā aprakstīts iepriekš, atjauno mākslīgais intelekts.',
+  fr:
+    'Dans certains styles, la poudre, le liquide, la flamme ou la poussière autour de votre iris sont une matière créée par IA, issue d’une bibliothèque commune\u00a0: l’œuvre d’un autre client peut donc contenir le même élément. Votre iris garde les couleurs, le motif et la disposition de votre photo\u00a0; les fibres les plus fines sont restaurées par IA, comme indiqué plus haut.',
 };
 
 /** The same sentence in the register of the PAGES (the landing's Reveal box and the result of /try, release review H-M1: the page said "we never hide what the AI
@@ -56,6 +58,7 @@ export const AI_MATERIAL_PAGE: Readonly<Record<Lang, string>> = {
   et:
     'Mõnes stiilis on pulber, vedelik, leek või tolm sinu iirise ümber tehisintellekti loodud materjal ühisest kogust, seega võib teise kliendi kunstiteos sisaldada sama tükki. Sinu iiris säilitab sinu foto värvid, mustri ja paigutuse; kõige peenemad kiud taastab tehisintellekt, nagu eespool kirjeldatud.',
   lv: AI_MATERIAL.lv,
+  fr: AI_MATERIAL.fr,
   hu:
     'Egyes stílusoknál az íriszedet körülvevő púder, folyadék, láng vagy por egy közös könyvtárból származó, mesterséges intelligencia által készített anyag, ezért egy másik vásárló alkotásában ugyanaz a darab is szerepelhet. Az íriszednek megmaradnak a fotód színei, mintázata és elrendezése; a legfinomabb rostokat, a fent leírtak szerint, a mesterséges intelligencia állítja helyre.',
 };

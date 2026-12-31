@@ -32,6 +32,7 @@ const UI: Record<Lang, { updated: string; back: string; contents: string; print:
   fi: { updated: 'Päivitetty viimeksi', back: 'Takaisin SnapEyesiin', contents: 'Sisällys', print: 'Tulosta tai tallenna PDF-tiedostona' },
   et: { updated: 'Viimati uuendatud', back: 'Tagasi SnapEyesi lehele', contents: 'Sisukord', print: 'Trüki või salvesta PDF-failina' },
   lv: { updated: 'Pēdējoreiz atjaunināts', back: 'Atpakaļ uz SnapEyes', contents: 'Saturs', print: 'Drukāt vai saglabāt kā PDF' },
+  fr: { updated: 'Dernière mise à jour\u00a0:', back: 'Retour à SnapEyes', contents: 'Sommaire', print: 'Imprimer ou enregistrer en PDF' },
 };
 
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold rounded-sm';

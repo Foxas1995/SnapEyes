@@ -26,7 +26,7 @@ import './gift.css';
 // InitiateCheckout as the page leaves for Stripe, and Purchase once the code is there, with the hashed event id the server uses too (api/_lib/meta.py).
 
 const SESSION_RE = /^cs_(test|live)_[A-Za-z0-9]{8,240}$/;
-const LANGS: readonly Lang[] = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'];
+const LANGS: readonly Lang[] = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'];
 // the owner's choice of 2026-11-25: the single eye with rays (the landing's art/radiance_own, 900 x 900), copied to /assets/atelier under a fixed name: the third
 // picture of how it works, and the picture of the card to print (the two pictures of the old kinds left the chooser with them)
 const PICTURE = '/assets/atelier/gift-one-900.webp';

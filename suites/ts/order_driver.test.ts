@@ -79,11 +79,11 @@ export async function run(): Promise<R> {
   check('a held order (409 in_review) asks for the status again and the page shows what the status says (here: still making, so the loop ends after its rounds, never a render loop)', r.composes <= 9, `${r.composes}`);
 
   // the progress line exists in four languages and says which step of how many (2026-11-13: in all eight; Croatian, Finnish, Estonian and Latvian were not read here)
-  for (const lang of ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const) {
+  for (const lang of ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const) {
     const line = ORDER_COPY[lang].making.part(2, 3);
     check(`${lang}: the progress line of a plan with several steps names the step and the count`, line.includes('2') && line.includes('3') && line.length > 12 && !DASH.some((d) => line.includes(d)), line);
   }
-  check('the progress line is written in every language of the site, eight different sentences', Object.keys(ORDER_COPY).sort().join() === 'de,en,et,fi,hr,hu,lt,lv'
-    && new Set(Object.values(ORDER_COPY).map((c) => c.making.part(2, 3))).size === 8, Object.keys(ORDER_COPY).join());
+  check('the progress line is written in every language of the site, nine different sentences', Object.keys(ORDER_COPY).sort().join() === 'de,en,et,fi,fr,hr,hu,lt,lv'
+    && new Set(Object.values(ORDER_COPY).map((c) => c.making.part(2, 3))).size === 9, Object.keys(ORDER_COPY).join());
   return out;
 }

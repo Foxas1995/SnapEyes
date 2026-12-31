@@ -209,8 +209,8 @@ check("B7 stripe_locale: the US market's page language (en), en-GB for the UK's 
       " - 1113: Finnish, Estonian and Latvian on the euro markets eu, lt and hr (fi, et, lv), and they are languages only: no market is named after them",
       pay.stripe_locale({"lang": "en", "market": "us"}) == "en" and pay.stripe_locale({"lang": "en", "market": "uk"}) == "en-GB"
       and pay.stripe_locale({"lang": "hr", "market": "hr"}) == "hr" and pay.stripe_locale({"lang": "en", "market": "hr"}) == "en"
-      and all(pay.stripe_locale({"lang": l, "market": m}) == l for l in ("fi", "et", "lv") for m in ("eu", "lt", "hr"))
-      and tuple(pay.LANGS) == ("en", "de", "lt", "hu", "hr", "fi", "et", "lv") and not {"fi", "et", "lv", "ee"} & set(pay.MARKETS),
+      and all(pay.stripe_locale({"lang": l, "market": m}) == l for l in ("fi", "et", "lv", "fr") for m in ("eu", "lt", "hr"))
+      and tuple(pay.LANGS) == ("en", "de", "lt", "hu", "hr", "fi", "et", "lv", "fr") and not {"fi", "et", "lv", "ee", "fr"} & set(pay.MARKETS),
       [pay.stripe_locale({"lang": l, "market": "eu"}) for l in ("fi", "et", "lv")])
 
 # ---------------------------------------------------------------------------------------------- C. GET /api/checkout

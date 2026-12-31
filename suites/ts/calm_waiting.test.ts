@@ -12,7 +12,7 @@ type Row = [string, boolean, string?];
 export async function run(): Promise<Row[]> {
   const out: Row[] = [];
   const check = (name: string, ok: boolean, detail = '') => out.push([name, ok, detail]);
-  const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+  const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
   const DASH = new RegExp('[' + String.fromCharCode(0x2013, 0x2014) + ']');
 
   // ---- the slideshow

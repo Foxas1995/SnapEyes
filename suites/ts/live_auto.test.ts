@@ -163,7 +163,7 @@ export async function run(): Promise<Row[]> {
     && LOCK_TONE.ms <= 150 && FOCUS_WAIT_MS >= 300 && FOCUS_WAIT_MS <= 600 && SEE_EVERY_MS >= 120 && SEE_EVERY_MS <= 170);
 
   // ---- the words, in every language
-  const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+  const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
   const words = LANGS.map((l) => { setCopyLang(l); const c = T.capture; return [c.liveAuto, c.liveWhyDark, c.liveWhyFar, c.liveWhyBlur, c.liveOrTap]; });
   setCopyLang('en');
   const lt = words[2];

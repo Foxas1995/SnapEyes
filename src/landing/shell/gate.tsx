@@ -24,6 +24,7 @@ import hr from '../copy/hr.json';
 import fi from '../copy/fi.json';
 import et from '../copy/et.json';
 import lv from '../copy/lv.json';
+import fr from '../copy/fr.json';
 import type { LandingCopy } from '../copy/types';
 import { CopyContext } from '../copy/useCopy';
 import { makeApi } from '../copy/makeApi';
@@ -40,7 +41,7 @@ import { Pricing } from '../Pricing';
 import { HowItWorks } from '../HowItWorks';
 import { LANGS, type Lang } from '../../shared/lang';
 
-const COPIES: Record<Lang, LandingCopy> = { en, de, lt, hu, hr, fi, et, lv };
+const COPIES: Record<Lang, LandingCopy> = { en, de, lt, hu, hr, fi, et, lv, fr };
 
 /** One state of the catalogue to render: what GET /api/checkout answered (null: the server could not be read, the page keeps the build's fallback). */
 export interface GateInput {

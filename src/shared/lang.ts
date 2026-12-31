@@ -11,13 +11,13 @@
 import { DEFAULT_MARKET, MARKETS, currentMarket, type Market } from './markets';
 import { EDITION_LANGS, legalEdition } from './legal';
 
-export type Lang = 'en' | 'de' | 'lt' | 'hu' | 'hr' | 'fi' | 'et' | 'lv';
+export type Lang = 'en' | 'de' | 'lt' | 'hu' | 'hr' | 'fi' | 'et' | 'lv' | 'fr';
 
 /** Every language of the site, in the order the language switch shows them. */
-export const LANGS: readonly Lang[] = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'];
+export const LANGS: readonly Lang[] = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'];
 
 /** A language's name in itself (the tooltip of its switch button). */
-export const LANG_NAMES: Record<Lang, string> = { en: 'English', de: 'Deutsch', lt: 'Lietuvių', hu: 'Magyar', hr: 'Hrvatski', fi: 'Suomi', et: 'Eesti', lv: 'Latviešu' };
+export const LANG_NAMES: Record<Lang, string> = { en: 'English', de: 'Deutsch', lt: 'Lietuvių', hu: 'Magyar', hr: 'Hrvatski', fi: 'Suomi', et: 'Eesti', lv: 'Latviešu', fr: 'Français' };
 
 /** What each language needs outside its texts: the BCP 47 tag of the page (<html lang>), the Open Graph locale, the
  *  locale Intl formats numbers and dates by, and the page's own address (English at /, the others at ?lang=). */
@@ -31,6 +31,7 @@ export const LOCALES: Record<Lang, LocaleInfo> = {
   fi: { html: 'fi', og: 'fi_FI', intl: 'fi-FI', query: '?lang=fi' },
   et: { html: 'et', og: 'et_EE', intl: 'et-EE', query: '?lang=et' },
   lv: { html: 'lv', og: 'lv_LV', intl: 'lv-LV', query: '?lang=lv' },
+  fr: { html: 'fr', og: 'fr_FR', intl: 'fr-FR', query: '?lang=fr' },
 };
 
 export const isLang = (v: unknown): v is Lang => typeof v === 'string' && (LANGS as readonly string[]).includes(v);
@@ -50,7 +51,7 @@ export function marketDefaultLang(m: Market): Lang | null {
 }
 
 /** The language of the browser: every language of the site but English is recognised by the first two letters of the browser's
- *  tag ("de-AT", "lt", "hu-HU", "hr", "fi-FI", "et", "lv-LV"), any other is English, as before. */
+ *  tag ("de-AT", "lt", "hu-HU", "hr", "fi-FI", "et", "lv-LV", "fr-BE"), any other is English, as before. */
 export function navigatorLang(): Lang {
   const nav = typeof navigator !== 'undefined' ? (navigator.language || '').toLowerCase() : '';
   return LANGS.find((l) => l !== 'en' && nav.startsWith(l)) ?? 'en';

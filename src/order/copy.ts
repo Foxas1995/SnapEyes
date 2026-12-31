@@ -1,5 +1,5 @@
 // Every string the /order page shows, in English, German (formal "Sie", the words of /try and the landing page:
-// Kunstwerk, Vorschau, Auge, Datei), Lithuanian (./copy.lt.ts), Hungarian (./copy.hu.ts), Croatian (./copy.hr.ts), Finnish (./copy.fi.ts), Estonian (./copy.et.ts) and Latvian (./copy.lv.ts). The server's own sentences are English only, so the page never shows them: it
+// Kunstwerk, Vorschau, Auge, Datei), Lithuanian (./copy.lt.ts), Hungarian (./copy.hu.ts), Croatian (./copy.hr.ts), Finnish (./copy.fi.ts), Estonian (./copy.et.ts), Latvian (./copy.lv.ts) and French (./copy.fr.ts). The server's own sentences are English only, so the page never shows them: it
 // words every answer itself from the server's reason code.
 import { CONTACT_EMAIL } from '../landing/config';
 import type { Lang } from '../try/lang';
@@ -8,6 +8,7 @@ import { hr, dateOfHr, mbOfHr, whenOfHr } from './copy.hr';
 import { fi, dateOfFi, mbOfFi, whenOfFi } from './copy.fi';
 import { et, dateOfEt, mbOfEt, whenOfEt } from './copy.et';
 import { lv, dateOfLv, mbOfLv, whenOfLv } from './copy.lv';
+import { fr, dateOfFr, mbOfFr, whenOfFr } from './copy.fr';
 import { lt, dateOfLt, mbOfLt, whenOfLt } from './copy.lt';
 
 const en = {
@@ -424,7 +425,7 @@ const de: OrderCopy = {
   },
 };
 
-export const ORDER_COPY: Record<Lang, OrderCopy> = { en, de, lt, hu, hr, fi, et, lv };
+export const ORDER_COPY: Record<Lang, OrderCopy> = { en, de, lt, hu, hr, fi, et, lv, fr };
 
 /** The number and date formats each copy file of a language brings with it (English and German use Intl below). */
 const OWN: Partial<Record<Lang, { mb: (bytes: number) => string; date: (s: number) => string; when: (s: number) => string }>> = {
@@ -434,6 +435,7 @@ const OWN: Partial<Record<Lang, { mb: (bytes: number) => string; date: (s: numbe
   fi: { mb: mbOfFi, date: dateOfFi, when: whenOfFi },
   et: { mb: mbOfEt, date: dateOfEt, when: whenOfEt },
   lv: { mb: mbOfLv, date: dateOfLv, when: whenOfLv },
+  fr: { mb: mbOfFr, date: dateOfFr, when: whenOfFr },
 };
 
 /** Megabytes with one decimal, as the language writes it. */

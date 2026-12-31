@@ -373,7 +373,7 @@ export function promiseGate(rendered, inputs, styles, tileStyle, gallery) {
       }
       // where nothing can be bought, no price stands on a tile or on a card (the table is the price list then, above), and no row of the price list names a style or says soon
       if (!open) {
-        const soonWords = [view.words.moreSoon, view.words.severalSoon].filter(Boolean);
+        const soonWords = [view.words.moreSoon, view.words.severalSoon].filter(Boolean).map(norm);
         for (const r of rows.slice(1)) if (soonWords.some((w) => r.note.includes(w))) promises.add(`${at}: the price table row "${r.title}" says "${r.note}" while nothing can be bought: the one notice above the table says that ordering opens soon (${lang})`);
         for (const r of [rows[2], rows[3]]) if (norm(r.note)) promises.add(`${at}: the price table row "${r.title}" names "${r.note}" while nothing can be bought (${lang})`);
       }
@@ -382,7 +382,8 @@ export function promiseGate(rendered, inputs, styles, tileStyle, gallery) {
         if (Object.values(view.groups ?? {}).some((h) => { const c = readCombo(h); return c && /\d/.test(c.title + c.body); })) promises.add(`${at}: nothing can be bought but a several-eyes card prints a number`);
       }
       // the other places that say whether ordering is open: the notice bar, the pricing notice with its payment line, the third step ("pay through Stripe" only once ordering is open)
-      const w = view.words;
+      // (the page's text is read with every space made plain, so the words are too: French has a no-break space before a colon, 2026-12-31)
+      const w = Object.fromEntries(Object.entries(view.words).map(([k, v]) => [k, typeof v === 'string' ? norm(v) : v]));
       const state = `ordering is ${open ? 'open' : 'not open'}`;
       const bar = readBar(view.top ?? '');
       if (bar !== (open ? w.barOpen : w.barSoon)) promises.add(`${at}: the notice bar says ${bar === null ? 'nothing the gate can read' : `"${bar}"`} in ${lang}, ${state} so it should say "${open ? w.barOpen : w.barSoon}"`);

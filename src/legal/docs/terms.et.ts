@@ -88,7 +88,7 @@ export const et: LegalDoc = {
       blocks: [
         `Eelvaated ja hinnad meie veebilehel ei ole veel siduv pakkumine. Enne maksmist saate oma silmad, stiili, paigutuse ja teksti üle kontrollida ning parandada mis tahes sisestust, minnes tagasi või pildistades uuesti. Seejärel avate meie nupuga „${CHECKOUT_LEGAL_ET.continueButton}“ meie makseteenuse pakkuja Stripe’i makselehe; see nupp ei esita veel tellimust. Sellel lehel sisestate oma e-posti aadressi ja makseandmed ning saate neid parandada. Maksekohustusega tellimuse esitate siis, kui kinnitate seal makse maksenupuga.`,
         'Leping on sõlmitud, kui teie makse on kinnitatud. Seejärel avaneb teie tellimuse leht ja me saadame teile selle lingi e-kirjaga koos tellimuse kinnitusega. Niipea kui see e-kiri on välja saadetud, hakkame seal teie faili valmistama.',
-        'Lepingu keeled: eesti, inglise, saksa, leedu, ungari, horvaadi, soome ja läti.',
+        'Lepingu keeled: eesti, inglise, saksa, leedu, ungari, horvaadi, soome, läti ja prantsuse.',
         'Säilitame teie tellimuse koos lepingu andmetega: tellitud kunstiteos, hind, kuupäev, teie e-posti aadress ja teie nõusolek kohe alustada. Teie tellimuse leht näitab neid andmeid seni, kuni me teie tellimust säilitame. Me ei säilita iga tellimuse kohta nende tingimuste eraldi koopiat. Selle asemel sisaldab tellimuse kinnituskiri tekstina teie tellimuse andmeid, neid tingimusi ja taganemisõiguse teavet koos taganemisavalduse tüüpvormiga, tellimise ajal kehtinud versioonis: palun hoidke see e-kiri alles. Samuti võite selle lehe igal ajal salvestada või välja trükkida.',
       ],
     },

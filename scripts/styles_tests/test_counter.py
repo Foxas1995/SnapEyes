@@ -225,7 +225,7 @@ check("took is kept for the result step only; eyes and style on any step", "took
 wipe()
 bad = hit("result", body={"took": -1, "eyes": 0, "style": "has space", "lang": "xx", "market": "zz"})
 # 2026-10-28: "us" is a market of api/_lib/markets.py now (with "uk" and "hr"), so the unknown market of this beacon is "ca" (no market of ours)
-hit("result", body={"took": 10 ** 9, "eyes": 9, "style": "A" * 50, "camp": "|paid|x", "lang": "fr", "market": "ca"})
+hit("result", body={"took": 10 ** 9, "eyes": 9, "style": "A" * 50, "camp": "|paid|x", "lang": "es", "market": "ca"})
 hit("result", body={"took": "5", "eyes": True, "style": ["a"], "lang": ["lt"], "market": 5, "camp": 5})
 evs = events_today()
 check("a took below 0 or above fifteen minutes, an eye count outside 1 to 8, a style that is not a short code, an unknown language or market and a campaign without a source are all dropped; "

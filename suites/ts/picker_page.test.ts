@@ -314,10 +314,10 @@ export async function run(): Promise<Row[]> {
   check('reduced motion: nothing of the picker or the result loops or fades by a utility (no animate-*, no transition-opacity): its changes are the flow classes fx-*, which the stylesheet switches off', rmHtml.includes('fx-pick') && !/(^|[^:\w-])(animate-[a-z]+|transition-opacity)/.test(rmHtml),
     rmHtml.match(/(^|[^:\w-])(animate-[a-z]+|transition-opacity)/)?.[0] ?? '');
 
-  // ---- the eight languages (five until 2026-11-13: Finnish, Estonian and Latvian, whose group words and Soon word are those of src/landing/copy/fi.json, et.json and lv.json styles.groups and styles.soonTag)
-  const SOON = { en: 'Soon', de: 'Bald', lt: 'Netrukus', hu: 'Hamarosan', hr: 'Uskoro', fi: 'Pian', et: 'Peagi', lv: 'Drīzumā' } as Record<Lang, string>;
+  // ---- the nine languages (French since 2026-12-31; five until 2026-11-13: Finnish, Estonian and Latvian, whose group words and Soon word are those of src/landing/copy/fi.json, et.json and lv.json styles.groups and styles.soonTag)
+  const SOON = { en: 'Soon', de: 'Bald', lt: 'Netrukus', hu: 'Hamarosan', hr: 'Uskoro', fi: 'Pian', et: 'Peagi', lv: 'Drīzumā', fr: 'Bientôt' } as Record<Lang, string>;
   const GROUPS = { en: ['Just you', 'Two of you', 'Family'], de: ['Nur Sie', 'Sie zu zweit', 'Familie'], lt: ['Tik Jūs', 'Jūs dviese', 'Šeima'], hu: ['Csak te', 'Ti ketten', 'Család'], hr: ['Samo vi', 'Vas dvoje', 'Obitelj'],
-    fi: ['Vain sinä', 'Te kaksi', 'Perhe'], et: ['Ainult sina', 'Teie kaks', 'Pere'], lv: ['Tikai jūs', 'Jūs abi', 'Ģimene'] } as Record<Lang, string[]>;
+    fi: ['Vain sinä', 'Te kaksi', 'Perhe'], et: ['Ainult sina', 'Teie kaks', 'Pere'], lv: ['Tikai jūs', 'Jūs abi', 'Ģimene'], fr: ['En solo', 'En duo', 'En famille'] } as Record<Lang, string[]>;
   const reasonKeys = new Set<string>();
   for (const d of Object.values(STYLES)) for (const v of Object.values(d.reason)) reasonKeys.add(v);
   const claims = /\b(unique|one of a kind|never repeated|no two alike|handmade|hand-painted|bestseller|best seller|most chosen|most popular)\b|einzigartig|einmalig|handgemacht|legvalasztottabb|vienintel|unikali|vienetin|jedinstven|neponovljiv|ručno rađen|najprodavanij|najpopularnij|ainutlaatui|ainutkertai|uniikk|käsintehty|käsin maalat|myydyin|suosituin|valituin|ainulaad|unikaal|kordumatu|käsitsi tehtud|käsitsi maalitud|enimmüüdud|populaarseim|enim valitud|unikāl|vienreizēj|neatkārtojam|roku darb|ar roku gleznot|pirktāk|populārāk|visbiežāk izvēlēt/i;
@@ -342,7 +342,7 @@ export async function run(): Promise<Row[]> {
     check(`${lang}: the calm retake line and its buttons speak this language, no English left in them`,
       (() => {
         const t1 = text(renderToStaticMarkup(createElement(CalmRetake, { view: m3.retake!, total: 3, onRetake: noop })));
-        return P.retake.calm.length > 20 && t1.includes(P.retake.calm) && t1.includes(T.result.retakeEye(3)) && (lang === 'en' || (P.retake.calm !== COPY.en.picker.retake.calm && !/photo|retake|styles/i.test(t1)));
+        return P.retake.calm.length > 20 && t1.includes(P.retake.calm) && t1.includes(T.result.retakeEye(3)) && (lang === 'en' || (P.retake.calm !== COPY.en.picker.retake.calm && !(lang === 'fr' ? /retake|\b(your|eye|again)\b/i : /photo|retake|styles/i).test(t1)) /* photo and styles are French words too */);
       })());
     // adapted 2026-10-22: the pupil sentence went with the retake card; the no-style sentence and the Soon look lines stay
     check(`${lang}: the no-style sentence and the Soon look lines are written out, name the look and are not the English ones (review of WP11); the calm line of a pupil case offers the remove button`,

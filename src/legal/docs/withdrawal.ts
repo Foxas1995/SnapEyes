@@ -60,6 +60,7 @@ import { hr } from './withdrawal.hr';
 import { fi } from './withdrawal.fi';
 import { et } from './withdrawal.et';
 import { lv } from './withdrawal.lv';
+import { fr } from './withdrawal.fr';
 
 const W = WITHDRAWAL_ONLINE;
 
@@ -265,7 +266,7 @@ const de: LegalDoc = {
   ],
 };
 
-export const WITHDRAWAL: LegalDocs = { en, de, lt, hu, hr, fi, et, lv };
+export const WITHDRAWAL: LegalDocs = { en, de, lt, hu, hr, fi, et, lv, fr };
 
 // ------------------------------------------------------------------------------------------ the Australian edition
 /** The "expiry" section with the Australian checkbox text in its box and its closing sentence pointing at the

@@ -11,7 +11,7 @@ import { WALL } from '../../src/try/ResultView';
 import { RetakeGuide, ZOOM_WORDS } from '../../src/try/RetakeGuide';
 
 type Row = [string, boolean, string?];
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
 const DASH = /[\u2013\u2014]/;
 const read = (f: string) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 
@@ -28,7 +28,7 @@ export async function run(): Promise<Row[]> {
   const words = LANGS.flatMap((l) => [COPY[l].capture.pairPhoto, COPY[l].capture.pairArt, COPY[l].result.wallLine, GIFT_COPY[l].tryFirst]);
   check('the new words in every language, short, without a dash, a price or an AI word', words.every((w) => !!w && w.length < 60 && !DASH.test(w) && !/[€\d]/.test(w) && !/\b(AI|DI|KI|MI|TI)\b/.test(w)), words.join(' | '));
   check('what one gets, in one line: the file, its size and that the link comes by email (the terms say a few minutes, never "the same day")',
-    LANGS.every((l) => /4096 px/.test(COPY[l].buy.footnote) && /mail|pašt|pošt|sähköpost|e-post|e-past/i.test(COPY[l].buy.footnote) && COPY[l].buy.footnote.length < 130), LANGS.map((l) => COPY[l].buy.footnote.length).join());
+    LANGS.every((l) => /4096[ \u00a0]px/.test(COPY[l].buy.footnote) && /mail|pašt|pošt|sähköpost|e-post|e-past/i.test(COPY[l].buy.footnote) && COPY[l].buy.footnote.length < 130), LANGS.map((l) => COPY[l].buy.footnote.length).join());
 
   // the one big tip above the gold button (2026-12-10, the owner, after the live site of 12-02..12-04: alone with the rear camera at the eye, people caught the room)
   const app = read('src/try/TryApp.tsx');

@@ -24,6 +24,7 @@ import hr from '../copy/hr.json';
 import fi from '../copy/fi.json';
 import et from '../copy/et.json';
 import lv from '../copy/lv.json';
+import fr from '../copy/fr.json';
 import type { LandingCopy } from '../copy/types';
 import { fill } from '../copy/format';
 import { giftUrl, tryUrl } from '../config';
@@ -33,7 +34,7 @@ import { HELD_PRICE } from '../heroPrice';
 import { SiteTopView } from '../SiteTopView';
 import type { Lang } from '../../shared/lang';
 
-const COPIES: Record<Lang, LandingCopy> = { en, de, lt, hu, hr, fi, et, lv };
+const COPIES: Record<Lang, LandingCopy> = { en, de, lt, hu, hr, fi, et, lv, fr };
 
 export interface ShellInput {
   /** The language buttons of the shells: the languages the default market can be read in. */

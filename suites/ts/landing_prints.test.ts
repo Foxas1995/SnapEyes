@@ -16,14 +16,15 @@ import hr from '../../src/landing/copy/hr.json';
 import fi from '../../src/landing/copy/fi.json';
 import et from '../../src/landing/copy/et.json';
 import lv from '../../src/landing/copy/lv.json';
+import fr from '../../src/landing/copy/fr.json';
 import { copyForMarket, faqEntries } from '../../src/landing/copy/index';
 import type { LandingCopy } from '../../src/landing/copy/types';
 import { createOrdering, printMarketsOf, type Ask } from '../../src/landing/ordering';
 import { PRINT_OFFER } from '../../src/shared/prints';
 
 type Row = [string, boolean, string?];
-const COPIES = { en, de, lt, hu, hr, fi, et, lv } as unknown as Record<string, LandingCopy>;
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+const COPIES = { en, de, lt, hu, hr, fi, et, lv, fr } as unknown as Record<string, LandingCopy>;
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
 const DASH = new RegExp('[' + [0x2012, 0x2013, 0x2014, 0x2015].map((c) => String.fromCharCode(c)).join('') + ']');
 
 export async function run(): Promise<Row[]> {
@@ -81,10 +82,10 @@ export async function run(): Promise<Row[]> {
         && c.pricing.notIncludesPrints.startsWith(`${c.pricing.notIncludes} `) && !/[0-9€$]/.test(c.pricing.notIncludesPrints)
         && (item('print').aPrints ?? '').length > 120 && item('print').aPrints !== item('print').a, `${lost.length} lost, ${gained.length} gained`);
   }
-  check('eight different wordings (none is a copy of another language), and the English one says the three things: the order is the digital file, it can be printed anywhere, '
+  check('nine different wordings (none is a copy of another language), and the English one says the three things: the order is the digital file, it can be printed anywhere, '
     + 'and a print can be ordered from us on the order page once the artwork is ready',
-    new Set(LANGS.map((l) => (COPIES[l].faq.items.find((i) => i.id === 'print') as { aPrints?: string }).aPrints)).size === 8
-      && new Set(LANGS.map((l) => COPIES[l].pricing.notIncludesPrints)).size === 8
+    new Set(LANGS.map((l) => (COPIES[l].faq.items.find((i) => i.id === 'print') as { aPrints?: string }).aPrints)).size === LANGS.length
+      && new Set(LANGS.map((l) => COPIES[l].pricing.notIncludesPrints)).size === LANGS.length
       && /your order is the digital file/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)
       && /print it anywhere yourself/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)
       && /Once your artwork is ready, you can also order a print from us on your order page/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)

@@ -123,10 +123,10 @@ from . import abtest
 from . import counter
 from . import words as W
 from .markets import MARKETS, DEFAULT_MARKET
-from . import pay_lt, pay_hu, pay_hr, pay_fi, pay_et, pay_lv
+from . import pay_lt, pay_hu, pay_hr, pay_fi, pay_et, pay_lv, pay_fr
 # The languages whose module is a twin of pay_hr.py, key for key (NAME_<lang>() functions, NAME_<LANG> texts): Croatian, and since
 # 2026-11-13 Finnish, Estonian and Latvian. tw(lang, "price_text") is pay_fi.price_text_fi for "fi".
-TWINS = {"hr": pay_hr, "fi": pay_fi, "et": pay_et, "lv": pay_lv}
+TWINS = {"hr": pay_hr, "fi": pay_fi, "et": pay_et, "lv": pay_lv, "fr": pay_fr}
 
 
 def tw(lang, name):
@@ -159,7 +159,7 @@ CURRENCY = MARKETS[DEFAULT_MARKET]["currency"]      # the default market's curre
 CURRENCIES = ("eur", "aud", "huf", "usd", "gbp")
 PRICE_KEYS = ("one_eye_studio_black", "one_eye_art", "two_eyes", "each_further_eye")
 MAX_EYES = L.MULTI_MAX       # 8
-LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv")
+LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv", "fr")
 STYLE_NAMES = catalogue.names()      # the brand name of every style id, English in every language (api/_lib/styles_registry.py)
 
 DRAFT_TTL = 24 * 3600        # an unpaid order can be paid for 24 h after its first eye was uploaded
@@ -184,9 +184,10 @@ DRAFT_ORDER_MAX = 30         # uploads one unpaid order may take per day (8 eyes
 # euro markets of the EU edition); every withdrawal waiver as it was.
 # 2026-11-13.1 added the Finnish, Estonian and Latvian texts (CONSENT_TEXT "fi", "et", "lv": api/_lib/pay_fi.py, pay_et.py, pay_lv.py) and
 # the print box in those three languages; every other text as it was.
+# 2026-12-31.1 added the French texts (CONSENT_TEXT "fr", api/_lib/pay_fr.py CONSENT_TEXT_FR, and the French print box); every other text as it was.
 # A changed text needs a new version here and in src/shared/legal.ts, and the fingerprint of its texts in
 # scripts/check_texts.mjs CONSENT_FINGERPRINTS (the build refuses a text that changed under the same version).
-CONSENT_VERSION = "2026-11-13.1"
+CONSENT_VERSION = "2026-12-31.1"
 CONSENT_TEXT_EN_DE = {
     "en": ("I expressly agree that SnapEyes starts making my digital artwork right away, before the withdrawal period "
            "ends. I know that I lose my right of withdrawal once this has started."),
@@ -199,7 +200,8 @@ CONSENT_TEXT_EN_DE = {
 # api/_lib/pay_hr.py CONSENT_TEXT_HR)
 CONSENT_TEXT_0930 = dict(CONSENT_TEXT_EN_DE, lt=pay_lt.CONSENT_TEXT_LT, hu=pay_hu.CONSENT_TEXT_HU)      # version 2026-09-30.2
 CONSENT_TEXT_1028 = dict(CONSENT_TEXT_0930, hr=pay_hr.CONSENT_TEXT_HR)      # versions 2026-10-28.1 to 2026-10-28.3
-CONSENT_TEXT = dict(CONSENT_TEXT_1028, fi=pay_fi.CONSENT_TEXT_FI, et=pay_et.CONSENT_TEXT_ET, lv=pay_lv.CONSENT_TEXT_LV)
+CONSENT_TEXT_1113 = dict(CONSENT_TEXT_1028, fi=pay_fi.CONSENT_TEXT_FI, et=pay_et.CONSENT_TEXT_ET, lv=pay_lv.CONSENT_TEXT_LV)      # version 2026-11-13.1
+CONSENT_TEXT = dict(CONSENT_TEXT_1113, fr=pay_fr.CONSENT_TEXT_FR)
 # The markets whose customers read another edition of the legal texts than the EU one (src/shared/legal.ts
 # EDITION_MARKETS and legalEdition: keep both in step; the build checks it, scripts/check_prices.mjs): "au", the
 # Australian edition (terms with the Australian Consumer Law and prices in A$ without GST, the right of withdrawal
@@ -211,7 +213,7 @@ CONSENT_TEXT = dict(CONSENT_TEXT_1028, fi=pay_fi.CONSENT_TEXT_FI, et=pay_et.CONS
 # the legal pack (pack_docs). A market with an edition can be read in the languages EDITION_LANGS lists for it
 # (src/shared/legal.ts EDITION_LANGS: keep both in step).
 EDITION_MARKETS = ("au", "hu", "us")
-EDITION_LANGS = {"eu": ("en", "de", "lt", "hu", "hr", "fi", "et", "lv"), "au": ("en", "de"), "hu": ("en", "de", "lt", "hu"), "us": ("en",)}
+EDITION_LANGS = {"eu": ("en", "de", "lt", "hu", "hr", "fi", "et", "lv", "fr"), "au": ("en", "de"), "hu": ("en", "de", "lt", "hu"), "us": ("en",)}
 # The markets that read the AUSTRALIAN edition in particular: the Australian checkbox, note and email blocks.
 ACL_MARKETS = ("au",)
 # The markets that read the US edition in particular: the US checkbox, note and email blocks (scripts/check_prices.mjs
@@ -245,10 +247,10 @@ CONSENT_TEXT_US = {
 # email quotes the text its customer ticked, also after a text changes (add the new version here, keep the old ones).
 CONSENT_TEXTS = {"2026-09-29.1": CONSENT_TEXT_EN_DE, "2026-09-30.1": CONSENT_TEXT_EN_DE, "2026-09-30.2": CONSENT_TEXT_0930,
                  "2026-10-28.1": CONSENT_TEXT_1028, "2026-10-28.2": CONSENT_TEXT_1028, "2026-10-28.3": CONSENT_TEXT_1028,
-                 CONSENT_VERSION: CONSENT_TEXT}
+                 "2026-11-13.1": CONSENT_TEXT_1113, CONSENT_VERSION: CONSENT_TEXT}
 CONSENT_TEXTS_AU = {"2026-09-30.1": CONSENT_TEXT_AU, "2026-09-30.2": CONSENT_TEXT_AU, "2026-10-28.1": CONSENT_TEXT_AU,
-                    "2026-10-28.2": CONSENT_TEXT_AU, "2026-10-28.3": CONSENT_TEXT_AU, CONSENT_VERSION: CONSENT_TEXT_AU}
-CONSENT_TEXTS_US = {"2026-10-28.2": CONSENT_TEXT_US, "2026-10-28.3": CONSENT_TEXT_US, CONSENT_VERSION: CONSENT_TEXT_US}
+                    "2026-10-28.2": CONSENT_TEXT_AU, "2026-10-28.3": CONSENT_TEXT_AU, "2026-11-13.1": CONSENT_TEXT_AU, CONSENT_VERSION: CONSENT_TEXT_AU}
+CONSENT_TEXTS_US = {"2026-10-28.2": CONSENT_TEXT_US, "2026-10-28.3": CONSENT_TEXT_US, "2026-11-13.1": CONSENT_TEXT_US, CONSENT_VERSION: CONSENT_TEXT_US}
 SUBMIT_NOTE = {   # shown by Stripe above its Pay button (custom_text.submit); since 2026-11-25 (the owner's decision of 2026-11-25) without the sentences about the file and "no print, no frame";
     # since the owner's decision of 2026-11-25, the second one of that day: nothing about the start or withdrawal (the terms say it); only the order button sentence where the law of the language asks for it, else no note at all
     "en": "",
@@ -274,6 +276,7 @@ INTRO_TERMS = {
     "fi": "Kiitos tilauksestasi. Tämä viesti vahvistaa sopimuksesi kanssamme. Säilytä se: siinä on tilauksesi ja lopussa ehtojemme koko teksti.",
     "et": "Aitäh tellimuse eest. See e-kiri kinnitab sinu lepingut meiega. Palun hoia see alles: selles on sinu tellimus ja lõpus meie tingimuste täielik tekst.",
     "lv": "Paldies par pasūtījumu. Šis e-pasts apstiprina jūsu līgumu ar mums. Lūdzu, saglabājiet to: tajā ir jūsu pasūtījums, bet beigās mūsu noteikumu pilns teksts.",
+    "fr": "Merci pour votre commande. Cet e-mail confirme votre contrat avec nous. Merci de le conserver\u00a0: il contient votre commande et, à la fin, le texte complet de nos conditions générales de vente.",
 }
 INTRO_TERMS_AU = {
     "en": "thank you for your order. This email confirms your contract with us and is your invoice. Please keep it: it holds your order and invoice, your rights in Australia and, at the end, the full text of our terms.",

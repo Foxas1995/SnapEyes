@@ -28,6 +28,7 @@ import hr from '../../src/landing/copy/hr.json';
 import fi from '../../src/landing/copy/fi.json';
 import et from '../../src/landing/copy/et.json';
 import lv from '../../src/landing/copy/lv.json';
+import fr from '../../src/landing/copy/fr.json';
 import { LANGS } from '../../src/shared/lang';
 
 type R = Array<[string, boolean, string?]>;
@@ -39,8 +40,8 @@ export async function run(): Promise<R> {
   const ids = tiles.map((t) => t.id);
   const idsOf = (g: 'one' | 'two' | 'family') => GALLERY[g].map((t) => t.id);
   // the copy of every language of the site
-  const COPIES = [['en', en], ['de', de], ['lt', lt], ['hu', hu], ['hr', hr], ['fi', fi], ['et', et], ['lv', lv]] as const;
-  const ALL = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+  const COPIES = [['en', en], ['de', de], ['lt', lt], ['hu', hu], ['hr', hr], ['fi', fi], ['et', et], ['lv', lv], ['fr', fr]] as const;
+  const ALL = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
   check('the checks "in every language" below read every language of the site (eight since 2026-11-13)', COPIES.map((x) => x[0]).join() === LANGS.join() && ALL.join() === LANGS.join(), LANGS.join());
 
   // a catalogue as GET /api/checkout would answer it, read by the page's own reader
@@ -138,7 +139,7 @@ export async function run(): Promise<R> {
   const shows = (html: string) => ({ chip: /class="lp-soon"/.test(html), price: /<b>/.test(html), state: /data-state="(\w+)"/.exec(html)?.[1] });
   check('rendered: closed, every tile of the page says Soon in its own language and prints no price; the open page with one style ticked prints a price on that one tile only and Soon on the 29 others (the tile of Spiral Galaxy since 2026-10-30, the three of 2026-11-02); open with nothing ticked is as closed',
     rendered.errors.length === 0 && rendered.pictures.length === 0
-    && new Set(ALL.map((lang) => rendered.scenarios[0].langs[lang]!.soon)).size === 8
+    && new Set(ALL.map((lang) => rendered.scenarios[0].langs[lang]!.soon)).size === ALL.length
     && ALL.every((lang) => {
       const soon = rendered.scenarios[0].langs[lang]!.soon;
       return rendered.scenarios[0].langs[lang]!.tiles.every((t) => shows(t.html).chip && !shows(t.html).price && t.html.includes(`>${soon}</span>`))
@@ -176,7 +177,7 @@ export async function run(): Promise<R> {
   const faqAnswer = (si: number, lang: (typeof ALL)[number]) => /<details id="faq-other"[^>]*><summary[^>]*>[\s\S]*?<\/summary><p>([\s\S]*?)<\/p>/.exec(rendered.scenarios[si].langs[lang]!.faq)?.[1] ?? '';
   check('rendered: the FAQ answer about other people\'s eyes names no count while ordering is closed or one eye is the most that can be bought, and says "up to 4 eyes" once four can (in every language)',
     ALL.every((lang) => [0, 1, 2].every((si) => faqAnswer(si, lang).length > 20 && !/\d/.test(faqAnswer(si, lang))) && /4/.test(faqAnswer(3, lang)) && faqAnswer(3, lang) !== faqAnswer(1, lang))
-    && new Set(ALL.map((lang) => faqAnswer(3, lang))).size === 8, ALL.map((lang) => faqAnswer(3, lang).slice(0, 40)).join(' | '));
+    && new Set(ALL.map((lang) => faqAnswer(3, lang))).size === ALL.length, ALL.map((lang) => faqAnswer(3, lang).slice(0, 40)).join(' | '));
   check('rendered: the FAQ question about ordering takes its open wording only when ordering is open (open with one style ticked or with the pairs, the plain one closed or with nothing ticked)',
     (() => {
       const item = en.faq.items.find((x) => x.id === 'order')!;

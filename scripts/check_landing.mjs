@@ -67,7 +67,7 @@ const quick = flag('--quick');
 const only = opt('--only') ? new Set(opt('--only').split(',')) : null;
 const wants = (name) => !only || only.has(name);
 
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'];
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'];
 const COPY = Object.fromEntries(LANGS.map((l) => [l, JSON.parse(readFileSync(join(ROOT, `src/landing/copy/${l}.json`), 'utf8'))]));
 const BANNED = /ready to print|print[- ]ready|druckfertig|druckbereit|100 ?(percent|%|prozent)|museum[- ]?glass|museumsglas/i;
 const WIDTHS = quick ? [280, 375, 1280] : [280, 320, 375, 768, 1024, 1280];
@@ -348,7 +348,7 @@ async function checkFocus() {
   else pass('focus', 'the Reveal range is a native range: ArrowRight, End, Home work');
   // the language menu (a <details> since the eight languages of 2026-11-13): the pill opens it, a language is chosen from the keyboard's place, the menu closes
   // and the focus is back on the pill, which now shows the chosen language
-  for (const [from, to] of [['en', 'de'], ['de', 'lt'], ['lt', 'hu'], ['hu', 'hr'], ['hr', 'fi'], ['fi', 'et'], ['et', 'lv'], ['lv', 'en']]) {
+  for (const [from, to] of [['en', 'de'], ['de', 'lt'], ['lt', 'hu'], ['hu', 'hr'], ['hr', 'fi'], ['fi', 'et'], ['et', 'lv'], ['lv', 'fr'], ['fr', 'en']]) {
     await page.eval("window.scrollTo({ top: 0, behavior: 'instant' })");
     const opened = await page.eval(`(() => { const s = document.getElementById('langBtn'); s.focus(); s.click(); const d = document.getElementById('langMenu'); const b = document.querySelector('#langSeg button[lang=${to}]'); b.focus(); const ok = d.open && document.activeElement === b; b.click(); return ok; })()`);
     await sleep(900);
@@ -458,7 +458,7 @@ async function checkOverflow() {
 // ---------------------------------------------------------------------------------------------------- links
 async function checkLinks() {
   console.log('links');
-  const cases = [['en', ''], ['de', ''], ['lt', ''], ['hu', ''], ['hr', ''], ['fi', ''], ['et', ''], ['lv', ''], ['en', 'm=au'], ['de', 'm=au'], ['hu', 'm=hu'], ['lt', 'm=lt'], ['en', 'm=us'], ['hr', 'm=hr']];
+  const cases = [['en', ''], ['de', ''], ['lt', ''], ['hu', ''], ['hr', ''], ['fi', ''], ['et', ''], ['lv', ''], ['fr', ''], ['en', 'm=au'], ['de', 'm=au'], ['hu', 'm=hu'], ['lt', 'm=lt'], ['en', 'm=us'], ['hr', 'm=hr']];
   for (const [lang, m] of quick ? cases.slice(0, 5) : cases) {
     const page = await open({ lang, query: m });
     const r = JSON.parse(await page.eval(`JSON.stringify({ legal: [...document.querySelectorAll('#legalNav a')].map((a) => a.getAttribute('href')), try: [...document.querySelectorAll('a.lp-btn-gold, a.lp-btn-line')].map((a) => a.getAttribute('href')).filter((h) => !h.startsWith('mailto:')) })`));
@@ -807,7 +807,7 @@ async function checkOffers() {
     ['en', 'au', true], ['de', 'au', true], ['lt', 'au', false], ['hu', 'au', false],
     ['en', 'hu', true], ['lt', 'hu', true], ['hu', 'hu', true],
     ['hr', 'au', false], ['hr', 'hu', false],   // Croatian is in the EU edition only: neither the Australian nor the Hungarian edition has its texts
-    ['fi', 'au', false], ['et', 'hu', false], ['lv', 'au', false],   // and so are Finnish, Estonian and Latvian (2026-11-13)
+    ['fi', 'au', false], ['et', 'hu', false], ['lv', 'au', false], ['fr', 'hu', false],   // and so are Finnish, Estonian and Latvian (2026-11-13)
     ['en', 'us', true], ['de', 'us', false], ['lt', 'us', false], ['hu', 'us', false], ['hr', 'us', false],   // the US edition is English only
   ];
   for (const [lang, suggest, want] of cases) {

@@ -54,11 +54,11 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'];
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'];
 const SHY = new RegExp(String.fromCharCode(0xad), 'g');              // the soft hyphens of the German titles
 const NBSP_RE = new RegExp(String.fromCharCode(0xa0), 'g');          // the no-break spaces of prices
 const SEPARATOR = new RegExp('[ ' + String.fromCharCode(0xa0) + ']·[ ' + String.fromCharCode(0xa0) + ']', 'g');   // " · " between the parts of a label
-const NEW_LANGS = ['lt', 'hu', 'hr', 'fi', 'et', 'lv'];
+const NEW_LANGS = ['lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'];
 // the four dashes the owner rules out (U+2012 to U+2015), built from their codes so that this file holds none itself
 const DASH = new RegExp('[' + String.fromCharCode(0x2012, 0x2013, 0x2014, 0x2015) + ']');
 
@@ -154,6 +154,7 @@ const NATIVE_OK = {
   fi: /(?<![\p{L}])alle(?![\p{L}])/giu,
   et: /(?<![\p{L}])(?:see|need|must|alles|sind)(?![\p{L}])/giu,
   lv: /(?<![\p{L}])der(?![\p{L}])/giu,
+  fr: /(?<![\p{L}])(?:photos?|images?|des|support|service|contact|continue)(?![\p{L}])/giu,
 };
 // The brand names are English in every language (api/_lib/styles_registry.py names): the eleven names of the v3 catalogue, the held
 // and later ones (Elements, Reflection, Infinity Chain, Universe Duo) and the looks inside Universe, so that no string that names
@@ -170,7 +171,7 @@ const ENGLISH_OK = new RegExp([
   'snapeyes\\.[a-z]+', 'mailto:\\S+', 'https?:\\/\\/\\S+', 'snapeyes\\.com\\/\\S*', 'order\\?\\S*', '\\/order\\S*', '\\/try\\S*',
   '\\.jpg', '\\.png', 'info@snapeyes\\.com', 'support@merchone\\.com', 'example\\.com', 'doc:\\S+', 'Australian Consumer Law', 'GST', 'Stripe', 'Resend',
   'Vercel', 'Supabase', 'Hostinger', 'Apple Pay', 'Google Pay', 'Link', 'PayPal', 'Revolut Pay', 'JPEG', 'PNG', 'PDF', 'px', 'AI',
-  'Art\\. 5', 'GDPR', 'Directive', 'Regulation', 'Mantas Bakšys', 'Portretizuokis', 'Global Privacy Control',
+  'Art\\. 5', 'GDPR', 'Directive', 'Regulation', 'Data Privacy Framework', 'utm_source=\\S+', 'direct ou other', 'Mantas Bakšys', 'Portretizuokis', 'Global Privacy Control',
   // the style names of the landing's gallery are brand names in every language (longer ones first)
   'Powder Burst', 'Infinity Universe', 'Clean Infinity', 'Family Universe', 'Clean Iris', 'Radiance', 'Splash', 'Universe', 'Infinity', 'Kiss', 'Trio',
 ].join('|'), 'g');
@@ -201,6 +202,9 @@ const CLAIMS = {
     /iga (?:üksik )?kiud/i, /best[- ]?seller|enim ?müüdud|müügihit/i, /populaarseim|kõige populaarsem|enim valitud|kõige sagedamini valitud/i, /\b100\s?(?:%|protsen)/i],
   lv: [/unikāl/i, /vienreizēj/i, /neatkārtojam/i, /nav divu vienādu/i, /roku darb/i, /ar rokām (?:zīmēt|gleznot|darināt)/i, /katr[aāu] (?:atsevišķ\p{L}+ )?šķiedr/iu,
     /best[- ]?seller/i, /vispārdotāk/i, /vispopulārāk/i, /visbiežāk (?:izvēlēt|pirkt)/i, /\b100\s?(?:%|procent)/i],
+  // "uniquement" (only) is a plain word; "unique" is the claim
+  fr: [/(?<!\p{L})uniques?(?!\p{L})/iu, /seule? en son genre/i, /jamais (?:répété|reproduit)/i, /pas deux (?:pareil|identiques|semblables)/i, /fait(?:e|s|es)? (?:à la )?main|artisanal/i, /(?:peint|dessiné)(?:e|s|es)? à la main/i,
+    /chaque (?:\p{L}+ )?fibre/iu, /best[- ]?seller/i, /les? plus (?:vendu|populaire|choisi)/i, /\b100\s?(?:%|pour cent)/i],
 };
 
 /** A claim the plate styles cannot keep in one string (check 10), as a sentence, or null. */
@@ -311,7 +315,7 @@ function composeWords(root, out) {
   const triples = [];
   for (const row of text.slice(from, to + 2).matchAll(/^ {4}"([a-z_]+)": \{([^}]*)\}/gm)) {
     const seen = new Set();
-    for (const m of row[2].matchAll(/"(en|de|lt|hu|hr|fi|et|lv)":\s*"((?:[^"\\]|\\.)*)"/g)) {
+    for (const m of row[2].matchAll(/"(en|de|lt|hu|hr|fi|et|lv|fr)":\s*"((?:[^"\\]|\\.)*)"/g)) {
       let s;
       try { s = JSON.parse(`"${m[2]}"`); } catch { out.push(`${rel}: WORDS.${row[1]}.${m[1]} is not a plain string`); continue; }
       seen.add(m[1]);
@@ -414,14 +418,15 @@ function checkDoc(id, edition, lang, en, doc, out, strings) {
 
 // the sentence of each language's terms that names the contract languages, and how it names each language
 const CONTRACT = {
-  en: { sentence: /^The contract languages? (?:are|is)\b/, words: { en: 'English', de: 'German', lt: 'Lithuanian', hu: 'Hungarian', hr: 'Croatian', fi: 'Finnish', et: 'Estonian', lv: 'Latvian' } },
-  de: { sentence: /^Vertragssprachen sind/, words: { en: 'Englisch', de: 'Deutsch', lt: 'Litauisch', hu: 'Ungarisch', hr: 'Kroatisch', fi: 'Finnisch', et: 'Estnisch', lv: 'Lettisch' } },
-  lt: { sentence: /^Sutarties kalbos:/, words: { en: 'anglų', de: 'vokiečių', lt: 'lietuvių', hu: 'vengrų', hr: 'kroatų', fi: 'suomių', et: 'estų', lv: 'latvių' } },
-  hu: { sentence: /^A szerződés nyelve/, words: { en: 'angol', de: 'német', lt: 'litván', hu: 'magyar', hr: 'horvát', fi: 'finn', et: 'észt', lv: 'lett' } },
-  hr: { sentence: /^Jezici ugovora:/, words: { en: 'engleski', de: 'njemački', lt: 'litavski', hu: 'mađarski', hr: 'hrvatski', fi: 'finski', et: 'estonski', lv: 'latvijski' } },
-  fi: { sentence: /^Sopimuskielet:/, words: { en: 'englanti', de: 'saksa', lt: 'liettua', hu: 'unkari', hr: 'kroatia', fi: 'suomi', et: 'viro', lv: 'latvia' } },
-  et: { sentence: /^Lepingu keeled:/, words: { en: 'inglise', de: 'saksa', lt: 'leedu', hu: 'ungari', hr: 'horvaadi', fi: 'soome', et: 'eesti', lv: 'läti' } },
-  lv: { sentence: /^Līguma valodas:/, words: { en: 'angļu', de: 'vācu', lt: 'lietuviešu', hu: 'ungāru', hr: 'horvātu', fi: 'somu', et: 'igauņu', lv: 'latviešu' } },
+  en: { sentence: /^The contract languages? (?:are|is)\b/, words: { en: 'English', de: 'German', lt: 'Lithuanian', hu: 'Hungarian', hr: 'Croatian', fi: 'Finnish', et: 'Estonian', lv: 'Latvian', fr: 'French' } },
+  de: { sentence: /^Vertragssprachen sind/, words: { en: 'Englisch', de: 'Deutsch', lt: 'Litauisch', hu: 'Ungarisch', hr: 'Kroatisch', fi: 'Finnisch', et: 'Estnisch', lv: 'Lettisch', fr: 'Französisch' } },
+  lt: { sentence: /^Sutarties kalbos:/, words: { en: 'anglų', de: 'vokiečių', lt: 'lietuvių', hu: 'vengrų', hr: 'kroatų', fi: 'suomių', et: 'estų', lv: 'latvių', fr: 'prancūzų' } },
+  hu: { sentence: /^A szerződés nyelve/, words: { en: 'angol', de: 'német', lt: 'litván', hu: 'magyar', hr: 'horvát', fi: 'finn', et: 'észt', lv: 'lett', fr: 'francia' } },
+  hr: { sentence: /^Jezici ugovora:/, words: { en: 'engleski', de: 'njemački', lt: 'litavski', hu: 'mađarski', hr: 'hrvatski', fi: 'finski', et: 'estonski', lv: 'latvijski', fr: 'francuski' } },
+  fi: { sentence: /^Sopimuskielet:/, words: { en: 'englanti', de: 'saksa', lt: 'liettua', hu: 'unkari', hr: 'kroatia', fi: 'suomi', et: 'viro', lv: 'latvia', fr: 'ranska' } },
+  et: { sentence: /^Lepingu keeled:/, words: { en: 'inglise', de: 'saksa', lt: 'leedu', hu: 'ungari', hr: 'horvaadi', fi: 'soome', et: 'eesti', lv: 'läti', fr: 'prantsuse' } },
+  lv: { sentence: /^Līguma valodas:/, words: { en: 'angļu', de: 'vācu', lt: 'lietuviešu', hu: 'ungāru', hr: 'horvātu', fi: 'somu', et: 'igauņu', lv: 'latviešu', fr: 'franču' } },
+  fr: { sentence: /^Langues du contrat[\u00a0 ]:/, words: { en: 'anglais', de: 'allemand', lt: 'lituanien', hu: 'hongrois', hr: 'croate', fi: 'finnois', et: 'estonien', lv: 'letton', fr: 'français' } },
 };
 
 const isoDay = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
@@ -515,7 +520,8 @@ export function checkAnalyzeTexts(root) {
   const de = entries(src, 'TEXT_DE');
   if (!de) return ['api/analyze.py: TEXT_DE not found (the text check reads it)'];
   const dicts = { de, lt: entries(read('api/_lib/analyze_lt.py'), 'TEXT_LT'), hu: entries(read('api/_lib/analyze_hu.py'), 'TEXT_HU'), hr: entries(read('api/_lib/analyze_hr.py'), 'TEXT_HR'),
-    fi: entries(read('api/_lib/analyze_fi.py'), 'TEXT_FI'), et: entries(read('api/_lib/analyze_et.py'), 'TEXT_ET'), lv: entries(read('api/_lib/analyze_lv.py'), 'TEXT_LV') };
+    fi: entries(read('api/_lib/analyze_fi.py'), 'TEXT_FI'), et: entries(read('api/_lib/analyze_et.py'), 'TEXT_ET'), lv: entries(read('api/_lib/analyze_lv.py'), 'TEXT_LV'),
+    fr: entries(read('api/_lib/analyze_fr.py'), 'TEXT_FR') };
   const reasons = [...(/^BLOCK_MESSAGES = \{([^}]*)\}/m.exec(src)?.[1] ?? '').matchAll(/"([a-z_]+)":/g)].map((x) => x[1]);
   for (const x of src.matchAll(/^BLOCK_MESSAGES\["([a-z_]+)"\] =/gm)) reasons.push(x[1]);
   if (!reasons.length) out.push('api/analyze.py: BLOCK_MESSAGES not found (the text check reads it)');
@@ -559,7 +565,7 @@ function pyValue(text, marker, from = 0) {
  *  us en, then the print box in en, de, lt, hu, hr (api/_lib/prints.py PRINT_CONSENT_TEXT); the versions before 2026-10-28.1 had no
  *  Croatian text, and their fingerprints were taken without it; the versions before 2026-10-28.2 had no US text, and theirs were
  *  taken without it; the versions before 2026-10-28.3 had no print box, and theirs were taken without it; 2026-11-13.1 added the Finnish,
- *  Estonian and Latvian waivers after the Croatian one and their print boxes after the Croatian one). The version is what an order
+ *  Estonian and Latvian waivers after the Croatian one and their print boxes after the Croatian one, and 2026-12-31.1 the French waiver and print box after the Latvian ones). The version is what an order
  *  records next to its own copy of the text, so a text that changes under the same version would make the record say
  *  something else than what the customer ticked. Changing a consent text means a new CONSENT_VERSION in api/_lib/pay.py
  *  and WITHDRAWAL_CONSENT_VERSION in src/shared/legal.ts, and its fingerprint here (the check prints it). */
@@ -569,6 +575,7 @@ export const CONSENT_FINGERPRINTS = {
   '2026-10-28.2': '5082c38c317956e779b8625a40472b4359a39bfe116c58e1e924523c54211a26',
   '2026-10-28.3': '547eb1f2abca838ca4a1efb2476c8d61607ee92b65fc78c83ecabc8bd5e24909',
   '2026-11-13.1': '429f003ee1fb0a49f26f9eb4f38d1a196a7bc5f00358f6f8b75fb256faa18c02',
+  '2026-12-31.1': '56f104d30349236a828ddcf09660d31042cd0336ff0ef6b9c3d48f4db8ef8213',
 };
 
 /** The withdrawal waiver the checkbox shows and the server records (src/shared/legal.ts CHECKOUT_LEGAL, api/_lib/pay.py
@@ -624,7 +631,7 @@ export function checkServerTexts(root, legal, orderCopy) {
       out.push(`the ${l} print box differs between the page (src/shared/legal.ts CHECKOUT_LEGAL.${l}.printConsent) and the server (api/_lib/prints.py PRINT_CONSENT_TEXT): it must be the same words`);
     }
   }
-  // since 2026-11-13.1: the waivers of all eight languages (en, de, lt, hu, hr, fi, et, lv), au en, au de, us en, then the eight print boxes
+  // since 2026-11-13.1: the waivers of all languages of the site (LANGS: nine since French, 2027-01), au en, au de, us en, then their print boxes
   const texts = [...LANGS.map((l) => consent[l]), au.en, au.de, us.en, ...LANGS.map((l) => printBox[l])];
   if (texts.some((t) => t === null)) out.push('a consent text was not found in api/_lib/pay.py (CONSENT_TEXT_EN_DE, CONSENT_TEXT_AU, CONSENT_TEXT_US), a language\'s pay_<lang>.py or prints.py (the text check reads them for its fingerprint)');
   else {
@@ -707,6 +714,11 @@ const HONESTY = {
     visWord: /vizualizācij/i,
     printing: { re: /Druka nav jūsu pasūtījuma daļa/i, keys: PRINTING_KEYS },
     soon: { re: /Pasūtījumus sāksim pieņemt drīz/i, keys: ['bar.soon', 'pricing.notice', 'faq.items.13.a'] },
+  },
+  fr: {
+    visWord: /visualisation/i,
+    printing: { re: /L’impression ne fait pas partie de votre commande/i, keys: PRINTING_KEYS },
+    soon: { re: /Les commandes ouvrent bientôt/i, keys: ['bar.soon', 'pricing.notice', 'faq.items.13.a'] },
   },
 };
 // the FAQ item "withdraw" is gone since the owner's decision of 2026-11-25, the second one of that day (withdrawing and refunds are stated in the refund conditions only):

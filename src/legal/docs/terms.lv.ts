@@ -20,8 +20,8 @@
 //    (Patērētāju tiesību aizsardzības likums) as the mandatory law a consumer living in Latvia keeps (Rome I Art. 6(2));
 //    no other Latvian statute or authority is named.
 //  - VAT: the English sentence wherever a price is final ("Mēs neesam reģistrēti kā PVN maksātāji, ...").
-//  - The contract languages are named ("Līguma valodas: latviešu, angļu, vācu, lietuviešu, ungāru, horvātu, somu un
-//    igauņu."): the other languages' terms must name Latvian too (the build checks it, scripts/check_texts.mjs CONTRACT).
+//  - The contract languages are named ("Līguma valodas: latviešu, angļu, vācu, lietuviešu, ungāru, horvātu, somu,
+//    igauņu un franču."): the other languages' terms must name Latvian too (the build checks it, scripts/check_texts.mjs CONTRACT).
 //  - The latest delivery time is "N stundu laikā" (stunduGen below: the genitive before "laikā", "1 stundas", "2 stundu",
 //    "48 stundu").
 // Not reviewed by a lawyer.
@@ -89,7 +89,7 @@ export const lv: LegalDoc = {
       blocks: [
         `Priekšskatījumi un cenas mūsu vietnē vēl nav saistošs piedāvājums. Pirms maksāšanas varat pārbaudīt savas acis, stilu, izkārtojumu un uzrakstu un izlabot jebkuru ievadi, atgriežoties atpakaļ vai nofotografējot vēlreiz. Pēc tam ar mūsu pogu „${CHECKOUT_LEGAL_LV.continueButton}” atverat mūsu maksājumu pakalpojumu sniedzēja Stripe maksājuma lapu; šī poga vēl neveic pasūtījumu. Šajā lapā ievadāt savu e-pasta adresi un maksājuma datus un varat tos izlabot. Saistošu pasūtījumu ar pienākumu maksāt jūs veicat, kad tur apstiprināt maksājumu ar maksāšanas pogu.`,
         'Līgums ir noslēgts, kad jūsu maksājums ir apstiprināts. Tad atveras jūsu pasūtījuma lapa, un tās saiti kopā ar pasūtījuma apstiprinājumu nosūtām jums e-pastā. Tiklīdz šis e-pasts ir nosūtīts, tur sākam veidot jūsu failu.',
-        'Līguma valodas: latviešu, angļu, vācu, lietuviešu, ungāru, horvātu, somu un igauņu.',
+        'Līguma valodas: latviešu, angļu, vācu, lietuviešu, ungāru, horvātu, somu, igauņu un franču.',
         'Jūsu pasūtījumu glabājam kopā ar līguma datiem: pasūtītais mākslas darbs, cena, datums, jūsu e-pasta adrese un jūsu piekrišana sākt uzreiz. Jūsu pasūtījuma lapa rāda šos datus tik ilgi, kamēr glabājam jūsu pasūtījumu. Atsevišķu šo noteikumu kopiju katram pasūtījumam neglabājam. Tā vietā pasūtījuma apstiprinājuma e-pastā teksta veidā ir jūsu pasūtījuma dati, šie noteikumi un informācija par atteikuma tiesībām ar atteikuma veidlapas paraugu tajā redakcijā, kas bija spēkā pasūtīšanas brīdī: lūdzu, saglabājiet šo e-pastu. Šo lapu arī varat jebkurā laikā saglabāt vai izdrukāt.',
       ],
     },

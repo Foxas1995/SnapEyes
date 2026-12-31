@@ -245,6 +245,8 @@ REFUSALS = {
            "Me ei saanud seda eelvaadet lugeda. Palun tee foto uuesti."),
     "lv": ("Šis priekšskatījums ir pārāk vecs. Lūdzu, nofotografējiet vēlreiz.",
            "Šo priekšskatījumu neizdevās nolasīt. Lūdzu, nofotografējiet vēlreiz."),
+    "fr": ("Cet aperçu est trop ancien. Reprenez la photo.",
+           "Nous n’avons pas pu lire cet aperçu. Reprenez la photo."),
 }
 
 

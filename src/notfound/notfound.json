@@ -46,5 +46,11 @@
     "h1": "Šīs lapas šeit nav.",
     "p": "Iespējams, adrese ir mainījusies vai saite ir nepilnīga. SnapEyes sākumlapa ir viena klikšķa attālumā.",
     "home": "Atpakaļ uz SnapEyes"
+  },
+  "fr": {
+    "title": "SnapEyes\u00a0: page introuvable",
+    "h1": "Cette page est introuvable.",
+    "p": "L’adresse a peut-être changé, ou le lien est incomplet. L’accueil de SnapEyes est à un clic.",
+    "home": "Retour à SnapEyes"
   }
 }

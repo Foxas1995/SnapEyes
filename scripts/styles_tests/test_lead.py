@@ -223,7 +223,7 @@ check("the kill switch (off, 0, false, no), no mail key, no CRON_SECRET: off, th
 c_or = call({"do": "start", "kind": "result", "email": "a@example.com"}, Origin="https://evil.example")
 c_ct = requests.post(BASE + "/api/checkout", data="lead=1", headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=60).status_code
 check("a foreign Origin is 403 and a form post 415, as on every route", c_or[0] == 403 and c_ct == 415, (c_or, c_ct))
-others = [start("kitas@example.com", lang=x) for x in ("en", "de", "hu", "hr", "fi", "et", "lv")] + [start("kitas@example.com", market="us"),
+others = [start("kitas@example.com", lang=x) for x in ("en", "de", "hu", "hr", "fi", "et", "lv", "fr")] + [start("kitas@example.com", market="us"),
           start("kitas@example.com", **{"X-Vercel-Ip-Country": "US"}), start("kitas@example.com", **{"User-Agent": "curl/8.0 something long enough"})]
 check("every other language, the US market, a visitor in the US and a robot: answered, nothing stored, nothing sent",
       all(c == 200 and j.get("on") is False for c, j in others) and files() == [] and not H.Fake.emails, others)

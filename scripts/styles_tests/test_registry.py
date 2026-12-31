@@ -812,22 +812,23 @@ NEG_BATCH = [   # label, mutation(case, root), a sentence the check must say
     ("a second style in the black price class", pub(lambda s: s["solo.powder"].update(price_class="black")),
      "the black price class has 2 styles that are not legacy or planned (solo.clean, solo.powder)"),
     # work package 2: the words for the layouts
-    # 2026-11-13: eight languages (Finnish, Estonian, Latvian); the rule names all eight, a missing new one is refused like a missing Croatian one, and French is a ninth
-    ("a layout word missing in one language", names(lambda n: n["single"].pop("hu")), 'layout "single": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv (it has en, de, lt, hr, fi, et, lv)'),
-    ("a layout word missing in Croatian", names(lambda n: n["single"].pop("hr")), 'layout "single": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv (it has en, de, lt, hu, fi, et, lv)'),
-    ("a layout word missing in Finnish", names(lambda n: n["single"].pop("fi")), 'layout "single": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv (it has en, de, lt, hu, hr, et, lv)'),
-    ("a layout word missing in Estonian", names(lambda n: n["galaxy"].pop("et")), 'layout "galaxy": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv (it has en, de, lt, hu, hr, fi, lv)'),
-    ("a layout word missing in Latvian", names(lambda n: n["pair"].pop("lv")), 'layout "pair": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv (it has en, de, lt, hu, hr, fi, et)'),
-    ("a layout word in a sixth language", names(lambda n: n["single"].update(fr="Seul")), 'layout "single": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv (it has en, de, lt, hu, hr, fi, et, lv, fr)'),
+    # 2026-11-13: eight languages (Finnish, Estonian, Latvian); the rule names all eight, a missing new one is refused like a missing Croatian one; French is the ninth since 2026-12-31, and Swedish a tenth
+    ("a layout word missing in one language", names(lambda n: n["single"].pop("hu")), 'layout "single": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv, fr (it has en, de, lt, hr, fi, et, lv, fr)'),
+    ("a layout word missing in Croatian", names(lambda n: n["single"].pop("hr")), 'layout "single": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv, fr (it has en, de, lt, hu, fi, et, lv, fr)'),
+    ("a layout word missing in Finnish", names(lambda n: n["single"].pop("fi")), 'layout "single": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv, fr (it has en, de, lt, hu, hr, et, lv, fr)'),
+    ("a layout word missing in Estonian", names(lambda n: n["galaxy"].pop("et")), 'layout "galaxy": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv, fr (it has en, de, lt, hu, hr, fi, lv, fr)'),
+    ("a layout word missing in Latvian", names(lambda n: n["pair"].pop("lv")), 'layout "pair": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv, fr (it has en, de, lt, hu, hr, fi, et, fr)'),
+    ("a layout word missing in French", names(lambda n: n["ring"].pop("fr")), 'layout "ring": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv, fr (it has en, de, lt, hu, hr, fi, et, lv)'),
+    ("a layout word in a tenth language", names(lambda n: n["single"].update(sv="Ensam")), 'layout "single": it must have a word in exactly en, de, lt, hu, hr, fi, et, lv, fr (it has en, de, lt, hu, hr, fi, et, lv, fr, sv)'),
     ("an empty layout word", names(lambda n: n["duo"].update(lt="")), 'layout "duo": the lt word must be a short text'),
     ("a layout word with a space at its end", names(lambda n: n["duo"].update(de="Nebeneinander ")), 'layout "duo": the de word must be a short text'),
     ("a layout id that is not lower case", names(lambda n: n.update(Spiral=n["duo"])), 'layout "Spiral": a layout id is lower case letters'),
     ("a layout a style takes that has no words", names(lambda n: n.pop("pair")), 'layouts["2"] must be a list of distinct layout ids'),
     # (2026-11-13: the row has its eight words, so that the one thing wrong with it is that no style takes it; the literal's last word is the Latvian one now)
     ("words for a layout no style takes", names(lambda n: n.update(spiral={"en": "Spiral", "de": "Spirale", "lt": "Spirale", "hu": "Spir\u00e1l", "hr": "Spirala",
-                                                                            "fi": "Spiraali", "et": "Spiraal", "lv": "Spirāle"})),
+                                                                            "fi": "Spiraali", "et": "Spiraal", "lv": "Spirāle", "fr": "Spirale"})),
      'has words for the layout "spiral", which no style of api/_lib/styles_registry.py takes'),
-    ("a LAYOUT_NAMES literal that is not JSON any more", lambda c, r: sub(c, r, "api/_lib/layout_names.py", '"lv": "Galaktika"}\n}', '"lv": "Galaktika"},\n}'),
+    ("a LAYOUT_NAMES literal that is not JSON any more", lambda c, r: sub(c, r, "api/_lib/layout_names.py", '"fr": "Galaxie"}\n}', '"fr": "Galaxie"},\n}'),
      "the LAYOUT_NAMES literal cannot be read as JSON"),
     ("a second layout table in a Python file", lambda c, r: append(r, "api/_lib/pay.py", '\nWORDS = {"single": "Single", "duo": "Side by side"}\n'),
      "api/_lib/pay.py: a table that names layouts again"),
@@ -1319,7 +1320,7 @@ def add_entry(root, line):
     """One more key before each `save:` of the five /try dictionaries (English and German in copy.ts, Lithuanian, Hungarian, Croatian). The marker was `namesPlaceholder:`
     until WP11 replaced that one free line by the names form (src/try/Words.tsx); `save:` (result.save) is one key per dictionary as well."""
     # 2026-11-13: and the Finnish, Estonian and Latvian ones (eight dictionaries in seven files)
-    for rel in ("src/try/copy.ts", "src/try/copy.lt.ts", "src/try/copy.hu.ts", "src/try/copy.hr.ts", "src/try/copy.fi.ts", "src/try/copy.et.ts", "src/try/copy.lv.ts"):
+    for rel in ("src/try/copy.ts", "src/try/copy.lt.ts", "src/try/copy.hu.ts", "src/try/copy.hr.ts", "src/try/copy.fi.ts", "src/try/copy.et.ts", "src/try/copy.lv.ts", "src/try/copy.fr.ts"):      # French since 2026-12-31
         path = os.path.join(root, *rel.split("/"))
         text = open(path, encoding="utf-8", newline="").read()
         text, k = re.subn(r"^(\s*)save: ", lambda m: f"{m.group(1)}{line}\n{m.group(1)}save: ", text, flags=re.M)
@@ -1339,7 +1340,7 @@ p = text_probs(root)
 check("IE1: ... and an English name that is not listed is refused word for word, in both languages"
       " - 1113: in each of the six languages that have their own dictionary (lt, hu, hr, fi, et, lv), once each",
       sum("brandProbe" in x and "word for word the English or German text" in x for x in p) >= 2
-      and all(sum("brandProbe" in x and f"({lg}): word for word the English or German text" in x for x in p) == 1 for lg in ("lt", "hu", "hr", "fi", "et", "lv")), p[:8])
+      and all(sum("brandProbe" in x and f"({lg}): word for word the English or German text" in x for x in p) == 1 for lg in ("lt", "hu", "hr", "fi", "et", "lv", "fr")), p[:8])
 root = os.path.join(TMP, "ie1_samples")
 copy_repo(root)
 add_entry(root, "probeFn: (n: number) => `${n}`,")
@@ -1385,7 +1386,7 @@ LN_TEXT = read("api/_lib/layout_names.py")
 ln_lit = json.loads(LN_TEXT[LN_TEXT.index("\nLAYOUT_NAMES = {") + len("\nLAYOUT_NAMES = "):])
 LANGS4 = ("en", "de", "lt", "hu")
 LANGS5 = LANGS4 + ("hr",)   # the languages every layout has a word in since Croatian (2026-10-28); the old words below are the four of before
-LANGS8 = LANGS5 + ("fi", "et", "lv")   # ... and since Finnish, Estonian and Latvian (2026-11-13)
+LANGS8 = LANGS5 + ("fi", "et", "lv", "fr")   # ... and since Finnish, Estonian and Latvian (2026-11-13), and French, the ninth (2026-12-31)
 OLD_WORDS = {   # the four tables of the e-mails and the eight dictionaries of the pages, as they stood on 1d58fbf: en, de, lt, hu
     "single": ("Single", "Einzeln", "Viena akis", "Egy szem"),
     "duo": ("Side by side", "Nebeneinander", "Greta", "Egymás mellett"),
@@ -1439,7 +1440,7 @@ same_en_de = {(a_, b_) for a_ in ln_lit for b_ in ln_lit if a_ < b_ and (ln_lit[
 check("1113: the Finnish, Estonian and Latvian words of the 17 layouts are the ones they were added with (51 strings), layout_name reads each of them (and each Croatian one) from "
       "the table, the eight columns are eight different columns, and within a new language two layouts share a word only where English or German do (trio and triangle)",
       set(NEW_WORDS) == set(ln_lit) and all(C.layout_name(lg, i) == NEW_WORDS[i][k] for i in NEW_WORDS for k, lg in enumerate(("fi", "et", "lv"))) and len(NEW_WORDS) * 3 == 51
-      and all(C.layout_name("hr", i) == ln_lit[i]["hr"] and ln_lit[i]["hr"] for i in ln_lit) and len({col(lg) for lg in LANGS8}) == 8
+      and all(C.layout_name("hr", i) == ln_lit[i]["hr"] and ln_lit[i]["hr"] for i in ln_lit) and len({col(lg) for lg in LANGS8}) == 9
       and all((a_, b_) in same_en_de for lg in ("fi", "et", "lv") for a_ in ln_lit for b_ in ln_lit if a_ < b_ and ln_lit[a_][lg] == ln_lit[b_][lg]),
       ([(i, lg, C.layout_name(lg, i)) for i in NEW_WORDS for k, lg in enumerate(("fi", "et", "lv")) if C.layout_name(lg, i) != NEW_WORDS[i][k]],
        [(lg, a_, b_) for lg in ("fi", "et", "lv") for a_ in ln_lit for b_ in ln_lit if a_ < b_ and ln_lit[a_][lg] == ln_lit[b_][lg] and (a_, b_) not in same_en_de]))
@@ -1530,8 +1531,8 @@ p2 = last_json(so)
 check("the node probe loads layouts.ts, styles.ts, the /try and /order copy and multi.ts", p2 is not None, (rc, se[-600:], so[-300:]))
 if p2:
     check("src/shared/layouts.ts reads the very table the server reads (17 ids x 5 languages), in the file's order"
-          " - 1113: 17 ids x 8 languages (136 words)", p2["names"] == C.LAYOUT_NAMES and p2["ids"] == list(C.layout_ids()) and p2["langs"] == list(LANGS8)
-          and sum(len(v) for v in p2["names"].values()) == 136, (p2.get("langs"), sum(len(v) for v in p2["names"].values())))
+          " - 1113: 17 ids x 8 languages (136 words) - 1231: x 9 languages (153 words)", p2["names"] == C.LAYOUT_NAMES and p2["ids"] == list(C.layout_ids()) and p2["langs"] == list(LANGS8)
+          and sum(len(v) for v in p2["names"].values()) == 153, (p2.get("langs"), sum(len(v) for v in p2["names"].values())))
     ids_ = p2["ids"] + ["spiral", "__proto__", "constructor", "toString"]
     lk_bad = []
     for lg in ("en", "de", "lt", "hu", "xx", ""):

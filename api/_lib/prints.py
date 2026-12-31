@@ -85,7 +85,7 @@ from .print_rates import PRINT_RATES
 from .print_names import PRINT_NAMES
 from .print_times import PRINT_TIMES
 
-LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv")
+LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv", "fr")
 SWITCH_PATH = "ops/prints/switch.json"
 SWITCH_TTL = 30.0            # one read of the switch per instance per 30 s
 SWITCH_FAIL_TTL = 5.0        # a failed read is remembered this long (read as OFF)
@@ -103,7 +103,7 @@ CONTACT = pay.CONTACT
 BILLING = {"firstname": "MB", "lastname": "Portretizuokis", "company": "MB Portretizuokis", "street_primary": "Gedimino g. 22A-14",
            "city": "Kaunas", "postcode": "44319", "country": "LT"}
 PRODUCER = "Picanova GmbH (merchOne), Eupener Straße 67, 50933 Köln"
-PRODUCER_COUNTRY = {"en": "Germany", "de": "Deutschland", "lt": "Vokietija", "hu": "Németország", "hr": "Njemačka", "fi": "Saksa", "et": "Saksamaa", "lv": "Vācija"}
+PRODUCER_COUNTRY = {"en": "Germany", "de": "Deutschland", "lt": "Vokietija", "hu": "Németország", "hr": "Njemačka", "fi": "Saksa", "et": "Saksamaa", "lv": "Vācija", "fr": "Allemagne"}
 FINAL = ("shipped", "canceled")
 PARKED = ("held", "failed", "canceled_partner")   # wait for the owner (admin page, Spaudiniai): the daily run does not spend its turns on them
 _TRACK_URL = re.compile(r"^https://[A-Za-z0-9.-]{3,120}(/[^\s<>\"']{0,600})?$")
@@ -317,13 +317,17 @@ PRINT_CONSENT_TEXT = {
            "taganeda; see ei mõjuta minu õigusi, kui see saabub puudusega või kahjustatuna."),
     "lv": ("Es zinu, ka mana izdruka tiek izgatavota pēc mana pasūtījuma no mana personīgā mākslas darba, tāpēc no tās pirkuma atteikties "
            "nevaru; tas neietekmē manas tiesības, ja tā pienāk ar trūkumiem vai bojāta."),
+    "fr": ("Je sais que mon tirage est fabriqué sur commande à partir de mon œuvre personnelle et que je ne peux donc pas me rétracter de "
+           "son achat\u00a0; mes droits en cas de tirage défectueux ou abîmé restent inchangés."),
 }
 # every print consent text ever shown, by consent version (pay.CONSENT_VERSION): an order quotes the text its customer ticked. As pay.CONSENT_TEXTS:
 # the version it came with is named, and the current version maps to the current text, so a new CONSENT_VERSION (a waiver that changes) keeps
 # the print box quotable under every version; a changed print box needs a new version and its old text kept here under the old ones
 # 2026-11-13.1 added the Finnish, Estonian and Latvian boxes: the version before keeps exactly the five boxes it had (as pay.CONSENT_TEXT_1028)
 PRINT_CONSENT_TEXT_1028 = {l: PRINT_CONSENT_TEXT[l] for l in ("en", "de", "lt", "hu", "hr")}
-PRINT_CONSENT_TEXTS = {"2026-10-28.3": PRINT_CONSENT_TEXT_1028, pay.CONSENT_VERSION: PRINT_CONSENT_TEXT}
+# 2026-12-31.1 added the French box: 2026-11-13.1 keeps exactly the eight it had
+PRINT_CONSENT_TEXT_1113 = {l: PRINT_CONSENT_TEXT[l] for l in ("en", "de", "lt", "hu", "hr", "fi", "et", "lv")}
+PRINT_CONSENT_TEXTS = {"2026-10-28.3": PRINT_CONSENT_TEXT_1028, "2026-11-13.1": PRINT_CONSENT_TEXT_1113, pay.CONSENT_VERSION: PRINT_CONSENT_TEXT}
 
 SUBMIT_NOTE_PRINT = {   # what Stripe shows above its pay button when the order has a print (the order's language; the EU edition only);
     # since the owner's decision of 2026-11-25, the second one of that day: what belongs to the print (made to order, as its box says) and the order button sentence where it stood; nothing about the file's start
@@ -335,6 +339,7 @@ SUBMIT_NOTE_PRINT = {   # what Stripe shows above its pay button when the order 
     "fi": "Ostat digitaalisen tiedoston (JPEG, 4096 px) ja siitä tehdyn tulosteen, joka lähetetään yllä olevaan osoitteeseen. Tuloste tehdään tilauksesi mukaan, eikä sen ostoa voi peruuttaa. Maksupainiketta painamalla teet tilauksen, ja tilaukseen liittyy maksuvelvollisuus.",
     "et": "Ostad digitaalse faili (JPEG, 4096 px) ja sellest trükitud pildi, mis saadetakse ülaltoodud aadressile. Trükitud pilt valmistatakse sinu tellimuse järgi ja selle ostust ei saa taganeda. Maksenupule vajutades esitad tellimuse koos maksekohustusega.",
     "lv": "Jūs pērkat digitālu failu (JPEG, 4096 px) un tā izdruku, ko nosūtām uz augstāk norādīto adresi. Izdruka tiek izgatavota pēc jūsu pasūtījuma, un no tās pirkuma atteikties nevar. Nospiežot maksāšanas pogu, jūs veicat pasūtījumu ar pienākumu maksāt.",
+    "fr": "Vous achetez un fichier numérique (JPEG, 4096\u00a0px) et un tirage de celui-ci, expédié à l’adresse ci-dessus. Le tirage est fabriqué sur commande, vous ne pouvez donc pas vous rétracter de son achat. En appuyant sur le bouton de paiement, vous passez une commande avec obligation de paiement.",
 }
 ITEM_DESC_PRINT = {
     "en": "Made to order from your artwork. Shipped tracked from our print partner's workshop in Europe.",
@@ -345,6 +350,7 @@ ITEM_DESC_PRINT = {
     "fi": "Tehdään tilauksesi mukaan taideteoksestasi. Lähetetään seurannalla tulostuskumppanimme työpajasta Euroopasta.",
     "et": "Valmistatakse tellimuse järgi sinu kunstiteosest. Saadetakse jälgitava saadetisena meie trükipartneri töökojast Euroopas.",
     "lv": "Tiek izgatavota pēc pasūtījuma no jūsu mākslas darba. Tiek nosūtīta ar sūtījuma izsekošanu no mūsu drukas partnera darbnīcas Eiropā.",
+    "fr": "Fabriqué sur commande à partir de votre œuvre. Envoi suivi depuis l’atelier de notre partenaire d’impression en Europe.",
 }
 # the description of the artwork's own line item (0) when the order has a print: the file, without the "no print, no frame" of pay.ITEM_DESC
 ITEM_DESC_FILE = {
@@ -356,18 +362,19 @@ ITEM_DESC_FILE = {
     "fi": "Taideteoksesi digitaalinen tiedosto: JPEG, 4096 px pisimmältä sivulta. Tulosteesi on seuraavalla rivillä.",
     "et": "Sinu kunstiteose digitaalne fail: JPEG, 4096 px pikimal küljel. Sinu trükitud pilt on järgmisel real.",
     "lv": "Jūsu mākslas darba digitālais fails: JPEG, 4096 px garākajā malā. Jūsu izdruka ir nākamajā rindā.",
+    "fr": "Le fichier numérique de votre œuvre\u00a0: JPEG, 4096\u00a0px sur le côté le plus long. Votre tirage est à la ligne suivante.",
 }
 SHIP_LABEL = {"en": "Tracked shipping: {country}", "de": "Versand mit Sendungsverfolgung: {country}", "lt": "Siuntimas su sekimu: {country}",
               "hu": "Nyomon követhető szállítás: {country}", "hr": "Dostava s praćenjem: {country}",
               "fi": "Toimitus seurannalla: {country}",
               "et": "Jälgitav tarne: {country}",
-              "lv": "Piegāde ar izsekošanu: {country}"}
+              "lv": "Piegāde ar izsekošanu: {country}", "fr": "Livraison suivie\u00a0: {country}"}
 SHIP_ADDRESS_NOTE = {"en": "Your print ships to this address ({country}).", "de": "Ihr Druck wird an diese Adresse versandt ({country}).",
                      "lt": "Jūsų spaudinys bus išsiųstas šiuo adresu ({country}).", "hu": "A nyomatodat erre a címre küldjük ({country}).",
                      "hr": "Vaš ispis šaljemo na ovu adresu ({country}).",
                      "fi": "Tulosteesi lähetetään tähän osoitteeseen ({country}).",
                      "et": "Sinu trükitud pilt saadetakse sellele aadressile ({country}).",
-                     "lv": "Jūsu izdruku nosūtīsim uz šo adresi ({country})."}
+                     "lv": "Jūsu izdruku nosūtīsim uz šo adresi ({country}).", "fr": "Votre tirage est expédié à cette adresse ({country})."}
 
 
 def consent_text(version, lang):
@@ -624,6 +631,16 @@ CONF = {
                   "izdrukas fotogrāfiju: tad varēsim to nomainīt visātrāk. Jūsu likumīgās tiesības, tostarp likumā noteiktā divu gadu "
                   "garantija par trūkumiem, ir spēkā pilnībā un nav atkarīgas no šī termiņa."),
            "p3": "Pirms maksāšanas ({at}) jūs atzīmējāt šo rūtiņu par savu izdruku:"},
+    # French: the row labels end with a no-break space, which stands before the colon that pay.render_mail writes
+    "fr": {"delivery": "un fichier numérique (JPEG, 4096\u00a0px sur le côté le plus long) sur votre page de commande et un tirage, expédié à l’adresse que vous avez indiquée sur la page de paiement",
+           "file": "Fichier de l’œuvre\u00a0", "print": "Tirage\u00a0", "ship": "Frais de livraison\u00a0", "address": "Adresse de livraison\u00a0", "h": "Votre tirage",
+           "p1": ("Nous envoyons votre tirage en fabrication dès que votre fichier est prêt. {time} Nous vous envoyons le lien de suivi par "
+                  "e-mail lorsqu’il est expédié. Votre tirage est fabriqué pour nous par notre partenaire d’impression {producer}."),
+           "p2": ("Merci de vérifier votre tirage à son arrivée. S’il a été endommagé pendant le transport ou s’il est défectueux, écrivez à "
+                  "info@snapeyes.com dans les 7\u00a0jours si vous le pouvez, avec votre numéro de commande, une photo du dommage et une photo du "
+                  "tirage entier\u00a0: nous pouvons alors le faire remplacer au plus vite. Vos droits légaux, y compris la garantie légale de "
+                  "conformité de deux ans, s’appliquent intégralement et ne dépendent pas de ce délai."),
+           "p3": "Avant de payer, le {at}, vous avez coché cette case concernant votre tirage\u00a0:"},
 }
 SHIPPED = {
     "en": {"subject": "Your SnapEyes print is on its way", "hello": "Hello,", "line": "your print ({name}) has left the workshop and is on its way to you.",
@@ -671,6 +688,12 @@ SHIPPED = {
                      "mums, pievienojot bojājuma fotogrāfiju un visas izdrukas fotogrāfiju: tad varēsim to nomainīt visātrāk. Tas "
                      "neietekmē jūsu likumīgās tiesības."),
            "bye": "Ar cieņu\nSnapEyes"},
+    "fr": {"subject": "Votre tirage SnapEyes est en route", "hello": "Bonjour,", "line": "Votre tirage ({name}) a quitté l’atelier et il est en route vers vous.",
+           "track": "Vous pouvez le suivre ici\u00a0:", "number": "Numéro de suivi\u00a0: {number}", "order": "Commande\u00a0: {order}",
+           "check": ("Merci de le vérifier à son arrivée. S’il est endommagé ou défectueux, écrivez-nous dans les 7\u00a0jours si vous le pouvez, avec "
+                     "une photo du dommage et une photo du tirage entier\u00a0: nous pouvons alors le faire remplacer au plus vite. Vos droits "
+                     "légaux restent inchangés."),
+           "bye": "Bien à vous,\nSnapEyes"},
 }
 
 
@@ -1433,6 +1456,8 @@ SUBMIT_NOTE_ADDON = {   # what Stripe shows above its pay button for a print bou
            "ja selle ostust ei saa taganeda. Maksenupule vajutades esitad tellimuse koos maksekohustusega."),
     "lv": ("Jūs pērkat sava mākslas darba izdruku, ko nosūtām uz augstāk norādīto adresi. Izdruka tiek izgatavota pēc jūsu pasūtījuma, un "
            "no tās pirkuma atteikties nevar. Nospiežot maksāšanas pogu, jūs veicat pasūtījumu ar pienākumu maksāt."),
+    "fr": ("Vous achetez un tirage de votre œuvre, expédié à l’adresse ci-dessus. Le tirage est fabriqué sur commande, vous ne pouvez donc "
+           "pas vous rétracter de son achat. En appuyant sur le bouton de paiement, vous passez une commande avec obligation de paiement."),
 }
 # the add-on's own confirmation e-mail (addon_mail): what CONF and SHIPPED do not say already. The greeting is SHIPPED's, the rows' print,
 # shipping and address labels, the damage paragraph (p2) and the sentence before the quoted print box (p3) are CONF's
@@ -1522,6 +1547,18 @@ ADDON_CONF = {
            "page": "Izdrukas gaitai varat sekot savā pasūtījuma lapā:",
            "terms": ("Šim pasūtījumam piemērojami mūsu pārdošanas noteikumi {date} redakcijā, un pilns to teksts ir šī e-pasta beigās. Tos "
                      "varat izlasīt arī šeit:")},
+    # the row labels end with a no-break space, as CONF's (the colon is pay.render_mail's)
+    "fr": {"subject": "Votre tirage SnapEyes pour la commande {order}\u00a0: confirmation de commande",
+           "intro": ("Merci d’avoir commandé un tirage de votre œuvre. Cet e-mail confirme cette commande\u00a0: un contrat distinct, à côté de "
+                     "celui de votre fichier numérique. Merci de le conserver."),
+           "order": "Numéro de commande\u00a0", "date": "Date du contrat\u00a0", "total": "Total\u00a0",
+           "note": "C’est le prix définitif\u00a0: nous ne sommes pas immatriculés à la TVA, donc aucune TVA n’est facturée.", "payment": "Paiement\u00a0",
+           "paid": "payé par Stripe",
+           "p1": ("Votre fichier est prêt, nous envoyons donc votre tirage en fabrication tout de suite. {time} Nous vous envoyons le lien de "
+                  "suivi par e-mail lorsqu’il est expédié. Votre tirage est fabriqué pour nous par notre partenaire d’impression {producer}."),
+           "page": "Vous pouvez suivre votre tirage sur votre page de commande\u00a0:",
+           "terms": ("Nos conditions générales de vente en vigueur au {date} s’appliquent à cette commande. Leur texte complet se trouve à la "
+                     "fin de cet e-mail\u00a0; vous pouvez aussi les lire ici\u00a0:")},
 }
 
 

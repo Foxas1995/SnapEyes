@@ -35,7 +35,7 @@ CODE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,39}$")
 _ADDRESS = re.compile(r"^[0-9]{1,3}(\.[0-9]{1,3}){3}$")        # a dotted number that is an IPv4 address is no campaign code (events.py holds the same rule for every code it stores)
 _UTM = {"utm_source": "src", "utm_medium": "med", "utm_campaign": "cmp", "utm_term": "trm", "utm_content": "cnt"}
 PARTS = ("src", "med", "cmp", "trm", "cnt")        # utm_source, utm_medium, utm_campaign, utm_term (the ad set), utm_content (the advertisement)
-LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv")
+LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv", "fr")
 MARKETS = ("eu", "lt", "hu", "au", "us", "uk", "hr")  # api/_lib/markets.py keys; a copy so that this file imports nothing (a test holds the two equal)
 # since 2026-12-25: cam (the camera button of /try was pressed), cam_on (our own camera showed a picture), cam_no (it was refused or failed), seen (the price of the finished artwork was on
 # screen), gift_go (the buy button of the voucher page); photo and result count a page load once, not every photo and every eye

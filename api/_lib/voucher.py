@@ -144,7 +144,8 @@ NAME = {
             "hr": "SnapEyes poklon-bon: umjetnička slika šarenice jednog oka",
             "fi": "SnapEyes-lahjakortti: iiristaideteos yhdestä silmästä",
             "et": "SnapEyesi kinkekaart: ühe silma iirisekunstiteos",
-            "lv": "SnapEyes dāvanu karte: vienas acs varavīksnenes mākslas darbs"},
+            "lv": "SnapEyes dāvanu karte: vienas acs varavīksnenes mākslas darbs",
+            "fr": "Carte cadeau SnapEyes\u00a0: œuvre d’iris avec un œil"},
     "two": {"en": "SnapEyes gift voucher: iris artwork of two eyes",
             "de": "SnapEyes-Geschenkgutschein: Iris-Kunstwerk mit zwei Augen",
             "lt": "SnapEyes dovanų kuponas: dviejų akių rainelės kūrinys",
@@ -152,10 +153,12 @@ NAME = {
             "hr": "SnapEyes poklon-bon: umjetnička slika šarenice dvaju očiju",
             "fi": "SnapEyes-lahjakortti: iiristaideteos kahdesta silmästä",
             "et": "SnapEyesi kinkekaart: kahe silma iirisekunstiteos",
-            "lv": "SnapEyes dāvanu karte: divu acu varavīksnenes mākslas darbs"},
+            "lv": "SnapEyes dāvanu karte: divu acu varavīksnenes mākslas darbs",
+            "fr": "Carte cadeau SnapEyes\u00a0: œuvre d’iris avec deux yeux"},
     # a value voucher (the owner's decision of 2026-11-25): its amount is the price Stripe shows beside it
     VALUE: {"en": "SnapEyes gift voucher", "de": "SnapEyes-Geschenkgutschein", "lt": "SnapEyes dovanų kuponas", "hu": "SnapEyes ajándékutalvány",
-            "hr": "SnapEyes poklon-bon", "fi": "SnapEyes-lahjakortti", "et": "SnapEyesi kinkekaart", "lv": "SnapEyes dāvanu karte"},
+            "hr": "SnapEyes poklon-bon", "fi": "SnapEyes-lahjakortti", "et": "SnapEyesi kinkekaart", "lv": "SnapEyes dāvanu karte",
+            "fr": "Carte cadeau SnapEyes"},
 }
 # the line item's description of a value voucher (the owner's decision of 2026-11-25): what it pays for, how long, who photographs the eye
 DESC_VALUE = {
@@ -167,6 +170,7 @@ DESC_VALUE = {
     "fi": "Taideteoksiin ja tulosteisiin sivustolla snapeyes.com, voimassa 12 kuukautta. Lahjan saaja kuvaa oman silmänsä.",
     "et": "Kunstiteoste ja trükitud piltide jaoks lehel snapeyes.com, kehtib 12 kuud. Kingisaaja pildistab oma silma ise.",
     "lv": "Mākslas darbiem un izdrukām vietnē snapeyes.com, derīga 12 mēnešus. Apdāvinātais pats nofotografē savu aci.",
+    "fr": "Pour des œuvres et des tirages sur snapeyes.com, valable 12\u00a0mois. La personne à qui vous l’offrez photographie son propre œil.",
 }
 DESC = {
     "en": "A code for one order on snapeyes.com, valid for 12 months. The person you give it to photographs their own eye.",
@@ -177,6 +181,7 @@ DESC = {
     "fi": "Koodi yhteen tilaukseen sivustolla snapeyes.com, voimassa 12 kuukautta. Lahjan saaja kuvaa oman silmänsä.",
     "et": "Kood üheks tellimuseks lehel snapeyes.com, kehtib 12 kuud. Kingisaaja pildistab oma silma ise.",
     "lv": "Kods vienam pasūtījumam vietnē snapeyes.com, derīgs 12 mēnešus. Apdāvinātais pats nofotografē savu aci.",
+    "fr": "Un code pour une commande sur snapeyes.com, valable 12\u00a0mois. La personne à qui vous l’offrez photographie son propre œil.",
 }
 # Stripe's note above the pay button: the code comes by e-mail. Nothing about withdrawal or refunds here (the owner's rule of 2026-11-25: only the legal pages say
 # it; the terms keep the voucher's withdrawal paragraph, and the e-mail with the code carries the terms and the withdrawal information)
@@ -189,11 +194,12 @@ SUBMIT = {
     "fi": "Saat lahjakortin koodin sähköpostiisi heti maksun jälkeen.",
     "et": "Kinkekaardi koodi saad e-kirjaga kohe pärast maksmist.",
     "lv": "Kartes kodu saņemsiet e-pastā uzreiz pēc samaksas.",
+    "fr": "Vous recevez le code de la carte par e-mail juste après le paiement.",
 }
 # the coupon's name: Stripe shows it beside the discount on its payment page and receipt (at most 40 characters)
 COUPON_NAME = {"en": "SnapEyes gift voucher", "de": "SnapEyes-Geschenkgutschein", "lt": "SnapEyes dovanų kuponas",
                "hu": "SnapEyes ajándékutalvány", "hr": "SnapEyes poklon-bon", "fi": "SnapEyes-lahjakortti",
-               "et": "SnapEyesi kinkekaart", "lv": "SnapEyes dāvanu karte"}
+               "et": "SnapEyesi kinkekaart", "lv": "SnapEyes dāvanu karte", "fr": "Carte cadeau SnapEyes"}
 # the confirmation e-mail's price row of an order a voucher paid for, in part or entirely: "{price}, gift voucher -{discount}, paid {paid}"
 PRICE_ROW = {
     "en": "{price}, gift voucher −{discount}, paid {paid}",
@@ -204,6 +210,7 @@ PRICE_ROW = {
     "fi": "{price}, lahjakortti −{discount}, maksettu {paid}",
     "et": "{price}, kinkekaart −{discount}, makstud {paid}",
     "lv": "{price}, dāvanu karte −{discount}, samaksāts {paid}",
+    "fr": "{price}, carte cadeau −{discount}, payé {paid}",
 }
 
 MAIL = {
@@ -359,6 +366,26 @@ MAIL = {
         "kind": {"one": "vienas acs varavīksnenes mākslas darbs, jebkurš stils", "two": "divu acu varavīksnenes mākslas darbs, jebkurš stils"},
         "legal": "Zemāk teksta veidā ir mūsu pārdošanas noteikumi un informācija par atteikuma tiesībām.",
     },
+    # French: the row labels end with a no-break space, which stands before the colon that pay.render_mail writes
+    "fr": {
+        "subject": "Votre carte cadeau SnapEyes {code}",
+        "hello": "Bonjour,",
+        "thanks": "Merci d’avoir acheté une carte cadeau SnapEyes. Voici le code à offrir\u00a0:",
+        "rows": ("Code de la carte\u00a0", "Valeur\u00a0", "Pour\u00a0", "Valable jusqu’au\u00a0"),
+        "how_h": "Comment utiliser la carte cadeau",
+        "how": ("1. La personne à qui vous l’offrez ouvre snapeyes.com sur son téléphone et photographie son propre œil.\n"
+                "2. Elle choisit un style et voit un aperçu gratuit.\n"
+                "3. Au moment de commander, elle appuie sur «\u00a0J’ai une carte cadeau\u00a0» et saisit le code. La carte paie l’œuvre\u00a0; "
+                "si elle en choisit une plus grande, elle ne paie que la différence."),
+        "rules": ("La carte peut être utilisée une fois, dans les 12\u00a0mois. Si l’œuvre coûte moins que la valeur de la carte, le reste n’est pas versé. "
+                  "Gardez le code en lieu sûr\u00a0: toute personne qui l’a peut l’utiliser."),
+        "wd_h": "Si vous changez d’avis",
+        "wd": ("Vous pouvez vous rétracter de cet achat dans les 14\u00a0jours, tant que la carte n’a pas été utilisée\u00a0: écrivez à "
+               "info@snapeyes.com en indiquant le code de la carte, et nous remboursons la totalité du montant et annulons le code."),
+        "bye": "Bien à vous,\nSnapEyes",
+        "kind": {"one": "une œuvre d’iris avec un œil, tous styles", "two": "une œuvre d’iris avec deux yeux, tous styles"},
+        "legal": "Vous trouverez ci-dessous nos conditions générales de vente et les informations sur la rétractation, sous forme de texte.",
+    },
 }
 
 
@@ -409,6 +436,12 @@ MAIL_VALUE = {
                      "paliek pēc 12 mēnešiem, netiek izmaksāts. Ja pasūtījums maksā vairāk, jāpiemaksā tikai starpība. Lūdzu, glabājiet kodu drošībā: "
                      "ikviens, kam tas ir, var to izmantot."),
            "kind": "mākslas darbi un izdrukas vietnē snapeyes.com"},
+    "fr": {"step3": ("3. Au moment de commander, elle appuie sur «\u00a0J’ai une carte cadeau\u00a0» et saisit le code. Ce qui reste sur la carte paie un tirage "
+                     "de l’œuvre sur sa page de commande, ou une autre commande."),
+           "rules": ("La carte peut servir pour plusieurs commandes, des œuvres et des tirages, jusqu’à ce que sa valeur soit dépensée, dans les 12\u00a0mois. "
+                     "Ce qui reste après 12\u00a0mois n’est pas versé. Si une commande coûte plus, seule la différence est à payer. Gardez le code en lieu "
+                     "sûr\u00a0: toute personne qui l’a peut l’utiliser."),
+           "kind": "des œuvres et des tirages sur snapeyes.com"},
 }
 
 

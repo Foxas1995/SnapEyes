@@ -74,9 +74,9 @@ import re, time, hmac, hashlib, secrets, threading, datetime
 from . import iris as L
 from . import store
 from . import pay
-from . import withdraw_lt, withdraw_hu, withdraw_hr, withdraw_fi, withdraw_et, withdraw_lv
-# The languages whose module is a twin of withdraw_hr.py, key for key (as api/_lib/pay.py TWINS): Croatian, Finnish, Estonian, Latvian.
-TWINS = {"hr": withdraw_hr, "fi": withdraw_fi, "et": withdraw_et, "lv": withdraw_lv}
+from . import withdraw_lt, withdraw_hu, withdraw_hr, withdraw_fi, withdraw_et, withdraw_lv, withdraw_fr
+# The languages whose module is a twin of withdraw_hr.py, key for key (as api/_lib/pay.py TWINS): Croatian, Finnish, Estonian, Latvian, French.
+TWINS = {"hr": withdraw_hr, "fi": withdraw_fi, "et": withdraw_et, "lv": withdraw_lv, "fr": withdraw_fr}
 
 
 def tw(lang, name):
@@ -335,9 +335,10 @@ HOLIDAYS_HU = withdraw_hu.HOLIDAYS_HU     # Hungary (Mt. 102. § (1)): 1 Jan, 15
 EASTER_HU = withdraw_hu.EASTER_HU         # Good Friday, Easter Monday, Whit Monday (only 15 Mar, 20 Aug, 23 Oct are new)
 HOLIDAYS_HR = withdraw_hr.HOLIDAYS_HR     # Croatia (Zakon o blagdanima, NN 110/19): 1 and 6 Jan, 1 and 30 May, 22 Jun, 5 and 15 Aug, 1 and 18 Nov, 25-26 Dec
 EASTER_HR = withdraw_hr.EASTER_HR         # Easter Sunday, Easter Monday, Corpus Christi (only Corpus Christi is new)
-# Finland, Estonia and Latvia (2026-11-13): the public holidays their modules name (withdraw_fi.py, withdraw_et.py, withdraw_lv.py)
-HOLIDAYS_NEW = withdraw_fi.HOLIDAYS_FI + withdraw_et.HOLIDAYS_ET + withdraw_lv.HOLIDAYS_LV
-EASTER_NEW = withdraw_fi.EASTER_FI + withdraw_et.EASTER_ET + withdraw_lv.EASTER_LV
+# Finland, Estonia and Latvia (2026-11-13): the public holidays their modules name (withdraw_fi.py, withdraw_et.py, withdraw_lv.py);
+# France (2026-12-31): withdraw_fr.py, as the ones above
+HOLIDAYS_NEW = withdraw_fi.HOLIDAYS_FI + withdraw_et.HOLIDAYS_ET + withdraw_lv.HOLIDAYS_LV + withdraw_fr.HOLIDAYS_FR
+EASTER_NEW = withdraw_fi.EASTER_FI + withdraw_et.EASTER_ET + withdraw_lv.EASTER_LV + withdraw_fr.EASTER_FR
 _EPOCH = datetime.date(1970, 1, 1)
 _HOLIDAYS = {}                            # year -> the set of its holidays (dates)
 

@@ -22,7 +22,7 @@ type Row = [string, boolean, string?];
 const text = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const has = (h: string, id: string) => h.includes(`data-testid="${id}"`);
 const DASH = new RegExp('[' + [0x2012, 0x2013, 0x2014, 0x2015].map((c) => String.fromCharCode(c)).join('') + ']');
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
 const noop = () => undefined;
 
 export async function run(): Promise<Row[]> {
@@ -49,7 +49,7 @@ export async function run(): Promise<Row[]> {
       && lt.amounts[10000] === 'Pavyzdžiui, užtenka kūriniui ir 30 cm akrilo ar metalo spaudiniui.' && lt.amounts[12000] === 'Pavyzdžiui, užtenka kūriniui ir 40 cm akrilo spaudiniui.'
       && lt.amounts[17000] === 'Pavyzdžiui, užtenka kūriniui ir 60 cm akrilo spaudiniui.' && lt.rules === 'Galioja 12 mėnesių.', JSON.stringify(lt.amounts));
   check('every line says "for example" in its language (never a promise that differs by country)', LANGS.every((l) => GIFT_AMOUNTS.every((a) =>
-    /^(For example|Zum Beispiel|Pavyzdžiui|Például|Na primjer|Esimerkiksi|Näiteks|Piemēram)\b/.test(GIFT_COPY[l].amounts[a]))));
+    /^(For example|Zum Beispiel|Pavyzdžiui|Például|Na primjer|Esimerkiksi|Näiteks|Piemēram|Par exemple)\b/.test(GIFT_COPY[l].amounts[a]))));
 
   // the page itself
   let page = '';

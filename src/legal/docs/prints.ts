@@ -33,6 +33,7 @@ const TIMES: Record<Lang, string> = {
   fi: 'Canvastaulun ja julisteen tuotanto kestää noin {fast} arkipäivää, kaikkien muiden tulosteiden noin {slow} arkipäivää. Toimitus kestää sen jälkeen yleensä {lt0}-{lt1} arkipäivää Liettuaan, Latviaan ja Viroon, {fi0}-{fi1} Suomeen ja {de0}-{de1} Saksaan; muihin Euroopan unionin maihin lähetys on yleensä matkalla noin viikon.',
   et: 'Lõuendi ja plakati tootmine võtab umbes {fast} tööpäeva, iga muu trükitud pildi tootmine umbes {slow} tööpäeva. Kohaletoimetamine võtab seejärel tavaliselt {lt0} kuni {lt1} tööpäeva Leetu, Lätti ja Eestisse, {fi0} kuni {fi1} Soome ja {de0} kuni {de1} Saksamaale; teistesse Euroopa Liidu riikidesse on saadetis tavaliselt teel umbes nädala.',
   lv: 'Audekla un plakāta ražošana aizņem apmēram {fast} darba dienas, katras citas izdrukas ražošana apmēram {slow} darba dienas. Piegāde pēc tam parasti aizņem {lt0} līdz {lt1} darba dienas uz Lietuvu, Latviju un Igauniju, {fi0} līdz {fi1} uz Somiju un {de0} līdz {de1} uz Vāciju; uz pārējām Eiropas Savienības valstīm sūtījums parasti ir ceļā apmēram nedēļu.',
+  fr: 'La fabrication prend environ {fast}\u00a0jours ouvrés pour une toile ou une affiche et environ {slow}\u00a0jours ouvrés pour tout autre tirage. La livraison prend ensuite en général {lt0} à {lt1}\u00a0jours ouvrés vers la Lituanie, la Lettonie et l’Estonie, {fi0} à {fi1} vers la Finlande et {de0} à {de1} vers l’Allemagne\u00a0; vers les autres pays de l’Union européenne, le colis est en général en route pendant environ une semaine.',
 };
 /** The sentences of the times in a language, with the numbers of the table. */
 export function timesText(lang: Lang): string {
@@ -279,6 +280,32 @@ const W: Record<Lang, Words> = {
     wdTitle: 'Izdrukas',
     wd: 'Uz jūsu mākslas darba izdruku atteikuma tiesības neattiecas: izdruka tiek izgatavota pēc jūsu specifikācijām no jūsu personīgā mākslas darba (Direktīvas 2011/83/ES 16. panta c) punkts). Izdruku pasūtāt savā pasūtījuma lapā pēc jūsu faila piegādes kā atsevišķu līgumu; pirms maksāšanas lūdzam jūs apliecināt, ka to zināt. Tas neietekmē jūsu tiesības, ja izdruka pienāk bojāta vai ar trūkumiem: skatiet mūsu [Pārdošanas noteikumus](doc:terms#prints).',
   },
+  fr: {
+    title: 'Tirages',
+    intro: 'Pour les commandes en euros, nous pouvons vous proposer un tirage de votre œuvre une fois celle-ci livrée\u00a0: un exemplaire physique du fichier même que vous avez reçu, fabriqué sur commande. Vous le commandez sur votre page de commande, par un contrat distinct, à côté de celui de votre fichier numérique\u00a0; votre fichier numérique est le même avec ou sans tirage. Les tirages et leurs prix\u00a0:',
+    pricesNote: 'Ce sont des prix définitifs en euros\u00a0; nous ne sommes pas immatriculés à la TVA, donc aucune TVA n’est facturée. Les frais de livraison d’un tirage s’ajoutent selon son pays de livraison et sont affichés avant le paiement et sur la page de paiement. Par tirage, ils sont de\u00a0:',
+    countries: 'Nous expédions les tirages uniquement dans ces pays de l’Union européenne. L’adresse de livraison doit se trouver dans le pays que vous choisissez avant de payer\u00a0; vous la saisissez sur la page de paiement.',
+    delivery: `**Livraison.** Nous envoyons votre tirage en fabrication dès que vous l’avez commandé\u00a0; votre fichier est alors déjà prêt (voir [Livraison](#delivery)). ${timesText('fr')} Le colis est suivi, et nous vous envoyons le lien de suivi par e-mail lorsqu’il est expédié. Au plus tard, votre tirage est livré dans les 30\u00a0jours suivant la conclusion du contrat.`,
+    maker: `**Fabricant.** Votre tirage est fabriqué pour nous par notre partenaire d’impression, le fabricant du produit\u00a0: ${PRODUCER}, Allemagne, ${PRODUCER_MAIL}. Le vendeur est SnapEyes (voir [Avec qui vous concluez le contrat](#parties))\u00a0: pour toute question sur votre tirage, écrivez-nous. Une œuvre qui n’est pas carrée est centrée sur le tirage carré, et son fond est prolongé jusqu’aux bords. Les couleurs sur papier, sur toile ou derrière un verre acrylique peuvent paraître légèrement différentes de celles de votre écran.`,
+    withdrawal: '**Pas de droit de rétractation pour les tirages.** Un tirage est fabriqué selon vos spécifications à partir de votre œuvre personnelle\u00a0; le droit de rétractation ne s’y applique donc pas (article 16, point c), de la directive 2011/83/UE). Avant le paiement, nous vous demandons de confirmer que vous le savez. Un tirage se commande après la livraison de votre fichier, par un contrat distinct\u00a0; il ne change rien au contrat portant sur votre fichier.',
+    damage: `**Dommages pendant le transport et défauts.** Merci de vérifier votre tirage à son arrivée. S’il a été endommagé pendant le transport ou s’il est défectueux, par exemple en cas d’erreur d’impression, de fissure ou de bosse, écrivez à ${MAIL} dans les 7\u00a0jours suivant la livraison si vous le pouvez, avec votre numéro de commande, une photo du dommage, une photo du tirage entier et, si possible, de l’emballage\u00a0: notre partenaire d’impression accepte les réclamations dans ce délai, et nous pouvons alors le faire remplacer au plus vite. Nous faisons refaire un tirage endommagé ou défectueux et nous vous l’envoyons gratuitement ou, si ce n’est pas possible, nous le remboursons. Vos droits légaux en cas de bien non conforme au contrat, y compris la garantie légale de conformité de deux ans à compter de la livraison, s’appliquent intégralement\u00a0: signaler un défaut plus tard ne vous en prive pas.`,
+    product: ['L’œuvre est livrée uniquement sous forme de fichier numérique, par téléchargement. Nous ne vendons ni tirages, ni cadres, ni aucun autre produit physique.', 'L’œuvre est livrée sous forme de fichier numérique, par téléchargement. Pour les commandes en euros, vous pouvez ensuite en commander un tirage, depuis votre page de commande\u00a0: voir [Tirages](#prints).'],
+    noDelivery: ['Il n’y a pas de frais de livraison.', 'Il n’y a pas de frais de livraison pour le fichier numérique\u00a0; pour un tirage, voir [Tirages](#prints).'],
+    hufNote: 'Il n’y a pas de frais de livraison. Un tirage ne peut être ajouté qu’à une commande en euros (voir [Tirages](#prints)).',
+    withdrawalRef: 'Le droit de rétractation ne s’applique pas aux tirages\u00a0: voir [Tirages](#prints).',
+    defectsRef: 'Pour les tirages, voir [Tirages](#prints).',
+    except: (name, price) => `${name}\u00a0: ${price}`,
+    privTitle: 'Quand vous commandez un tirage',
+    priv: [
+      'Si vous commandez un tirage de votre œuvre, la page de paiement de Stripe pour le tirage demande votre nom et votre adresse de livraison. Nous les recevons de Stripe avec votre paiement et les gardons avec votre commande.',
+      `Pour fabriquer et envoyer le tirage, nous transmettons votre nom et votre adresse de livraison, avec le numéro de commande et le fichier d’impression réalisé à partir de votre œuvre, à notre partenaire d’impression ${PRODUCER}, Allemagne. Il fabrique le tirage dans l’UE et le remet à un transporteur, qui reçoit votre nom et votre adresse pour la livraison. Picanova traite ces données pour notre compte. Nous ne lui donnons pas votre adresse e-mail\u00a0: nous vous envoyons nous-mêmes le lien de suivi.`,
+      'Base juridique\u00a0: le contrat avec vous (article 6, paragraphe 1, point b), du RGPD). Votre nom et votre adresse de livraison restent avec l’enregistrement de votre commande aussi longtemps que celui-ci est conservé (voir [Combien de temps nous conservons vos données](#retention))\u00a0; le fichier d’impression est supprimé avec les autres fichiers de votre commande.',
+    ],
+    privService: 'Picanova GmbH (merchOne)\u00a0: fabrication et expédition des tirages, avec les données indiquées sous [Quand vous commandez un tirage](#prints).',
+    privRetention: 'Pour une commande avec un tirage, l’enregistrement de la commande contient aussi votre nom, votre adresse de livraison et le numéro de suivi du colis.',
+    wdTitle: 'Tirages',
+    wd: 'Le droit de rétractation ne s’applique pas à un tirage de votre œuvre\u00a0: un tirage est fabriqué selon vos spécifications à partir de votre œuvre personnelle (article 16, point c), de la directive 2011/83/UE). Vous commandez un tirage depuis votre page de commande après la livraison de votre fichier, par un contrat distinct\u00a0; avant le paiement, nous vous demandons de confirmer que vous le savez. Vos droits si un tirage arrive endommagé ou défectueux restent inchangés\u00a0: voir nos [Conditions générales de vente](doc:terms#prints).',
+  },
 };
 
 /** The section with this string replaced; the build stops when the old words are not in it (an edit of the terms must not leave a print
@@ -340,7 +367,7 @@ export function shippingRows(lang: Lang): Array<[string, string]> {
       const v = printShipping(cc, g[0].id) ?? 0;
       own.set(v, [...(own.get(v) ?? []), countryName(cc, lang)]);
     }
-    for (const [price, list] of [...own.entries()].sort((a, b) => a[0] - b[0])) rows.push([eur(price, lang), `${names}: ${list.join(', ')}`]);
+    for (const [price, list] of [...own.entries()].sort((a, b) => a[0] - b[0])) rows.push([eur(price, lang), `${names}${lang === 'fr' ? '\u00a0' : ''}: ${list.join(', ')}`]);
   }
   return rows;
 }

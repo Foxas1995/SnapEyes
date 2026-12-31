@@ -137,8 +137,8 @@ check("the pairs take two eyes in the layout pair, the families three to eight (
       and all(reg["grp.orbit"]["layouts"][str(n)] == ["orbit"] and reg["grp.light_circle"]["layouts"][str(n)] == ["ring"] for n in range(3, 9))
       and reg["grp.radiance"]["layouts"] == {"3": ["trio"], "4": ["zigzag"], "5": ["brick"], "6": ["brick"], "7": ["brick"], "8": ["brick"]}
       # 2026-11-13: orbit has its word in the eight languages (Finnish, Estonian and Latvian added)
-      and sorted(CT.LAYOUT_NAMES["orbit"]) == ["de", "en", "et", "fi", "hr", "hu", "lt", "lv"] and CT.layout_name("lt", "orbit") == "Orbita"
-      and [CT.layout_name(lg, "orbit") for lg in ("fi", "et", "lv")] == ["Kiertorata", "Orbiit", "Orbīta"], reg["grp.radiance"]["layouts"])
+      and sorted(CT.LAYOUT_NAMES["orbit"]) == ["de", "en", "et", "fi", "fr", "hr", "hu", "lt", "lv"] and CT.layout_name("lt", "orbit") == "Orbita"
+      and [CT.layout_name(lg, "orbit") for lg in ("fi", "et", "lv", "fr")] == ["Kiertorata", "Orbiit", "Orbīta", CT.LAYOUT_NAMES["orbit"]["fr"]], reg["grp.radiance"]["layouts"])
 check("a working copy of 2048 px for every eye count (the master reads each eye at most 2048 px wide, as the pairs and Family Colours do), and a place in the picker's order",
       all(CT.work_side(s, n) == 2048 for s in STYLES for n in range(reg[s]["eyes"][0], reg[s]["eyes"][1] + 1))
       and sorted(reg[s]["tile_order"] for s in ("duo.clean_duo", "duo.radiance", "duo.nebula", "duo.supernova", "duo.galaxy")) == [4, 5, 6, 7, 8]

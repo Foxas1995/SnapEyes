@@ -35,6 +35,7 @@ const LAMP_WORDS = {
   fi: 'Lampun valo sävyttää silmiesi väriä. Päivänvalo ikkunasta tai taskulamppu sivulta antaa aidomman värin.',
   et: 'Lambivalgus muudab sinu silmade värvi. Päevavalgus aknast või taskulamp küljelt annab tõetruuma värvi.',
   lv: 'Lampas gaisma maina jūsu acu krāsu. Dienasgaisma no loga vai lukturītis no sāniem dod patiesāku krāsu.',
+  fr: 'La lampe change la couleur de vos yeux. La lumière du jour, près d’une fenêtre, ou une lampe de poche sur le côté donne des couleurs plus fidèles.',
 };
 const shot = (q: Partial<Quality>): Analysis => ({ ok: true, ticket: 'work.x', iris: { cx: 0.5, cy: 0.5, r: 0.3 }, quality: { ...D01, ...q } });
 
@@ -75,7 +76,7 @@ export async function run(): Promise<Row[]> {
       const q = COPY[l].quality as Record<string, unknown>;
       return !('verdicts' in q) && !('detail' in q) && !('aimFor' in q) && !('fibresResolved' in q) && !('continueAnyway' in q) && !('picked' in q)
         && Object.values(COPY[l].quality.blocks).every((b) => !('badge' in b)) && !('badge' in COPY[l].quality.blockedOther) && !('headerDetail' in COPY[l].collector);
-    }) && LANGS.length === 8 && !/Silpna nuotrauka|Siekite \$\{|Weak photo|Schwaches Foto|Gyenge fotó|Slaba fotografija|Heikko kuva|Heikko valokuva|Nõrk foto|Vāja fotogrāfija/.test(COPY_SRC));
+    }) && LANGS.length === 9 && !/Photo un peu floue|Silpna nuotrauka|Siekite \$\{|Weak photo|Schwaches Foto|Gyenge fotó|Slaba fotografija|Heikko kuva|Heikko valokuva|Nõrk foto|Vāja fotogrāfija/.test(COPY_SRC));
   check('the header of /try holds the logo and the language switch and no tagline: no "Private Atelier" in /try\'s dictionaries or its page, no header.tag',
     LANGS.every((l) => !('tag' in COPY[l].header)) && !/Private Atelier/.test(COPY_SRC + tryApp) && !/T\.header\.tag/.test(tryApp));
   check('a blocked photo keeps its one reason line and its retake steps (the engine\'s hard blocks are the only stop), in every language',

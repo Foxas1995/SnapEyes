@@ -91,7 +91,7 @@ export async function run(): Promise<Row[]> {
     `${capText(cap)} | ${capText({ how: 'native', lfail: 'denied' })}`);
 
   // the texts: the hint, the light and the shutter's label in every language, short
-  const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+  const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
   const words = LANGS.map((l) => { setCopyLang(l); return [T.capture.liveHint, T.capture.liveLight, T.capture.liveShutter, T.buy.close]; });
   setCopyLang('en');
   check('the camera view\'s words in every language: a short hint, the light, the shutter and close, none borrowed from English',
@@ -192,7 +192,7 @@ export async function run(): Promise<Row[]> {
     JSON.stringify(liveCap('still', 4000, 3000, 'track', true, true)) === JSON.stringify({ how: 'live', lm: 'still', lres: 'mp12', zoom: 'track', torch: 'yes', dark: 'yes' })
       && capText({ how: 'live', dark: 'yes' }).includes('tamsu yra') && liveCap('frame', 100, 100, 'css', false, false, 3).zv === 'z3' && capText({ how: 'live', zoom: 'css', zv: 'z3' }).includes('3x'));
   check('the live tab tips: its second line says only the distance, 10-15 cm as the guide video (it zooms by itself, 2026-12-10); the page without ?cam=1 keeps 2x and 10 cm',
-    LANGS.every((l) => { setCopyLang(l); const ok = T.capture.liveStep.includes('10-15 cm') && !/2x|2-fach/.test(T.capture.liveStep) && T.capture.steps[1].includes('10') && T.capture.steps[1].includes('2'); setCopyLang('en'); return ok; })
+    LANGS.every((l) => { setCopyLang(l); const ok = /10-15[ \u00a0]cm/.test(T.capture.liveStep) && !/2x|2-fach/.test(T.capture.liveStep) && T.capture.steps[1].includes('10') && T.capture.steps[1].includes('2'); setCopyLang('en'); return ok; })
       && app.includes('(camHere ? T.capture.steps.map((s, i) => (i === 1 ? T.capture.liveStep : s)) : T.capture.steps)') && app.includes('const camHere = CAM && !liveFail;') && app.includes('{!camHere && <p>{T.capture.cameraTip}</p>}'));
   const darks = LANGS.map((l) => { setCopyLang(l); return [T.capture.liveDark, T.capture.liveBurst(4), T.capture.liveStill, T.capture.liveDone, T.capture.steps[0]]; });
   setCopyLang('en');

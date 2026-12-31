@@ -55,8 +55,8 @@ export async function run(): Promise<Array<[string, boolean, string?]>> {
     check(`${l}: the promise says the iris is restored, never recoloured and never swapped (the landing page's words), not that nothing is redrawn`,
       !/redrawn|never redraw/i.test(r.promise) && r.promise.length > 40, r.promise);
   }
-  check('de, lt and hu are not the English words (a string kept in English by mistake would be flagged by the build too, not for one word labels), nor are hr, fi, et and lv (2026-11-13: every language of the site but English)',
-    (['de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const).every((l) => KEYS.every((k) => rev(l)[k] !== rev('en')[k])) && LANGS.filter((l) => l !== 'en').join() === 'de,lt,hu,hr,fi,et,lv');
+  check('de, lt and hu are not the English words (a string kept in English by mistake would be flagged by the build too, not for one word labels), nor are hr, fi, et, lv and fr (2026-11-13, French 2026-12-31: every language of the site but English)',
+    (['de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const).every((l) => KEYS.every((k) => rev(l)[k] !== rev('en')[k])) && LANGS.filter((l) => l !== 'en').join() === 'de,lt,hu,hr,fi,et,lv,fr');
   check("the Reveal's strings are all different (nothing is said twice), in every language", LANGS.every((l) => new Set(KEYS.map((k) => rev(l)[k])).size === KEYS.length));
 
   // ---- what the result page prints around the Reveal (the real ResultView, rendered on the server with the eye's own numbers): the promise line and the colour warning

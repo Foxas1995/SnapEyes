@@ -35,7 +35,7 @@ const has = (h: string, id: string) => h.includes(`data-testid="${id}"`);
 const DASH = new RegExp('[' + [0x2012, 0x2013, 0x2014, 0x2015].map((c) => String.fromCharCode(c)).join('') + ']');
 const blockText = (b: Block): string => (typeof b === 'string' ? b : 'ul' in b ? b.ul.join('\n') : 'dl' in b ? b.dl.map((r) => r.join(': ')).join('\n') : b.box.join('\n'));
 const sectionText = (d: LegalDoc | undefined, id: string) => (d?.sections.find((s) => s.id === id)?.blocks ?? []).map(blockText).join('\n');
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
 const noop = () => undefined;
 
 export async function run(): Promise<Row[]> {
@@ -54,7 +54,7 @@ export async function run(): Promise<Row[]> {
     + 'and it earns more than the floor in every country',
     printProduct('block20')?.kind === 'block' && printProduct('block20')?.cm === 20 && printProduct('block20')?.price === 7900 && printProduct('block10')?.price === 3900
       && sp(printName('block20', 'en')) === 'Acrylic block 20 × 20 cm' && sp(printName('block20', 'lt')) === 'Akrilo blokas 20 × 20 cm' && kindName('block', 'de') === 'Acrylblock'
-      && new Set(LANGS.map((l) => kindName('block', l))).size === 8 && LANGS.every((l) => kindName('block', l).length > 6 && !DASH.test(kindName('block', l)))
+      && new Set(LANGS.map((l) => kindName('block', l))).size === LANGS.length && LANGS.every((l) => kindName('block', l).length > 6 && !DASH.test(kindName('block', l)))
       && printShipping('DE', 'block20') === 499 && printShipping('LT', 'block20') === 849 && printShipping('US', 'block20') === null
       && printCountries().every((cc) => (printMargin('block20', cc) ?? 0) >= PRINT_OFFER.margin_floor) && PRINT_RATES.skus.ABS0200201?.design_mm.join() === '200,200',
     `${printName('block20', 'en')} ${printProduct('block20')?.price} ${printMargin('block20', 'LT')}`);
@@ -83,11 +83,11 @@ export async function run(): Promise<Row[]> {
       && !/black|floating|schwarz|Schattenfuge|juodame|fekete|crnom|musta|mustas|meln/i.test(JSON.stringify([PRINT_NAMES.kinds.canvas, PRINT_NAMES.about.canvas]))
       && /ready to hang, without an outer frame/.test(kindAbout('canvas', 'en')) && /paruošta kabinti, be išorinio rėmo/.test(kindAbout('canvas', 'lt'))
       && !Object.keys(PRINT_RATES.skus).some((s) => /BF/.test(s)), JSON.stringify(PRINT_NAMES.kinds.canvas));
-  check('every kind has a name and a line that says what it is in the eight languages (48 lines, all different, no dash); the block\'s says 2.5 cm and that it stands '
+  check('every kind has a name and a line that says what it is in the nine languages (54 lines, all different, no dash); the block\'s says 2.5 cm and that it stands '
     + 'by itself, the hung ones say ready to hang, the poster, the block and the keyring say nothing of hanging',
     KINDS6.every((k) => new Set(LANGS.map((l) => kindName(k, l))).size >= 6 && LANGS.every((l) => kindAbout(k, l).length > 12 && !DASH.test(kindAbout(k, l) + kindName(k, l))))
-      && new Set(KINDS6.flatMap((k) => LANGS.map((l) => kindAbout(k, l)))).size === 48
-      && LANGS.every((l) => /2[.,]5 cm/.test(kindAbout('block', l))) && /stands by itself on a shelf or desk/.test(kindAbout('block', 'en'))
+      && new Set(KINDS6.flatMap((k) => LANGS.map((l) => kindAbout(k, l)))).size === KINDS6.length * LANGS.length
+      && LANGS.every((l) => /2[.,]5[ \u00a0]cm/.test(kindAbout('block', l))) && /stands by itself on a shelf or desk/.test(kindAbout('block', 'en'))
       && ['acrylic', 'metal', 'canvas'].every((k) => /ready to hang/.test(kindAbout(k as 'metal', 'en'))) && ['poster', 'block', 'keyring'].every((k) => !/hang/i.test(kindAbout(k as 'block', 'en')))
       && kindName('metal', 'lt') === 'Blizgus metalas' && kindName('metal', 'en') === 'Glossy metal print' && kindName('keyring', 'lt') === 'Raktų pakabukas',
     KINDS6.map((k) => new Set(LANGS.map((l) => kindName(k, l))).size).join());
@@ -113,14 +113,14 @@ export async function run(): Promise<Row[]> {
       && LANGS.every((l) => KINDS6.every((k) => madeText(k, l).includes(String(T.production[k])) && !/[{}]/.test(madeText(k, l)))
         && printCountries().every((cc) => wayText(cc, l).includes(`(${countryName(cc, l)})`) && !/[{}]/.test(wayText(cc, l)) && !DASH.test(wayText(cc, l))
           && /\d/.test(wayText(cc, l)) === (cc in T.transit)))
-      && new Set(LANGS.map((l) => madeText('block', l))).size === 8 && new Set(LANGS.map((l) => wayText('SE', l))).size === 8, wayText('LT', 'lt'));
+      && new Set(LANGS.map((l) => madeText('block', l))).size === LANGS.length && new Set(LANGS.map((l) => wayText('SE', l))).size === LANGS.length, wayText('LT', 'lt'));
   check('the terms\' delivery paragraph says the table\'s times in every language (2 business days for a canvas or a poster, 3 for every other print; 4 to 6 working '
     + 'days to Lithuania, Latvia and Estonia, 5 to 8 to Finland, 3 to 6 to Germany; the other countries about a week), no token left, and no "2 to 9" or example of old',
     /about 2 business days for a canvas or a poster and about 3 business days for every other print\. Delivery then usually takes 4 to 6 working days to Lithuania, Latvia and Estonia, 5 to 8 to Finland and 3 to 6 to Germany; to the other countries of the European Union the parcel is usually on its way for about a week\./.test(timesText('en'))
       && /Drobės ir plakato gamyba trunka apie 2 darbo dienas, kiekvieno kito spaudinio apie 3 darbo dienas\. Po to pristatymas į Lietuvą, Latviją ir Estiją paprastai trunka nuo 4 iki 6 darbo dienų, į Suomiją nuo 5 iki 8, į Vokietiją nuo 3 iki 6;/.test(timesText('lt'))
       && LANGS.every((l) => !/[{}]/.test(timesText(l)) && (timesText(l).match(/\d+/g) ?? []).join() === '2,3,4,6,5,8,3,6' && !DASH.test(timesText(l))
         && sectionText(EDITIONS.eu.terms[l], 'prints').includes(timesText(l)) && !/2 (to|bis|iki|és|do|kuni|līdz) 9|2-9/.test(sectionText(EDITIONS.eu.terms[l], 'prints')))
-      && new Set(LANGS.map((l) => timesText(l))).size === 8 && sectionText(EDITIONS.hu.terms.hu, 'prints').includes(timesText('hu'))
+      && new Set(LANGS.map((l) => timesText(l))).size === LANGS.length && sectionText(EDITIONS.hu.terms.hu, 'prints').includes(timesText('hu'))
       && sectionText(EDITIONS.eu.terms.en, 'prints').includes('within 30 days of the contract'), timesText('en'));
   check('offeredPrints: none without the server\'s prints, while they are off, or in a market that sells none (au, hu, us); all five on the euro markets - 1124: all eleven - 1125: all twelve, the keyring too',
     offeredPrints(undefined, 'eu').length === 0 && offeredPrints({ on: false }, 'eu').length === 0 && offeredPrints(server, 'au').length === 0
@@ -188,8 +188,8 @@ export async function run(): Promise<Row[]> {
   check('Lithuanian: the words of the choice and the Lithuanian box', text(hl).includes('Pasirinkite spaudinį') && text(hl).includes(sp(printName('poster50', 'lt')))
     && sp(printName('poster50', 'lt')) === 'Plakatas 50 × 50 cm' && text(hl).includes('Lietuva') && text(hl).includes(sp(CHECKOUT_LEGAL.lt.printConsent)), text(hl).slice(0, 400));
   // 2026-11-13: Finnish, Estonian and Latvian, the same way (the words of src/order/copy.fi.ts, copy.et.ts and copy.lv.ts offer.choose, the names of api/_lib/print_names.py)
-  const NEW_WORDS = { fi: ['Valitse tuloste', 'Juliste', 'FI', 'Suomi'], et: ['Vali trükitud pilt', 'Plakat', 'EE', 'Eesti'], lv: ['Izvēlieties izdruku', 'Plakāts', 'LV', 'Latvija'] } as const;
-  for (const l of ['fi', 'et', 'lv'] as const) {
+  const NEW_WORDS = { fi: ['Valitse tuloste', 'Juliste', 'FI', 'Suomi'], et: ['Vali trükitud pilt', 'Plakat', 'EE', 'Eesti'], lv: ['Izvēlieties izdruku', 'Plakāts', 'LV', 'Latvija'], fr: ['Choisir un tirage', 'Affiche', 'FR', 'France'] } as const;
+  for (const l of ['fi', 'et', 'lv', 'fr'] as const) {
     const [none, poster, cc, country] = NEW_WORDS[l];
     const hx = offerCard({ st: noBox, initial: { choice: { product: 'poster50', country: cc }, consent: false } }, l);
     check(`${l}: the words of the choice and the box of that language (its own text, not the English or the Lithuanian one)`, text(hx).includes(none) && text(hx).includes(`${poster} 50 × 50 cm`)
@@ -226,7 +226,7 @@ export async function run(): Promise<Row[]> {
   // the legal texts
   const eu = EDITIONS.eu;
   check('the EU edition: the terms, the privacy policy and the withdrawal page have a section "prints" in all eight languages (five until 2026-11-13: Finnish, Estonian and Latvian)',
-    LANGS.length === 8 && LANGS.every((l) => !!eu.terms[l]?.sections.some((s) => s.id === 'prints') && !!eu.privacy[l]?.sections.some((s) => s.id === 'prints')
+    LANGS.length === 9 && LANGS.every((l) => !!eu.terms[l]?.sections.some((s) => s.id === 'prints') && !!eu.privacy[l]?.sections.some((s) => s.id === 'prints')
       && !!eu.withdrawal[l]?.sections.some((s) => s.id === 'prints')));
   const tp = sectionText(eu.terms.en, 'prints');
   check('the terms\' section: every print with its price, the shipping table, every country by name, the manufacturer, 16(c), the 7 days, the two years, 30 days',
@@ -254,8 +254,8 @@ export async function run(): Promise<Row[]> {
   check('the privacy policy names the partner in the list of services and says which data it receives (name and address, not the e-mail)',
     LANGS.every((l) => sectionText(eu.privacy[l], 'services').includes('Picanova GmbH (merchOne)') && sectionText(eu.privacy[l], 'prints').includes('Picanova'))
       && sectionText(eu.privacy.en, 'prints').includes('name and delivery address') && sectionText(eu.privacy.en, 'prints').includes('do not give it your email address'));
-  check('the print box: the page\'s text in every language, version 2026-11-13.1 (the Finnish, Estonian and Latvian waivers and print boxes added, every other text as it was; 2026-10-28.3 before), eight different texts, the same for the hu edition\'s checkout',
-    WITHDRAWAL_CONSENT_VERSION === '2026-11-13.1' && new Set(LANGS.map((l) => CHECKOUT_LEGAL[l].printConsent)).size === 8 && LANGS.every((l) => CHECKOUT_LEGAL[l].printConsent.length > 60 && !DASH.test(CHECKOUT_LEGAL[l].printConsent))
+  check('the print box: the page\'s text in every language, version 2026-12-31.1 (the French waiver and print box added, every other text as it was; 2026-11-13.1 before), nine different texts, the same for the hu edition\'s checkout',
+    WITHDRAWAL_CONSENT_VERSION === '2026-12-31.1' && new Set(LANGS.map((l) => CHECKOUT_LEGAL[l].printConsent)).size === 9 && LANGS.every((l) => CHECKOUT_LEGAL[l].printConsent.length > 60 && !DASH.test(CHECKOUT_LEGAL[l].printConsent))
       && checkoutLegal('hu', 'hu').printConsent === CHECKOUT_LEGAL.hu.printConsent);
 
   // the admin

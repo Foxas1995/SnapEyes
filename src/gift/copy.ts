@@ -551,4 +551,67 @@ const lv: GiftCopy = {
   contact: 'Jautājumi? Rakstiet uz',
 };
 
-export const GIFT_COPY: Record<Lang, GiftCopy> = { en, de, lt, hu, hr, fi, et, lv };
+const fr: GiftCopy = {
+  meta: {
+    title: 'Carte cadeau | SnapEyes',
+    description: 'Offrez à un proche son iris en œuvre d’art. Achetez la carte cadeau SnapEyes maintenant\u00a0; il photographiera son œil plus tard avec son téléphone.',
+  },
+  switchLabel: 'Langue',
+  tag: 'Carte cadeau',
+  title: 'Offrez à un proche son œil en œuvre d’art',
+  lead: 'Vous achetez la carte maintenant. Plus tard, la personne à qui vous l’offrez photographie son œil avec son téléphone, choisit un style et reçoit son œuvre.',
+  choose: 'Choisissez le montant',
+  amounts: {
+    3000: 'Par exemple, une œuvre avec un œil, style au choix\u00a0: un fichier de 4096\u00a0px.',
+    6000: 'Par exemple, une œuvre pour deux, ou une œuvre et un porte-clés.',
+    10000: 'Par exemple, une œuvre et un tirage de 30\u00a0cm sous verre acrylique ou sur métal.',
+    12000: 'Par exemple, une œuvre et un tirage de 40\u00a0cm sous verre acrylique.',
+    17000: 'Par exemple, une œuvre et un tirage de 60\u00a0cm sous verre acrylique.',
+  },
+  valueFor: 'Œuvres et tirages',
+  kinds: {
+    one: { name: 'Un œil', note: 'Une œuvre avec un œil, style au choix', alt: 'Une œuvre avec un œil' },
+    two: { name: 'Deux yeux', note: 'Une œuvre avec deux yeux, pour un couple ou deux personnes', alt: 'Une œuvre avec deux yeux' },
+  },
+  stepsTitle: 'Comment ça marche',
+  steps: [
+    'Vous recevez un code par e-mail',
+    'La personne photographie son œil',
+    'Et reçoit sa propre œuvre',
+  ],
+  rules: 'Valable 12\u00a0mois.',
+  buy: (price) => `Acheter la carte · ${price}`,
+  tryFirst: 'Essayer d’abord avec votre œil',
+  next: 'Ensuite s’ouvre la page de paiement sécurisée de Stripe. Saisissez-y votre adresse e-mail\u00a0: nous y enverrons le code.',
+  accept: ['En achetant, vous acceptez nos ', 'conditions générales de vente', '.'],
+  euroOnly: 'Les cartes cadeaux sont vendues et utilisées en euros.',
+  closed: 'Les cartes cadeaux seront bientôt en vente.',
+  cancelled: 'Paiement annulé. Rien n’a été débité.',
+  waiting: 'Nous confirmons votre paiement',
+  slow: 'Votre paiement est encore en cours de confirmation. Le code arrivera par e-mail, ou rechargez cette page dans une minute.',
+  expired: 'Cette page de paiement a expiré. Rien n’a été débité.',
+  unknown: 'Nous n’avons pas trouvé le paiement de cette carte. Si une somme a été débitée, écrivez à info@snapeyes.com.',
+  errors: {
+    network: 'Impossible de joindre SnapEyes. Vérifiez votre connexion internet et réessayez.',
+    busy: 'Le service de paiement n’a pas répondu. Réessayez dans un instant.',
+    failed: 'Impossible d’ouvrir la page de paiement. Réessayez ou écrivez à info@snapeyes.com.',
+  },
+  ready: {
+    title: 'Votre carte cadeau',
+    rows: { code: 'Code', value: 'Valeur', for: 'Pour', until: 'Valable jusqu’au' },
+    mailed: 'Nous vous avons aussi envoyé le code par e-mail.',
+    copy: 'Copier le code',
+    copied: 'Copié',
+    print: 'Imprimer la carte',
+    again: 'Acheter une autre carte',
+  },
+  card: {
+    heading: 'Carte cadeau',
+    line: 'Votre propre œil en œuvre d’art',
+    how: 'Ouvrez snapeyes.com sur votre téléphone, photographiez votre œil, choisissez un style et saisissez ce code au moment de payer.',
+    until: (day) => `Valable jusqu’au ${day}`,
+  },
+  contact: 'Une question\u00a0? Écrivez à',
+};
+
+export const GIFT_COPY: Record<Lang, GiftCopy> = { en, de, lt, hu, hr, fi, et, lv, fr };

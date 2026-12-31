@@ -28,6 +28,8 @@ const WORDS: Record<Lang, SellerWords> = {
   et: { quotes: ['„', '“'], country: 'Leedu', phone: ', telefon', phoneLine: ', telefon:', represented: ', esindaja', email: 'e-post' },
   // "ko pārstāv": the active voice, so that the representative's name stays in the nominative as config.ts holds it
   lv: { quotes: ['„', '”'], country: 'Lietuva', phone: ', tālrunis', phoneLine: ', tālrunis:', represented: ', ko pārstāv', email: 'e-pasts' },
+  // the no-break spaces: inside the guillemets, and before the colon that phoneLine holds and formLine writes after "email"
+  fr: { quotes: ['«\u00a0', '\u00a0»'], country: 'Lituanie', phone: ', téléphone', phoneLine: ', téléphone\u00a0:', represented: ', représentée par', email: 'e-mail\u00a0' },
 };
 
 export const company = (lang: Lang) => `MB ${WORDS[lang].quotes[0]}${SELLER.name}${WORDS[lang].quotes[1]}`;

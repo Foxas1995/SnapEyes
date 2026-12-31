@@ -11,6 +11,7 @@ const NOTE: Record<string, (price: string) => string> = {
   fi: (price) => `Hinta muuttui sillä välin, kun katselit sivua. Se on nyt ${price}. Tarkista se ja paina painiketta uudelleen, jos haluat jatkaa.`,
   et: (price) => `Hind muutus sel ajal, kui sa lehte vaatasid. Nüüd on see ${price}. Palun kontrolli seda ja vajuta nuppu uuesti, kui soovid jätkata.`,
   lv: (price) => `Kamēr skatījāt lapu, cena mainījās. Tagad tā ir ${price}. Lūdzu, pārbaudiet to un nospiediet pogu vēlreiz, ja vēlaties turpināt.`,
+  fr: (price) => `Le prix a changé pendant que vous regardiez. Il est maintenant de ${price}. Vérifiez-le et appuyez de nouveau sur le bouton si vous voulez continuer.`,
 };
 
 export function priceChangedNote(lang: string, price: string): string {

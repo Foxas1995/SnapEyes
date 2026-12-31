@@ -87,7 +87,7 @@ export const fi: LegalDoc = {
       blocks: [
         `Verkkosivustomme esikatselut ja hinnat eivät vielä ole sitova tarjous. Ennen maksamista voitte tarkistaa silmänne, tyylin, asettelun ja tekstin ja korjata minkä tahansa tiedon palaamalla takaisin tai ottamalla kuvan uudelleen. Sen jälkeen avaatte painikkeellamme ”${CHECKOUT_LEGAL_FI.continueButton}” maksupalveluntarjoajamme Stripen maksusivun; tämä painike ei vielä tee tilausta. Maksusivulla annatte sähköpostiosoitteenne ja maksutietonne ja voitte korjata niitä. Teette sitovan tilauksen, johon liittyy maksuvelvollisuus, kun vahvistatte siellä maksun maksupainikkeella.`,
         'Sopimus syntyy, kun maksunne on vahvistettu. Silloin tilaussivunne avautuu, ja lähetämme sen linkin sähköpostiinne tilausvahvistuksen mukana. Alamme tehdä tiedostoanne siellä heti, kun tämä sähköposti on lähtenyt.',
-        'Sopimuskielet: suomi, englanti, saksa, liettua, unkari, kroatia, viro ja latvia.',
+        'Sopimuskielet: suomi, englanti, saksa, liettua, unkari, kroatia, viro, latvia ja ranska.',
         'Tallennamme tilauksenne ja sopimuksen tiedot: tilaamanne taideteoksen, hinnan, päivämäärän, sähköpostiosoitteenne ja suostumuksenne välittömään aloittamiseen. Tilaussivunne näyttää nämä tiedot niin kauan kuin säilytämme tilaustanne. Emme säilytä näistä ehdoista erillistä kopiota jokaista tilausta varten. Sen sijaan tilausvahvistuksenne sisältää tekstinä tilauksenne tiedot, nämä ehdot ja tiedot peruuttamisoikeudesta sekä malliperuuttamislomakkeen siinä muodossa, joka oli voimassa tilatessanne: säilyttäkää tuo sähköposti. Voitte myös tallentaa tai tulostaa tämän sivun milloin tahansa.',
       ],
     },

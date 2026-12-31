@@ -45,7 +45,7 @@ export type LegalLang = Lang;
  *  edition's own section), in every language of every edition. The terms, the withdrawal page, the legal notice and the consent version are as they were.
  *  2026-12-02 (the owner's decision): the privacy policy says what the e-mail before the result on the Lithuanian /try and its letters keep (api/_lib/lead.py:
  *  the sections preview, operations, services, retention, storage and required), in every language of every edition; nothing else moved. */
-export const LEGAL_UPDATED = '2026-12-25';
+export const LEGAL_UPDATED = '2026-12-31';
 
 /** Which edition of the legal texts a market's customers read. "au" (the Australian market, api/_lib/markets.py): the
  *  terms with the Australian Consumer Law ("Your rights in Australia"), prices in A$ without GST, the withdrawal right
@@ -80,7 +80,7 @@ export const ownConsent = (e: LegalEdition): boolean => e === 'au' || e === 'us'
  *  those two languages (src/shared/lang.ts langFor); the US edition is English only, so a page of the US market is
  *  always English. api/_lib/pay.py EDITION_LANGS is the same table. */
 export const EDITION_LANGS: Readonly<Record<LegalEdition, readonly LegalLang[]>> = {
-  eu: ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'],
+  eu: ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'],
   au: ['en', 'de'],
   hu: ['en', 'de', 'lt', 'hu'],
   us: ['en'],
@@ -111,12 +111,12 @@ export function adoptLinkedEdition(): void {
 }
 
 /** A legal date as the language writes it: German and Estonian "30.09.2026", Hungarian "2026. 09. 30.", Croatian "30. 9. 2026.", Finnish "30.9.2026",
- *  Latvian "30.09.2026." (with its final dot), English and Lithuanian keep
+ *  Latvian "30.09.2026." (with its final dot), French "30/09/2026", English and Lithuanian keep
  *  the ISO order ("2026-09-30": Lithuanian writes dates that way, LST ISO 8601). */
 export function formatLegalDate(iso: string, lang: LegalLang): string {
   const [y, m, d] = iso.split('-');
   return lang === 'de' || lang === 'et' ? `${d}.${m}.${y}` : lang === 'hu' ? `${y}. ${m}. ${d}.` : lang === 'hr' ? `${+d}. ${+m}. ${y}.`
-    : lang === 'fi' ? `${+d}.${+m}.${y}` : lang === 'lv' ? `${d}.${m}.${y}.` : iso;
+    : lang === 'fi' ? `${+d}.${+m}.${y}` : lang === 'lv' ? `${d}.${m}.${y}.` : lang === 'fr' ? `${d}/${m}/${y}` : iso;
 }
 
 export type LegalDocId = 'privacy' | 'terms' | 'withdrawal' | 'imprint';
@@ -152,6 +152,8 @@ export const LEGAL_LABELS: Record<LegalLang, Record<LegalDocId, string> & { nav:
   et: { privacy: 'Privaatsuspoliitika', terms: 'Müügitingimused', withdrawal: 'Taganemisõigus', imprint: 'Ettevõtte andmed', nav: 'Õiguslik teave' },
   // Latvian: the terms are "Pārdošanas noteikumi", the company-details page "Rekvizīti" (the Latvian name of a company-details page)
   lv: { privacy: 'Privātuma politika', terms: 'Pārdošanas noteikumi', withdrawal: 'Atteikuma tiesības', imprint: 'Rekvizīti', nav: 'Juridiskā informācija' },
+  // French: the terms are "Conditions générales de vente", the company-details page "Mentions légales" (the name of that page on every French site)
+  fr: { privacy: 'Politique de confidentialité', terms: 'Conditions générales de vente', withdrawal: 'Droit de rétractation', imprint: 'Mentions légales', nav: 'Informations légales' },
 };
 
 // The service that sends the order emails (the order page link and the confirmation): api/_lib/pay.py send_mail,
@@ -190,6 +192,10 @@ export const WITHDRAWAL_ONLINE: Record<LegalLang, WithdrawalOnline> = {
   // Latvia: the labels of Art. 11a(1) and (3) Directive 2011/83/EU in its official Latvian text (OJ L, 2023/2673), word for word; that
   // text has no word for the English "here"
   lv: { button: 'Atteikties no līguma', confirm: 'Apstiprināt atteikumu' },
+  // France: "Confirmer la rétractation" is the label of Art. 11a(3) Directive 2011/83/EU in its official French text (OJ L, 2023/2673), word for
+  // word; for the button Art. 11a(1) says "renoncer au contrat ici" or a similar unambiguous wording: ours says "se rétracter", the word of
+  // the right itself ("droit de rétractation") and of every French text of this site
+  fr: { button: 'Se rétracter du contrat ici', confirm: 'Confirmer la rétractation' },
 };
 
 /** Where the function is: the order page in its withdrawal mode (src/order/withdraw.ts withdrawHref), which never
@@ -227,7 +233,7 @@ export interface LegalPart { text: string; doc?: LegalDocId; section?: string }
 // 2026-11-13.1: the Finnish, Estonian and Latvian waivers and print boxes added, every other text as it was).
 // The build refuses a consent text that changed under the same version, and a version without its fingerprint
 // (scripts/check_texts.mjs CONSENT_FINGERPRINTS: the check prints the new one).
-export const WITHDRAWAL_CONSENT_VERSION = '2026-11-13.1';
+export const WITHDRAWAL_CONSENT_VERSION = '2026-12-31.1';
 
 export interface CheckoutLegal {
   /** The withdrawal checkbox: unticked by default and required before the payment page opens. Art. 16(m)
@@ -444,6 +450,31 @@ export const CHECKOUT_LEGAL: Record<LegalLang, CheckoutLegal> = {
     photoNotice: [
       { text: 'Fotografējiet tikai savu aci vai tāda cilvēka aci, kurš tam ir piekritis (bērna gadījumā: vecāks vai aizbildnis). Jūsu fotogrāfija tiek izmantota jūsu mākslas darba izveidei. ' },
       { text: 'Privātuma politika', doc: 'privacy' },
+    ],
+  },
+  // French: Art. 16(m) Directive 2011/83/EU in the words of its official French text ("accord préalable exprès", "reconnu qu’il perdra ainsi
+  // son droit de rétractation"): the express prior consent to start AND the acknowledgement that the right of withdrawal is lost once making
+  // has started. The buy button says "Commander et payer" (it leads to Stripe's page, as the English "Continue to payment"); the click
+  // that binds is Stripe's pay button, and api/_lib/pay_fr.py SUBMIT_NOTE_FR, the statutory "commande avec obligation de paiement" (Art. 8(2)), stands above it. Identical to api/_lib/pay.py CONSENT_TEXT["fr"].
+  fr: {
+    withdrawalConsent:
+      'J’accepte expressément que SnapEyes commence immédiatement la réalisation de mon œuvre numérique, avant la fin du délai de rétractation. Je reconnais perdre mon droit de rétractation dès que cette réalisation a commencé.',
+    withdrawalConsentMissing: 'Cochez la case ci-dessus\u00a0: nous ne pouvons commencer votre œuvre qu’avec votre accord.',
+    printConsent:
+      'Je sais que mon tirage est fabriqué sur commande à partir de mon œuvre personnelle et que je ne peux donc pas me rétracter de son achat\u00a0; mes droits en cas de tirage défectueux ou abîmé restent inchangés.',
+    acceptance: [
+      { text: 'En commandant, vous acceptez nos ' },
+      { text: 'conditions générales de vente', doc: 'terms' },
+      { text: '. Lisez aussi notre ' },
+      { text: 'politique de confidentialité', doc: 'privacy' },
+      { text: ' et les ' },
+      { text: 'informations sur le droit de rétractation', doc: 'withdrawal' },
+      { text: '.' },
+    ],
+    continueButton: 'Commander et payer',
+    photoNotice: [
+      { text: 'Photographiez uniquement votre propre œil, ou celui d’une personne qui a donné son accord (pour un enfant\u00a0: un parent ou un tuteur). Votre photo sert à réaliser votre œuvre. ' },
+      { text: 'Politique de confidentialité', doc: 'privacy' },
     ],
   },
 };

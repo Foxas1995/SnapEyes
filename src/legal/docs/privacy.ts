@@ -72,6 +72,7 @@ import { hr } from './privacy.hr';
 import { fi } from './privacy.fi';
 import { et } from './privacy.et';
 import { lv } from './privacy.lv';
+import { fr } from './privacy.fr';
 
 // What the online withdrawal function keeps (the "withdrawal" section): keep it in step with the order page's form
 // and the API action behind it.
@@ -558,7 +559,7 @@ const de: LegalDoc = {
   ],
 };
 
-export const PRIVACY: LegalDocs = { en, de, lt, hu, hr, fi, et, lv };
+export const PRIVACY: LegalDocs = { en, de, lt, hu, hr, fi, et, lv, fr };
 
 // ------------------------------------------------------------------------------------------ the Australian edition
 // Written from what the code does (see the header) and the Australian sources of 2026-09-29: OAIC on biometric

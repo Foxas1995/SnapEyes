@@ -204,7 +204,15 @@ const AUTOCAP = { js: 2928, css: 0 };
 // (cb9c86e, both built the same way). Everything else this script counts moved by +155 B of JavaScript (the landing's corrected sentences, the second price note of a style tile and
 // the notice bar's third state), held to the budget. Re-measure it when that paragraph changes.
 const COUNTED = { js: 356, css: 0 };
-const BASE = { js: MOTIONLESS.js + INTEGRATION.js + TOOLS.js + PHONE.js + COUNTER.js + LEGAL_TEXT.js + ADMIN_VIEWS.js + FEEDBACK.js + GUIDE.js + BRAND.js + PALETTE.js + GLOBE.js + HR.js + PRINTS.js + VOUCHERS.js + LANGS3.js + PRINT_LATER.js + LANDING_PRINTS.js + BLOCK.js + PRINTS2.js + PRINT_TIMES.js + PIXEL.js + LEAD.js + COUNTDOWN.js + AUTOCAP.js + COUNTED.js, css: MOTIONLESS.css + INTEGRATION.css + TOOLS.css + PHONE.css + COUNTER.css + ADMIN_VIEWS.css + FEEDBACK.css + GUIDE.css + BRAND.css + PALETTE.css + GLOBE.css + HR.css + PRINTS.css + VOUCHERS.css + LANGS3.css + PRINT_LATER.css + LANDING_PRINTS.css + BLOCK.css + PRINTS2.css + PRINT_TIMES.css + PIXEL.css + COUNTDOWN.css + AUTOCAP.css + COUNTED.css };
+// French, the site's ninth language (2026-12-31, EU edition only), is content, not motion, as the languages before it. The landing loads none of its words unless the visitor
+// reads French: they are a lazy chunk of their own (src/landing/copy/fr.json, fr-*.js 8,671 B), and the French legal texts land in the legal pages' entry (src/legal/main.tsx,
+// also named main-*.js and so counted here, +26,454 B), which the landing never loads. What every visitor of the landing does load: the chunk shared with the header
+// (BrandLogo-*.js: the legal labels and the checkout wording, +597 B), the shared copy chunk (copy.*.js, +103 B), the landing's own entry (+69 B) and the language table
+// (lang-*.js, +12 B). The rest is the tools': the AI-material sentences (aiMaterial-*.js, +221 B), the print words (prints-*.js, +519 B) and the shared chunk of /try and /order
+// (checkout-*.js, +326 B). FRENCH is this script's own sum on the tree with French minus on its parent (e284b79): JavaScript +36,979 B, CSS +0 B. The page stands at +7,938 B, as
+// before it. Re-measure it when those texts change: build both trees, run this script on each, take the difference.
+const FRENCH = { js: 36979, css: 0 };
+const BASE = { js: MOTIONLESS.js + INTEGRATION.js + TOOLS.js + PHONE.js + COUNTER.js + LEGAL_TEXT.js + ADMIN_VIEWS.js + FEEDBACK.js + GUIDE.js + BRAND.js + PALETTE.js + GLOBE.js + HR.js + PRINTS.js + VOUCHERS.js + LANGS3.js + PRINT_LATER.js + LANDING_PRINTS.js + BLOCK.js + PRINTS2.js + PRINT_TIMES.js + PIXEL.js + LEAD.js + COUNTDOWN.js + AUTOCAP.js + COUNTED.js + FRENCH.js, css: MOTIONLESS.css + INTEGRATION.css + TOOLS.css + PHONE.css + COUNTER.css + ADMIN_VIEWS.css + FEEDBACK.css + GUIDE.css + BRAND.css + PALETTE.css + GLOBE.css + HR.css + PRINTS.css + VOUCHERS.css + LANGS3.css + PRINT_LATER.css + LANDING_PRINTS.css + BLOCK.css + PRINTS2.css + PRINT_TIMES.css + PIXEL.css + COUNTDOWN.css + AUTOCAP.css + COUNTED.css + FRENCH.css };
 const BUDGET = { js: 6000, css: 7000 };
 const HARD = { js: 8000, css: 7500 };
 const OTHER_PAGES = /^(try|order|admin|gift|terms|privacy|imprint|withdrawal)(-|\.)/;

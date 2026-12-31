@@ -13,6 +13,7 @@ import hr from '../../src/landing/copy/hr.json';
 import fi from '../../src/landing/copy/fi.json';
 import et from '../../src/landing/copy/et.json';
 import lv from '../../src/landing/copy/lv.json';
+import fr from '../../src/landing/copy/fr.json';
 import { GALLERY } from '../../src/landing/assets.data';
 import { TILE_STYLE } from '../../src/landing/tileStyle';
 import { landingPrices } from '../../src/landing/priceText';
@@ -91,9 +92,9 @@ export async function run(): Promise<R> {
 
   check('the black price class is named by its one style from the registry (the row of the landing and the terms)', styleName(classStyle('black')).length > 0 && STYLES[classStyle('black')].price_class === 'black', classStyle('black'));
   // the new landing (src/landing/copy/<lang>.json, merged with the registry): its pricing rows take the list of art styles and the number of eyes from the run-time tokens
-  const LANDING = { en, de, lt, hu, hr, fi, et, lv };
-  check('the landing checks below run for every language of the site (eight since 2026-11-13)', LANGS.length === 8 && LANGS.every((l) => l in LANDING) && Object.keys(LANDING).length === LANGS.length, LANGS.join());
-  for (const lang of ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const) {
+  const LANDING = { en, de, lt, hu, hr, fi, et, lv, fr };
+  check('the landing checks below run for every language of the site (eight since 2026-11-13, nine with French since 2026-12-31)', LANGS.length === 9 && LANGS.every((l) => l in LANDING) && Object.keys(LANDING).length === LANGS.length, LANGS.join());
+  for (const lang of ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const) {
     const p = LANDING[lang].pricing;
     check(`landing pricing (${lang}): the art row's note is the token {styles}, the several-eyes row holds {max}, the soon sentence exists, no written list and no old class label`,
       p.rows.art.b.startsWith('{styles}') && p.rows.more.b.includes('{max}') && p.severalSoon.length > 20
@@ -129,9 +130,9 @@ export async function run(): Promise<R> {
 
   // WP18: published by the cutover: every language gives one block and a sentence that ends with it
   check('the AI-made material sentence is written in every language (four at WP18, Croatian since 2026-10-28, Finnish, Estonian and Latvian since 2026-11-13: eight) and PUBLISHED by the cutover (WP18): one block and the sentence for the end of a line, in every language',
-    Object.keys(AI_MATERIAL).sort().join() === [...LANGS].sort().join() && new Set(Object.values(AI_MATERIAL)).size === 8 && ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'].every((l) => typeof (AI_MATERIAL as Record<string, string>)[l] === 'string' && (AI_MATERIAL as Record<string, string>)[l].length > 150
+    Object.keys(AI_MATERIAL).sort().join() === [...LANGS].sort().join() && new Set(Object.values(AI_MATERIAL)).size === 9 && ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'].every((l) => typeof (AI_MATERIAL as Record<string, string>)[l] === 'string' && (AI_MATERIAL as Record<string, string>)[l].length > 150
       && aiBlocks(l as 'en').length === 1 && aiBlocks(l as 'en')[0] === (AI_MATERIAL as Record<string, string>)[l] && aiSentence(l as 'en') === ` ${(AI_MATERIAL as Record<string, string>)[l]}`)
     && AI_MATERIAL_PUBLISHED === true && !DASH.test(JSON.stringify(AI_MATERIAL)), '');
-  check('one LEGAL_UPDATED moved with this work (2026-12-25, the camera, the price on screen and the voucher button among the counted steps in the privacy policy; 2026-12-02, the e-mail before the result on the Lithuanian page in the privacy policy; 2026-11-26, the privacy policy says the free previews are kept up to 30 days, the owner\'s decision; 2026-11-25, the privacy policy says the site uses the Meta pixel and reports payments to Meta, the owner\'s decision; 2026-11-24, the list of prints and prices in the terms: the acrylic block joins it, the canvas has a new price; it was 2026-11-21 when a print came to be ordered from the order page after the artwork is delivered: the print paragraphs of the terms, the withdrawal page and the privacy policy, 2026-11-13 for the Finnish, Estonian and Latvian texts of the EU edition, 2026-11-11 for the privacy paragraph of the daily ceiling of free previews, 2026-10-28 for the Croatian texts of the EU edition, 2026-10-20 for the privacy paragraphs of the anonymous counter, 2026-10-06 at WP18, the AI-made material sentence, and 2026-10-05 at WP12)', LEGAL_UPDATED === '2026-12-25', LEGAL_UPDATED);
+  check('one LEGAL_UPDATED moved with this work (2026-12-31, the French texts of the EU edition, French among the contract languages; 2026-12-25, the camera, the price on screen and the voucher button among the counted steps in the privacy policy; 2026-12-02, the e-mail before the result on the Lithuanian page in the privacy policy; 2026-11-26, the privacy policy says the free previews are kept up to 30 days, the owner\'s decision; 2026-11-25, the privacy policy says the site uses the Meta pixel and reports payments to Meta, the owner\'s decision; 2026-11-24, the list of prints and prices in the terms: the acrylic block joins it, the canvas has a new price; it was 2026-11-21 when a print came to be ordered from the order page after the artwork is delivered: the print paragraphs of the terms, the withdrawal page and the privacy policy, 2026-11-13 for the Finnish, Estonian and Latvian texts of the EU edition, 2026-11-11 for the privacy paragraph of the daily ceiling of free previews, 2026-10-28 for the Croatian texts of the EU edition, 2026-10-20 for the privacy paragraphs of the anonymous counter, 2026-10-06 at WP18, the AI-made material sentence, and 2026-10-05 at WP12)', LEGAL_UPDATED === '2026-12-31', LEGAL_UPDATED);
   return out;
 }

@@ -79,7 +79,7 @@ A = mod("analyze")
 H.MODS.update({"analyze": A, "enhance": mod("enhance")})
 srv = H.start_api()
 BASE = f"http://127.0.0.1:{srv.server_address[1]}"
-LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv")       # Croatian since 2026-10-28; Finnish, Estonian and Latvian since 2026-11-13
+LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv", "fr")       # Croatian since 2026-10-28; Finnish, Estonian and Latvian since 2026-11-13; French since 2026-12-31 (nine: where a line below says eight, it is nine)
 PUBLIC = os.path.join(REPO, "public", "assets")
 
 # the model must never be asked: the vision answer is a stub, any other model call raises (counted)
@@ -136,10 +136,10 @@ check("the words do not depend on the language of the request: all eight answers
       all(qs[l]["words"] == qs["en"]["words"] for l in LANGS) and all(qs[l]["verdict"] == qs["en"]["verdict"] for l in LANGS))
 msgs = [qs["en"]["words"][l]["message"] for l in LANGS]
 check("the eight messages are eight different sentences, and each is the sentence of that language's text table (German, Lithuanian, Hungarian, Croatian, Finnish, Estonian, Latvian) or the English one that is inline",
-      len(set(msgs)) == 8 and qs["en"]["words"]["de"]["message"] == A.TEXT_DE[qs["en"]["verdict"]] and qs["en"]["words"]["lt"]["message"] == A.TEXT_LT[qs["en"]["verdict"]]
+      len(set(msgs)) == 9 and qs["en"]["words"]["de"]["message"] == A.TEXT_DE[qs["en"]["verdict"]] and qs["en"]["words"]["lt"]["message"] == A.TEXT_LT[qs["en"]["verdict"]]
       and qs["en"]["words"]["hu"]["message"] == A.TEXT_HU[qs["en"]["verdict"]] and qs["en"]["words"]["hr"]["message"] == A.TEXT_HR[qs["en"]["verdict"]]
       and qs["en"]["words"]["fi"]["message"] == A.TEXT_FI[qs["en"]["verdict"]] and qs["en"]["words"]["et"]["message"] == A.TEXT_ET[qs["en"]["verdict"]]
-      and qs["en"]["words"]["lv"]["message"] == A.TEXT_LV[qs["en"]["verdict"]], msgs)
+      and qs["en"]["words"]["lv"]["message"] == A.TEXT_LV[qs["en"]["verdict"]] and qs["en"]["words"]["fr"]["message"] == A.TEXT_FR[qs["en"]["verdict"]], msgs)
 # a small iris and a reflection on the pupil: tips with numbers and words in every language
 small = {lang: analyze(lang, box=[380, 380, 640, 640], pupil=[470, 470, 550, 550], glare=[[500, 500, 520, 520]], sharp="soft", occl=40) for lang in LANGS}
 sq = {lang: small[lang][1]["quality"] for lang in LANGS if small[lang][0] == 200 and small[lang][1].get("ok")}
@@ -152,12 +152,12 @@ check("no sentence of any language has an unfilled {placeholder} or an empty tex
 # 2026-11-13 (Finnish, Estonian and Latvian): the tips of each language are that language's own sentences (the checks above count them and compare the request's own
 # with its entry; this one reads them against the tables), the lamp note is asked for (no check above ever saw one: the sample eye has no cast), and the three new
 # tables are twins of the Croatian one, key for key
-TABLES = {"de": A.TEXT_DE, "lt": A.TEXT_LT, "hu": A.TEXT_HU, "hr": A.TEXT_HR, "fi": A.TEXT_FI, "et": A.TEXT_ET, "lv": A.TEXT_LV}
+TABLES = {"de": A.TEXT_DE, "lt": A.TEXT_LT, "hu": A.TEXT_HU, "hr": A.TEXT_HR, "fi": A.TEXT_FI, "et": A.TEXT_ET, "lv": A.TEXT_LV, "fr": A.TEXT_FR}
 OF_TABLE = lambda table, t: any(re.fullmatch(re.sub(r"\\\{[a-z_]+\\\}", r"\\d+", re.escape(v)), t) for v in table.values())      # a {placeholder} stands for a number
 tip_sets = [tuple(sq["en"]["words"][l]["tips"]) for l in LANGS] if set(sq) == set(LANGS) else []
 check("the tips of that shot are eight different lists, and every tip of a language with a text table is a sentence of that table (its {px} and {good} filled in with numbers): none is left in English",
-      len(set(tip_sets)) == 8 and all(OF_TABLE(TABLES[l], t) for l in TABLES for t in sq["en"]["words"][l]["tips"])
-      and not any(t in sq["en"]["words"]["en"]["tips"] for l in TABLES for t in sq["en"]["words"][l]["tips"]), {l: sq.get("en", {}).get("words", {}).get(l, {}).get("tips") for l in ("fi", "et", "lv")})
+      len(set(tip_sets)) == 9 and all(OF_TABLE(TABLES[l], t) for l in TABLES for t in sq["en"]["words"][l]["tips"])
+      and not any(t in sq["en"]["words"]["en"]["tips"] for l in TABLES for t in sq["en"]["words"][l]["tips"]), {l: sq.get("en", {}).get("words", {}).get(l, {}).get("tips") for l in ("fi", "et", "lv", "fr")})
 _tint = L.sclera_tint
 L.sclera_tint = lambda im_, cx_, cy_, r_: {"L": 70.0, "a": 4.0, "b": A.LAMP_WARM_B + 10.0, "n": 5000}      # the white of the eye under a warm lamp
 try:
@@ -169,15 +169,15 @@ check("under a warm lamp every language has its lamp note: the request's own is 
       "eight whatever the request's language, and the eight are eight different sentences",
       all(c == 200 for c, _ in warm.values()) and lamps["en"] == A.LAMP_MESSAGE and all(lamps[l] == TABLES[l]["lamp"] for l in TABLES)
       and all(((warm[q][1].get("quality") or {}).get("words") or {}).get(l, {}).get("lamp_message") == lamps[l] for q in LANGS for l in LANGS)
-      and len(set(lamps.values())) == 8 and all(lamps.values()), lamps)
+      and len(set(lamps.values())) == 9 and all(lamps.values()), lamps)
 PLACE = lambda t: sorted(re.findall(r"\{[a-z_]*\}", t))
 check("the Finnish, Estonian and Latvian tables are twins of the Croatian one (and so of the German one): exactly its keys, every text filled, the same {placeholders} key for key, "
       "no en or em dash, and no sentence of one of them is the sentence of another language's table",
-      all(set(TABLES[l]) == set(A.TEXT_HR) == set(A.TEXT_DE) for l in ("fi", "et", "lv"))
+      all(set(TABLES[l]) == set(A.TEXT_HR) == set(A.TEXT_DE) for l in ("fi", "et", "lv", "fr"))
       and all(isinstance(TABLES[l][k], str) and TABLES[l][k].strip() and PLACE(TABLES[l][k]) == PLACE(A.TEXT_HR[k]) == PLACE(A.TEXT_DE[k]) and not re.search("[" + chr(0x2013) + chr(0x2014) + "]", TABLES[l][k])
-              for l in ("fi", "et", "lv") for k in A.TEXT_HR)
+              for l in ("fi", "et", "lv", "fr") for k in A.TEXT_HR)
       and all(len({TABLES[l][k] for l in TABLES}) == len(TABLES) for k in A.TEXT_HR),
-      [(l, k) for l in ("fi", "et", "lv") for k in A.TEXT_HR if k not in TABLES[l] or PLACE(TABLES[l][k]) != PLACE(A.TEXT_HR[k])] or [k for k in A.TEXT_HR if len({TABLES[l].get(k) for l in TABLES}) != len(TABLES)])
+      [(l, k) for l in ("fi", "et", "lv", "fr") for k in A.TEXT_HR if k not in TABLES[l] or PLACE(TABLES[l][k]) != PLACE(A.TEXT_HR[k])] or [k for k in A.TEXT_HR if len({TABLES[l].get(k) for l in TABLES}) != len(TABLES)])
 check("the model was never asked (the vision answer is a stub, any other call raises)", not MODEL_CALLS, MODEL_CALLS)
 
 # ============================================================================================ 2. redisplay
@@ -219,7 +219,7 @@ expired = P.seal(CLEAN_RAW, ttl=-10)
 refused = {}
 for label, sealed in (("a compose copy", compose_copy), ("a changed seal", flipped), ("a seal of something that is no picture", other), ("an expired seal", expired), ("a plain picture", base64.b64encode(CLEAN_RAW).decode()),
                       ("an empty string", ""), ("a number", 5), ("nothing", None)):
-    for lang in ("de", "lt", "fi", "et", "lv"):      # Finnish, Estonian and Latvian since 2026-11-13
+    for lang in ("de", "lt", "fi", "et", "lv", "fr"):      # Finnish, Estonian and Latvian since 2026-11-13
         c, r = post("/api/enhance", {"redisplay": True, "sealed": sealed, "lang": lang, "pad": 1.12})
         refused[(label, lang)] = (c, r.get("ok"), r.get("error") or r.get("message") or "", "image" in r)
 check("a compose copy, a changed or expired seal, a seal of something that is not a picture, a plain picture, an empty string, a number and no seal at all are all refused (4xx, no image), none answered",
@@ -229,9 +229,9 @@ check("the refusals are written in the page's language: the German and the Lithu
       and refused[("an expired seal", "lt")][2] == P.REFUSALS["lt"][0], {k: v[2] for k, v in refused.items() if k[0] in ("a changed seal", "an expired seal")})
 check("... and in Finnish, Estonian and Latvian (2026-11-13): an expired seal says it is too old and a changed one that it could not be read, in that language's own two sentences, "
       "and the refusals of all eight languages are sixteen different sentences",
-      all(refused[("an expired seal", l)][2] == P.REFUSALS[l][0] and refused[("a changed seal", l)][2] == P.REFUSALS[l][1] for l in ("fi", "et", "lv"))
-      and set(P.REFUSALS) == set(LANGS) and len({P.REFUSALS[l][i] for l in LANGS for i in (0, 1)}) == 16 and all(P.REFUSALS[l][0] and P.REFUSALS[l][1] for l in LANGS),
-      {k: v[2] for k, v in refused.items() if k[1] in ("fi", "et", "lv") and k[0] in ("a changed seal", "an expired seal")})
+      all(refused[("an expired seal", l)][2] == P.REFUSALS[l][0] and refused[("a changed seal", l)][2] == P.REFUSALS[l][1] for l in ("fi", "et", "lv", "fr"))
+      and set(P.REFUSALS) == set(LANGS) and len({P.REFUSALS[l][i] for l in LANGS for i in (0, 1)}) == 18 and all(P.REFUSALS[l][0] and P.REFUSALS[l][1] for l in LANGS),
+      {k: v[2] for k, v in refused.items() if k[1] in ("fi", "et", "lv", "fr") and k[0] in ("a changed seal", "an expired seal")})
 c_t, r_t = post("/api/enhance", {"crop": base64.b64encode(CROP_RAW).decode(), "mode": "artistic", "pad": 1.12})
 c_s, r_s = post("/api/enhance", {"sample": True, "image": base64.b64encode(CLEAN_RAW).decode(), "lang": "de"})
 check("the other two routes are as they were: a restoration without a ticket is still a 403, and the sample route still answers the shipped sample (its display copy in the request's language)",
@@ -246,16 +246,16 @@ check("the words on the iris are the site's address alone, the same in all eight
 check("the badge while ordering is closed (soon) says the preview is free and that ordering opens soon, in each language, and offers nothing to unlock or buy",
       all(L.watermark_badge(l, soon=True) == L.WATERMARK_SOON[l] for l in LANGS)
       and all(w in L.WATERMARK_SOON[l] for l, w in (("en", "FREE"), ("de", "KOSTENLOSE"), ("lt", "NEMOKAMA"), ("hu", "INGYENES"), ("hr", "BESPLATNI"),
-                                                     ("fi", "ILMAINEN"), ("et", "TASUTA"), ("lv", "BEZMAKSAS")))
-      and set(L.WATERMARK_SOON) == set(L.WATERMARK_TEXT) == set(LANGS) and len(set(L.WATERMARK_SOON.values())) == 8
+                                                     ("fi", "ILMAINEN"), ("et", "TASUTA"), ("lv", "BEZMAKSAS"), ("fr", "GRATUIT")))
+      and set(L.WATERMARK_SOON) == set(L.WATERMARK_TEXT) == set(LANGS) and len(set(L.WATERMARK_SOON.values())) == 9
       # the open badges' calls to order: the Finnish "TILAA" and the Estonian "TELLI" as whole words (the closed badges say TILAAMINEN and TELLIMINE, "ordering")
-      and not any(re.search(r"UNLOCK|KAUFEN|UŽSAKYKITE|RENDELD|NARUČITE|\bTILAA\b|\bTELLI\b|PASŪTIET", L.WATERMARK_SOON[l]) for l in LANGS), L.WATERMARK_SOON)
+      and not any(re.search(r"UNLOCK|KAUFEN|UŽSAKYKITE|RENDELD|NARUČITE|\bTILAA\b|\bTELLI\b|PASŪTIET|COMMANDEZ", L.WATERMARK_SOON[l]) for l in LANGS), L.WATERMARK_SOON)
 check("with ordering open the badge is the one of before in every language (its call to order the full size)",
       all(L.watermark_badge(l, soon=False) == L.WATERMARK_TEXT[l][1] for l in LANGS) and L.watermark_badge("en") == "WATERMARKED PREVIEW  ·  UNLOCK FULL SIZE"
       # 2026-11-13: each open badge carries its language's call (the words the closed badge must not have), and the eight badges are eight different texts
       and all(re.search(w, L.WATERMARK_TEXT[l][1]) for l, w in (("en", "UNLOCK"), ("de", "KAUFEN"), ("lt", "UŽSAKYKITE"), ("hu", "RENDELD"), ("hr", "NARUČITE"),
-                                                                ("fi", r"\bTILAA\b"), ("et", r"\bTELLI\b"), ("lv", "PASŪTIET")))
-      and len({L.WATERMARK_TEXT[l][1] for l in LANGS}) == 8, {l: L.WATERMARK_TEXT[l][1] for l in LANGS})
+                                                                ("fi", r"\bTILAA\b"), ("et", r"\bTELLI\b"), ("lv", "PASŪTIET"), ("fr", "COMMANDEZ")))
+      and len({L.WATERMARK_TEXT[l][1] for l in LANGS}) == 9, {l: L.WATERMARK_TEXT[l][1] for l in LANGS})
 from PIL import ImageDraw  # noqa: E402
 import numpy as np  # noqa: E402
 wide = {}
@@ -362,7 +362,7 @@ check("... an accepted photo is unchanged: its work ticket, no soft_ticket, no s
 CAMERA_FIRST = {"en": "Use the back camera, not the front (selfie) one.", "de": "Nutzen Sie die Rückkamera, nicht die Frontkamera (Selfie).",
                 "lt": "Naudokite galinę kamerą, ne priekinę (asmenukių).", "hu": "A hátsó kamerát használd, ne az elülsőt (szelfi).",
                 "hr": "Koristite stražnju kameru, ne prednju (selfie).", "fi": "Käytä takakameraa, älä etukameraa (selfie).",
-                "et": "Kasuta tagakaamerat, mitte esikaamerat (selfie).", "lv": "Izmantojiet aizmugurējo kameru, nevis priekšējo (selfiju)."}
+                "et": "Kasuta tagakaamerat, mitte esikaamerat (selfie).", "lv": "Izmantojiet aizmugurējo kameru, nevis priekšējo (selfiju).", "fr": "Utilisez la caméra arrière, pas la caméra avant (selfie)."}
 soft_tips = {l: [t for t in sq[SOFT_RAD]["words"][l]["tips"] if t.startswith(CAMERA_FIRST[l])] for l in LANGS}
 check("the blur refusal and the soft tip start with the back camera sentence in all eight languages (the English inline, the seven tables)",
       A.BLOCK_MESSAGE.startswith(CAMERA_FIRST["en"] + " ") and all(TABLES[l]["too_blurry"].startswith(CAMERA_FIRST[l] + " ") and TABLES[l]["soft"].startswith(CAMERA_FIRST[l] + " ") for l in TABLES)

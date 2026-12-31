@@ -14,6 +14,7 @@ import { hr } from './imprint.hr';
 import { fi } from './imprint.fi';
 import { et } from './imprint.et';
 import { lv } from './imprint.lv';
+import { fr } from './imprint.fr';
 
 const rows = (lang: 'en' | 'de'): Array<[string, string]> => {
   const de = lang === 'de';
@@ -106,7 +107,7 @@ const de: LegalDoc = {
   ],
 };
 
-export const IMPRINT: LegalDocs = { en, de, lt, hu, hr, fi, et, lv };
+export const IMPRINT: LegalDocs = { en, de, lt, hu, hr, fi, et, lv, fr };
 
 // ------------------------------------------------------------------------------------------ the Australian edition
 const gst = (lang: 'en' | 'de'): [string, string] => (lang === 'de'

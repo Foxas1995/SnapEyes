@@ -36,7 +36,9 @@ const only = opt('--only') ? new Set(opt('--only').split(',')) : null;
 const shots = opt('--shots') ? resolve(opt('--shots')) : null;
 const PYTHON = process.env.PYTHON || 'python';
 
-const COPY = Object.fromEntries(['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'].map((l) => [l, JSON.parse(readFileSync(join(ROOT, `src/landing/copy/${l}.json`), 'utf8'))]));
+// the page's text is read with every space made plain, so the copy it is compared with is too (French has no-break spaces before : and ?, 2026-12-31)
+const flat = (s) => s.split(/\s+/).join(' ').trim();
+const COPY = Object.fromEntries(['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'].map((l) => [l, JSON.parse(readFileSync(join(ROOT, `src/landing/copy/${l}.json`), 'utf8'))]));
 const registry = loadRegistry(ROOT);
 const styles = registry.styles;
 const oneStyle = firstLiveOneEyeStyle(ROOT);
@@ -267,10 +269,10 @@ for (const state of STATES) {
         ok(read.buyable(TILE_STYLE.radiance.id, 1) || !artNote.includes('Radiance'), `${where} art row`, `names Radiance, a style that cannot be bought: "${artNote}"`);
         ok(read.eyes.has(2) || !/Collision|Kiss|Infinity/.test(twoNote), `${where} two eyes row`, `names a pair that cannot be bought: "${twoNote}"`);
         // the closed price list says "soon" once, in the notice above it: no row names a style or says that something opens soon
-        if (!read.open) ok(!artNote && !twoNote && !rows.slice(1).some((r) => r.note.includes(c.styles.moreSoon) || r.note.includes(c.pricing.severalSoon)), where, `the closed price list names a style or says soon in a row: "${artNote}" / "${twoNote}" / "${rows[4].note}"`);
+        if (!read.open) ok(!artNote && !twoNote && !rows.slice(1).some((r) => r.note.includes(flat(c.styles.moreSoon)) || r.note.includes(flat(c.pricing.severalSoon))), where, `the closed price list names a style or says soon in a row: "${artNote}" / "${twoNote}" / "${rows[4].note}"`);
       }
-      ok(g.notice === (read.open ? c.pricing.noticeOpen : c.pricing.notice), where, `the pricing notice says "${g.notice}"`);
-      ok(g.body.includes(read.open ? c.bar.open : c.bar.soon) && !g.body.includes(read.open ? c.bar.soon : c.bar.open), where, `the bar does not say ${read.open ? 'the open' : 'the soon'} sentence`);
+      ok(g.notice === flat(read.open ? c.pricing.noticeOpen : c.pricing.notice), where, `the pricing notice says "${g.notice}"`);
+      ok(g.body.includes(flat(read.open ? c.bar.open : c.bar.soon)) && !g.body.includes(flat(read.open ? c.bar.soon : c.bar.open)), where, `the bar does not say ${read.open ? 'the open' : 'the soon'} sentence`);
       const heroWant = read.open && [...read.live].some(([, set]) => set.has(1));
       ok(!!g.hero && g.hero.visible === heroWant, where, `the hero's price line is ${g.hero?.visible ? 'shown' : 'held back'} ("${g.hero?.text}"), expected ${heroWant ? 'shown' : 'held back'}`);
       const countInFaq = read.open && read.max >= 2;

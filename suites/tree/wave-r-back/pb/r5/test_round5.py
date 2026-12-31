@@ -226,21 +226,30 @@ LV = {2026: "01-01 04-03 04-05 04-06 05-01 05-04 05-24 06-23 06-24 11-18 12-24 1
 NEW_1113 = {2026: "02-24 05-04 05-24 06-19 06-23 12-06 12-31", 2027: "02-24 05-04 05-16 06-23 06-25 12-06 12-31", 2028: "02-24 05-04 06-04 06-23 11-20 12-06 12-31"}
 FI_SAT = {2026: "06-20 10-31", 2027: "06-26 11-06", 2028: "06-24 11-04"}          # Midsummer's Day, All Saints' Day: Saturdays, in no table
 LV_SUN = {2026: "05-10", 2027: "05-09", 2028: "05-14"}                            # Mother's Day: a Sunday, in no table
+# 2026-12-31 (French, the EU edition): withdraw.holidays() also counts France's public holidays (Code du travail, art. L3133-1), typed by hand the same way: 1 Jan,
+# Easter Monday, 1 May, 8 May, Ascension Day, Whit Monday, 14 Jul, 15 Aug, 1 Nov, 11 Nov, 25 Dec. Against the table of before exactly three days a year are new (FR_NEW).
+FR = {2026: "01-01 04-06 05-01 05-08 05-14 05-25 07-14 08-15 11-01 11-11 12-25",
+      2027: "01-01 03-29 05-01 05-06 05-08 05-17 07-14 08-15 11-01 11-11 12-25",
+      2028: "01-01 04-17 05-01 05-08 05-25 06-05 07-14 08-15 11-01 11-11 12-25"}
+FR_NEW = "05-08 07-14 11-11"
 want_ltde = {y: sorted({f"{y}-{md}" for md in (LT[y] + " " + DE[y]).split()}) for y in LT}
 want_ltdehu = {y: sorted({f"{y}-{md}" for md in (LT[y] + " " + DE[y] + " " + HU[y]).split()}) for y in LT}
 want_five = {y: sorted({f"{y}-{md}" for md in (LT[y] + " " + DE[y] + " " + HU[y] + " " + HR[y]).split()}) for y in LT}
-want = {y: sorted({f"{y}-{md}" for md in (LT[y] + " " + DE[y] + " " + HU[y] + " " + HR[y] + " " + FI[y] + " " + ET[y] + " " + LV[y]).split()}) for y in LT}
+want_eight = {y: sorted({f"{y}-{md}" for md in (LT[y] + " " + DE[y] + " " + HU[y] + " " + HR[y] + " " + FI[y] + " " + ET[y] + " " + LV[y]).split()}) for y in LT}
+want = {y: sorted(set(want_eight[y]) | {f"{y}-{md}" for md in FR[y].split()}) for y in LT}
+fr_new_ok = all(sorted(set(want[y]) - set(want_eight[y])) == sorted(f"{y}-{md}" for md in FR_NEW.split()) for y in LT)
 hu_new_ok = all(sorted(set(want_ltdehu[y]) - set(want_ltde[y])) == sorted(f"{y}-{md}" for md in HU_NEW.split()) for y in LT)
 hr_new_ok = all(sorted(set(want_five[y]) - set(want_ltdehu[y])) == sorted(f"{y}-{md}" for md in HR_NEW[y].split()) for y in LT)
-new_1113_ok = all(sorted(set(want[y]) - set(want_five[y])) == sorted(f"{y}-{md}" for md in NEW_1113[y].split()) for y in LT)
+new_1113_ok = all(sorted(set(want_eight[y]) - set(want_five[y])) == sorted(f"{y}-{md}" for md in NEW_1113[y].split()) for y in LT)
 off_table_ok = (all(day(f"{y}-{md}").weekday() == 5 and not W.working_day(day(f"{y}-{md}")) for y in LT for md in FI_SAT[y].split())
                 and all(day(f"{y}-{md}").weekday() == 6 and not W.working_day(day(f"{y}-{md}")) for y in LT for md in LV_SUN[y].split()))
 got = {y: sorted(d.isoformat() for d in W.holidays(y)) for y in LT}
 check("P1 the holidays of 2026 to 2028 are exactly Lithuania's and Germany's national ones" " - 0930: plus Hungary's 15 Mar, 20 Aug and 23 Oct (30efee7)"
       " - 1028: plus Croatia's 6 Jan, 30 May, Corpus Christi, 22 Jun, 5 Aug and 18 Nov"
-      " - 1113: plus Finland's, Estonia's and Latvia's (24 Feb, 4 May, Pentecost, Midsummer's Eve, 23 Jun, 6 Dec, 31 Dec, and Mon 20 Nov 2028 for Sat 18 Nov)",
-      got == want and hu_new_ok and hr_new_ok and new_1113_ok and off_table_ok,
-      ({y: (sorted(set(got[y]) ^ set(want[y]))) for y in LT}, "hu_new_ok", hu_new_ok, "hr_new_ok", hr_new_ok, "new_1113_ok", new_1113_ok, "off_table_ok", off_table_ok))
+      " - 1113: plus Finland's, Estonia's and Latvia's (24 Feb, 4 May, Pentecost, Midsummer's Eve, 23 Jun, 6 Dec, 31 Dec, and Mon 20 Nov 2028 for Sat 18 Nov)"
+      " - 1231: plus France's 8 May, 14 Jul and 11 Nov",
+      fr_new_ok and got == want and hu_new_ok and hr_new_ok and new_1113_ok and off_table_ok,
+      ({y: (sorted(set(got[y]) ^ set(want[y]))) for y in LT}, "fr_new_ok", fr_new_ok, "hu_new_ok", hu_new_ok, "hr_new_ok", hr_new_ok, "new_1113_ok", new_1113_ok, "off_table_ok", off_table_ok))
 # 2026-11-13: the two rules that are neither a fixed date nor an Easter offset, over ten years, typed by hand from the calendar (2026 to 2028 are in P1 too):
 # Finland's Midsummer's Eve, and Latvia's Monday off after a 4 May or an 18 November that falls on a Saturday or a Sunday (in no other year is there one).
 FI_EVE = {2026: "06-19", 2027: "06-25", 2028: "06-23", 2029: "06-22", 2030: "06-21", 2031: "06-20", 2032: "06-25", 2033: "06-24", 2034: "06-23", 2035: "06-22"}

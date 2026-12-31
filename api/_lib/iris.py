@@ -5,7 +5,7 @@ import os, io, json, base64, time, math, re, uuid, hmac, hashlib, secrets, threa
 import numpy as np
 import requests
 from PIL import Image, ImageFilter, ImageDraw, ImageFont, ImageOps
-from . import iris_lt, iris_hu, iris_hr, iris_fi, iris_et, iris_lv
+from . import iris_lt, iris_hu, iris_hr, iris_fi, iris_et, iris_lv, iris_fr
 from . import catalogue
 from . import duration
 from . import counter as _counter     # light (re, hmac, threading only): the request's campaign code and classes (run() puts them in ctx())
@@ -236,7 +236,7 @@ def ctx():
     the country, the page's language and price market; no user agent, no address). Set by run(); None outside a request or when it could not be read."""
     return getattr(_LOCAL, "ctx", None)
 
-PAGE_LANGS =("de", "lt", "hu", "hr", "fi", "et", "lv")   # the languages besides English that the customer sentences of run() and the preview
+PAGE_LANGS =("de", "lt", "hu", "hr", "fi", "et", "lv", "fr")   # the languages besides English that the customer sentences of run() and the preview
                                  # watermark (WATERMARK_TEXT) come in: api/_lib/pay.py LANGS without "en"
 
 def page_lang():
@@ -361,6 +361,8 @@ RUN_ERRORS = {
     "fi": iris_fi.ERRORS_FI,
     "et": iris_et.ERRORS_ET,
     "lv": iris_lv.ERRORS_LV,
+    "fr": iris_fr.ERRORS_FR,
+    "fr": iris_fr.ERRORS_FR,
 }
 
 def _say(lang, key, english):
@@ -5473,6 +5475,8 @@ WATERMARK_TEXT = {
     "fi": iris_fi.WATERMARK_TEXT_FI,
     "et": iris_et.WATERMARK_TEXT_ET,
     "lv": iris_lv.WATERMARK_TEXT_LV,
+    "fr": iris_fr.WATERMARK_TEXT_FR,
+    "fr": iris_fr.WATERMARK_TEXT_FR,
 }
 # The badge while this deployment takes no orders (the owner, 2026-10-20: "UNLOCK FULL SIZE" promised what the site cannot do yet).
 # api/compose.py asks the rule the page is told (GET /api/checkout open: pay.ordering_open() and store.configured()) and passes
@@ -5487,6 +5491,8 @@ WATERMARK_SOON = {
     "fi": iris_fi.WATERMARK_SOON_FI,
     "et": iris_et.WATERMARK_SOON_ET,
     "lv": iris_lv.WATERMARK_SOON_LV,
+    "fr": iris_fr.WATERMARK_SOON_FR,
+    "fr": iris_fr.WATERMARK_SOON_FR,
 }
 
 

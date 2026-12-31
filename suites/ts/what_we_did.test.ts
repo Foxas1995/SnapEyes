@@ -41,14 +41,14 @@ export async function run(): Promise<Array<[string, boolean, string?]>> {
       !/photo|Foto|nuotrauk|fotó|fotografij|valokuv|\bkuva|fotogrāfij/i.test(text(d, 'colour')), text(d, 'colour'));
     const q = text(d, 'quality');
     check(`${l}: the quality line names the crop's ${CROP_MAX_PX} px (the page's own cut, src/try/crop.ts) and the file's 4096 px, and the file only in the conditional (ordering is not open yet)`,
-      q.includes(`${CROP_MAX_PX} px`) && q.includes('4096') && /would|würde|būtų|készülne|nastala bi|piirrettäisiin|joonistataks|tiktu veidots/.test(q), q);
+      q.replace(/\u00a0/g, ' ').includes(`${CROP_MAX_PX} px`) && q.includes('4096') && /would|würde|būtų|készülne|nastala bi|piirrettäisiin|joonistataks|tiktu veidots|serait dessiné/.test(q), q);
     const c = COPY[l].result.colourOff;
     check(`${l}: the colour note no longer says "our colour check" or "soft daylight", names the flash and a torch from the side, and says that a result one likes can stay`,
       !/colour check|Farbprüfung|spalvų patikra|színellenőrzés|provjer\p{L}* boja|soft daylight|weichem Tageslicht|švelnioje dienos|lágy nappali|meko\p{L}* dnevn/iu.test(c)
         && !/väritarkistu|värvikontroll|krāsu pārbaud|pehme\p{L}* päivänvalo|pehme\p{L}* päevavalg|maig\p{L}* dienasgaism/iu.test(c)
-        && /flash|Blitz|blykst|vaku|bljeskalic|salama|välgu|zibspuldz/i.test(c) && /torch|Taschenlampe|žibintuvėl|zseblámpa|svjetiljk|taskulamp|lukturī/i.test(c) && /carry on|weiter|tęsti|folytasd|nastavite|jatka|jätka|turpiniet/i.test(c), c);
+        && /flash|Blitz|blykst|vaku|bljeskalic|salama|välgu|zibspuldz/i.test(c) && /torch|Taschenlampe|žibintuvėl|zseblámpa|svjetiljk|taskulamp|lukturī|lampe de poche/i.test(c) && /carry on|weiter|tęsti|folytasd|nastavite|jatka|jätka|turpiniet|continuez/i.test(c), c);
     const pw = COPY[l].result.pupilWide;
-    check(`${l}: the pupil line is one short sentence that says more light helps`, /light|Licht|šviesos|fény|svjetl|lisävalo|enemmän valoa|valgust|gaism/i.test(pw) && words(pw) <= 12 && (pw.match(/[.!?]/g) ?? []).length === 1, pw);
+    check(`${l}: the pupil line is one short sentence that says more light helps`, /light|Licht|šviesos|fény|svjetl|lisävalo|enemmän valoa|valgust|gaism|lumière/i.test(pw) && words(pw) <= 12 && (pw.match(/[.!?]/g) ?? []).length === 1, pw);
     check(`${l}: the disclosure has a short title`, COPY[l].result.how.length > 3 && words(COPY[l].result.how) <= 4, COPY[l].result.how);
     const r = COPY[l].result as unknown as Record<string, unknown>;
     check(`${l}: the iris size in pixels and the drag lines are gone from the dictionary`, !('irisPx' in r) && !('drag' in r) && !('drag' in (r.reveal as Record<string, unknown>)));

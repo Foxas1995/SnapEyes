@@ -22,7 +22,7 @@ import { flowApi } from './lib/flowstub.mjs';
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const args = process.argv.slice(2);
 const dist = resolve(args.includes('--dist') ? args[args.indexOf('--dist') + 1] : join(ROOT, 'dist'));
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'];
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'];
 const problems = [];
 let n = 0;
 const fail = (c, m) => { problems.push(`${c}: ${m}`); console.log(`  FAIL ${c}: ${m}`); };
@@ -40,7 +40,7 @@ const png = (f) => { if (!existsSync(f)) return null; const b = readFileSync(f);
   for (const [f, px] of [['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) ok('icons', (png(join(dist, f)) ?? []).join('x') === `${px}x${px}`, `${f} is ${png(join(dist, f))}, expected ${px}x${px}`);
   const man = existsSync(join(dist, 'manifest.webmanifest')) ? JSON.parse(readFileSync(join(dist, 'manifest.webmanifest'), 'utf8')) : { icons: [] };
   ok('icons', man.name && man.short_name && man.start_url === '/' && man.theme_color === '#07090e' && man.background_color === '#07090e' && man.icons.every((i) => existsSync(join(dist, i.src.slice(1)))), JSON.stringify(man).slice(0, 200));
-  for (const page of ['index.html', 'try.html', 'order.html', 'admin.html', 'privacy.html', 'terms.html', 'withdrawal.html', 'imprint.html', 'lp/en.html', 'lp/de.html', 'lp/lt.html', 'lp/hu.html', 'lp/hr.html', 'lp/fi.html', 'lp/et.html', 'lp/lv.html', '404.html'].filter((p) => existsSync(join(dist, p)))) {
+  for (const page of ['index.html', 'try.html', 'order.html', 'admin.html', 'privacy.html', 'terms.html', 'withdrawal.html', 'imprint.html', 'lp/en.html', 'lp/de.html', 'lp/lt.html', 'lp/hu.html', 'lp/hr.html', 'lp/fi.html', 'lp/et.html', 'lp/lv.html', 'lp/fr.html', '404.html'].filter((p) => existsSync(join(dist, p)))) {
     const h = readFileSync(join(dist, page), 'utf8');
     const has = ['href="/favicon.ico"', 'href="/favicon-32.png"', 'rel="apple-touch-icon" href="/apple-touch-icon.png"', 'rel="manifest" href="/manifest.webmanifest"'].filter((t) => !h.includes(t));
     ok('icons', !has.length, `${page} does not link ${has.join(', ')}`);

@@ -12,6 +12,7 @@ import hr from '../../src/landing/copy/hr.json';
 import fi from '../../src/landing/copy/fi.json';
 import et from '../../src/landing/copy/et.json';
 import lv from '../../src/landing/copy/lv.json';
+import fr from '../../src/landing/copy/fr.json';
 import type { LandingCopy } from '../../src/landing/copy/types';
 import { DEFAULT_SIZE, FILE_PX, FLOOR, PERSON, SIZES, SOFA, ppi, squares, viewBoxFor } from '../../src/landing/sizeScale';
 import { MATERIALS, sceneSize } from '../../src/landing/wallScenes';
@@ -20,8 +21,8 @@ import { COPY as TRY } from '../../src/try/copy';
 import { printProducts } from '../../src/shared/prints';
 
 type Row = [string, boolean, string?];
-const COPIES = { en, de, lt, hu, hr, fi, et, lv } as unknown as Record<string, LandingCopy>;
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+const COPIES = { en, de, lt, hu, hr, fi, et, lv, fr } as unknown as Record<string, LandingCopy>;
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
 /** A no-break space reads as a space here: the copy writes "60 cm" with one so that the number and its unit never part. */
 const plain = (s: string) => s.replace(/ /g, ' ');
 

@@ -1,0 +1,669 @@
+{
+  "meta": {
+    "title": "SnapEyes\u00a0: votre véritable iris en œuvre d’art",
+    "description": "Photographiez votre œil avec votre téléphone et voyez votre iris en œuvre d’art, avec ses couleurs. Aperçu gratuit avec filigrane, puis fichier à imprimer.",
+    "shareDescription": "Photographiez votre œil avec votre téléphone et voyez votre propre iris en œuvre d’art. L’aperçu avec filigrane est gratuit.",
+    "locale": "fr_FR"
+  },
+  "facts": {
+    "px": "4096\u00a0px",
+    "square": "4096\u00a0×\u00a04096\u00a0px",
+    "printMax": "60\u00a0×\u00a060\u00a0cm",
+    "printMaxCm": "60\u00a0cm",
+    "email": "info@snapeyes.com",
+    "hours": "48"
+  },
+  "langName": "Français",
+  "switchLabel": "Langue",
+  "brandTag": "",
+  "skip": "Aller au contenu",
+  "nav": {
+    "reveal": "Avant et après",
+    "wall": "Votre mur",
+    "styles": "Styles",
+    "how": "Comment ça marche",
+    "pricing": "Tarifs",
+    "faq": "Questions",
+    "privacy": "Confidentialité",
+    "gift": "Carte cadeau"
+  },
+  "navLabels": {
+    "main": "Menu principal",
+    "footer": "Pied de page",
+    "menu": "Menu"
+  },
+  "cta": "Créer mon aperçu gratuit",
+  "ctaShort": "Aperçu gratuit",
+  "ctaNote": "",
+  "bar": {
+    "label": "Information",
+    "soon": "Les commandes ouvrent bientôt.",
+    "open": "Commencez par l’aperçu gratuit."
+  },
+  "hero": {
+    "eyebrow": "SnapEyes",
+    "title": "Votre véritable iris, transformé en œuvre d’art.",
+    "lead": "Une photo de votre œil prise avec votre téléphone, restaurée et présentée dans le style de votre choix.",
+    "micro": [
+      "Aperçu gratuit avec filigrane",
+      "En 1 à 3\u00a0minutes",
+      "Sans inscription"
+    ],
+    "fromPrice": "Fichier numérique dès {from}",
+    "computerHint": "Sur un ordinateur\u00a0? Ouvrez snapeyes.com sur votre téléphone, ou utilisez des photos déjà prises.",
+    "secondary": "Voir un vrai avant et après",
+    "globeAlt": "Une sphère d’œuvres rondes dans nos styles, réalisées à partir de notre propre œil et de photos d’exemple",
+    "globeLabel": "Nos styles sur une sphère à faire tourner",
+    "globeTry": "Essayer avec votre œil",
+    "globeClose": "Fermer",
+    "globeNote": "Notre propre œil et des photos d’exemple, pas des clients"
+  },
+  "reveal": {
+    "eyebrow": "Avant et après",
+    "title": "Photo à gauche. Iris à droite.",
+    "intro": "Les couleurs et le motif viennent de votre photo. Nous restaurons les fibres les plus fines.",
+    "hint": "Glissez pour comparer",
+    "sliderLabel": "Comparer la photo du téléphone et l’iris restauré",
+    "valueText": "photo à {n} pour cent",
+    "before": "Photo du téléphone",
+    "after": "Iris restauré",
+    "beforeWeb": "Photo",
+    "sliderLabelWeb": "Comparer la photo et l’iris restauré",
+    "eyes": [
+      {
+        "id": "gd",
+        "label": "Œil gris-vert",
+        "n": 380,
+        "photoAlt": "Photo d’exemple d’un œil gris-vert avec le reflet d’une fenêtre, moitié gauche de l’image",
+        "irisAlt": "Le même iris gris-vert restauré, sans le reflet",
+        "artAlt": "L’iris gris-vert restauré, en œuvre d’art"
+      },
+      {
+        "id": "own",
+        "label": "Notre propre œil",
+        "n": 315,
+        "note": "Photographié à la maison avec un téléphone.",
+        "photoAlt": "Photo de notre propre œil prise avec un téléphone, moitié gauche de l’image",
+        "irisAlt": "Le même iris restauré, sur fond noir",
+        "artAlt": "L’iris restauré, en œuvre d’art"
+      }
+    ],
+    "eyeGroup": "Choisir un œil d’exemple",
+    "strip": {
+      "photo": "Photo",
+      "iris": "Iris",
+      "art": "Œuvre"
+    },
+    "yourTurn": "À votre tour."
+  },
+  "wall": {
+    "eyebrow": "Votre mur",
+    "title": "Voyez votre œuvre au mur",
+    "intro": "Imprimez-la où vous voulez\u00a0: sous verre acrylique, sur métal brillant, sur toile ou en affiche.",
+    "materialsLabel": "Support",
+    "artLabel": "Œuvre",
+    "materials": {
+      "acrylic": {
+        "n": "Verre acrylique",
+        "tag": "Brillant et profond",
+        "facts": [
+          "Sous 3\u00a0mm de verre acrylique",
+          "Prêt à accrocher",
+          "Les noirs les plus profonds"
+        ]
+      },
+      "metal": {
+        "n": "Métal brillant",
+        "tag": "Net et lumineux",
+        "facts": [
+          "Une plaque de métal brillant",
+          "Prêt à accrocher",
+          "Des couleurs vives"
+        ]
+      },
+      "canvas": {
+        "n": "Toile",
+        "tag": "Douce et chaleureuse",
+        "facts": [
+          "Sur châssis en bois",
+          "Prête à accrocher",
+          "Pas besoin de cadre"
+        ]
+      },
+      "poster": {
+        "n": "Affiche",
+        "tag": "Légère et simple",
+        "facts": [
+          "Imprimée sur papier",
+          "Sans cadre",
+          "Livrée roulée"
+        ]
+      },
+      "block": {
+        "n": "Bloc acrylique",
+        "tag": "Pour étagère ou bureau",
+        "facts": [
+          "2,5\u00a0cm d’acrylique transparent",
+          "À poser sur étagère ou bureau",
+          "10 ou 20\u00a0cm"
+        ]
+      },
+      "phone": {
+        "n": "Téléphone",
+        "tag": "Sur l’écran de verrouillage",
+        "facts": [
+          "Éclairé par l’écran",
+          "Ajoutez du noir autour",
+          "Rien à imprimer"
+        ]
+      }
+    },
+    "arts": {
+      "eye": "Un œil",
+      "universe": "Universe",
+      "family": "Famille",
+      "collision": "En duo"
+    },
+    "eyesNote": "Yeux\u00a0: le nôtre et des photos d’exemple.",
+    "captions": {
+      "acrylic": "Sous verre acrylique.",
+      "metal": "Sur métal brillant.",
+      "canvas": "Sur toile.",
+      "poster": "En affiche.",
+      "block": "En bloc acrylique.",
+      "phone": "En écran de verrouillage."
+    },
+    "captionsSize": {
+      "acrylic": "Sous verre acrylique, {size}.",
+      "metal": "Sur métal brillant, {size}.",
+      "canvas": "Sur toile, {size}.",
+      "poster": "Une affiche, {size}.",
+      "block": "Un bloc acrylique, {size}."
+    },
+    "compareTitle": "Comparez les supports",
+    "compareCorner": "Support",
+    "compare": {
+      "cols": [
+        "Verre acrylique",
+        "Métal brillant",
+        "Toile",
+        "Affiche"
+      ],
+      "rows": [
+        {
+          "h": "Aspect",
+          "v": [
+            "Brillant, profond",
+            "Brillant, net",
+            "Douce, texturée",
+            "Papier"
+          ]
+        },
+        {
+          "h": "Au mur",
+          "v": [
+            "Prêt à accrocher",
+            "Prêt à accrocher",
+            "Prête à accrocher, sans cadre",
+            "Sans cadre, livrée roulée"
+          ]
+        },
+        {
+          "h": "Tailles",
+          "v": [
+            "30, 40 ou 60\u00a0cm",
+            "30, 40 ou 60\u00a0cm",
+            "40 ou 60\u00a0cm",
+            "50\u00a0cm"
+          ]
+        }
+      ],
+      "note": "Tous les tirages sont carrés."
+    }
+  },
+  "sizes": {
+    "eyebrow": "Tailles",
+    "title": "Des tirages nets jusqu’à {printMax}",
+    "intro": "Choisissez une taille\u00a0: le dessin est à l’échelle.",
+    "svgLabel": "Dessin à l’échelle de quatre tailles de tirage sur un mur, avec un canapé et une personne pour comparer",
+    "sofa": "Canapé, 220\u00a0cm",
+    "person": "Personne, 175\u00a0cm",
+    "chips": "Taille du tirage",
+    "cm": "{n}\u00a0cm",
+    "ppi": "pixels par pouce",
+    "rungs": [
+      {
+        "cm": 20,
+        "t": "Bureau et étagère",
+        "b": "Très net"
+      },
+      {
+        "cm": 30,
+        "t": "Au-dessus d’une console",
+        "b": "Très net"
+      },
+      {
+        "cm": 40,
+        "t": "Une œuvre au mur",
+        "b": "Net"
+      },
+      {
+        "cm": 60,
+        "t": "La plus grande conseillée",
+        "b": "Net à partir d’un mètre"
+      }
+    ]
+  },
+  "more": {
+    "title": "Votre œuvre sous d’autres formes",
+    "prev": "Image précédente",
+    "next": "Image suivante",
+    "scenes": [
+      {
+        "id": "sideboard",
+        "t": "Métal brillant, 40\u00a0cm, au-dessus d’un buffet",
+        "c": ""
+      },
+      {
+        "id": "hall",
+        "t": "Toile, 40\u00a0cm, dans une entrée",
+        "c": ""
+      },
+      {
+        "id": "blocks",
+        "t": "Blocs acryliques, 20\u00a0cm et 10\u00a0cm",
+        "c": ""
+      },
+      {
+        "id": "hands",
+        "t": "Un bloc acrylique, 20\u00a0cm, entre vos mains",
+        "c": ""
+      },
+      {
+        "id": "keyring",
+        "t": "Un porte-clés",
+        "c": ""
+      }
+    ]
+  },
+  "styles": {
+    "eyebrow": "Styles",
+    "title": "Un iris, de nombreux styles",
+    "legend": "Votre œuvre aura vos couleurs et votre motif.",
+    "groups": {
+      "one": "En solo",
+      "two": "En duo",
+      "family": "En famille"
+    },
+    "tabsLabel": "Groupes de styles",
+    "eyeLabel": "Essayer une autre couleur d’yeux",
+    "eyes": {
+      "own": "Bleu-vert",
+      "yg": "Jaune-vert",
+      "br": "Marron",
+      "gr": "Gris"
+    },
+    "eyeNote": {
+      "own": "Notre propre œil"
+    },
+    "items": {
+      "radiance": {
+        "d": "De fins rayons de lumière aux couleurs de votre iris."
+      },
+      "powder": {
+        "d": "Le bord se disperse en grains aux couleurs de votre œil."
+      },
+      "universe": {
+        "d": "Votre iris bien net devant le même iris, agrandi et légèrement flou."
+      },
+      "echo": {
+        "d": "Votre iris dans son propre écho\u00a0: ses fibres s’étirent en tunnel."
+      },
+      "splash": {
+        "d": "Le bord se soulève en couronne liquide."
+      },
+      "clean": {
+        "d": "Votre iris restauré, seul sur un noir pur."
+      },
+      "duo_infinity": {
+        "d": "Deux iris se chevauchent comme le signe de l’infini."
+      },
+      "duo_infinity_bb": {
+        "d": "Chaque iris garde sa couleur là où ils se rejoignent."
+      },
+      "duo_kiss": {
+        "d": "Deux iris qui se touchent par le bord."
+      },
+      "duo_clean": {
+        "d": "Le même duo, sans poudre."
+      },
+      "duo_thread": {
+        "d": "Deux iris entiers, reliés par un mince fil d’or."
+      },
+      "duo_radiance": {
+        "d": "Deux iris dont les rayons, à leurs couleurs, se rejoignent au milieu."
+      },
+      "fam_trio": {
+        "d": "Trois iris en triangle."
+      },
+      "fam_4": {
+        "d": "Quatre iris, avec de la poudre à leurs couleurs."
+      },
+      "fam_orbit": {
+        "d": "Un iris au centre, la famille en orbite autour de lui."
+      },
+      "fam_circle": {
+        "d": "Des iris en cercle autour d’une petite lumière."
+      },
+      "fam_radiance": {
+        "d": "Chaque iris lance ses propres rayons fins."
+      },
+      "supernova_one": {
+        "d": "De la poussière d’étoiles jaillit du bord, aux couleurs de votre œil."
+      },
+      "nebula": {
+        "d": "Votre iris brille au cœur d’une nébuleuse."
+      },
+      "sparks": {
+        "d": "Des étincelles s’envolent du bord, aux couleurs de votre œil."
+      },
+      "halo": {
+        "d": "Votre iris, éclairé par-derrière dans sa propre couleur."
+      },
+      "galaxy": {
+        "d": "Des spirales d’étoiles partent de votre iris, à ses couleurs."
+      },
+      "aurora": {
+        "d": "Des voiles d’aurore boréale autour de votre iris."
+      },
+      "duo_nebula": {
+        "d": "Deux iris brillent côte à côte dans une nébuleuse."
+      },
+      "duo_supernova": {
+        "d": "De la poussière d’étoiles jaillit des deux iris, aux couleurs de chaque œil."
+      },
+      "fam_nebula": {
+        "d": "Toute la famille brille dans une même nébuleuse."
+      },
+      "fam_supernova": {
+        "d": "Chaque iris éclate en poussière d’étoiles à ses couleurs."
+      },
+      "duo_galaxy": {
+        "d": "Deux iris au cœur d’une galaxie spirale, chaque bras à ses propres couleurs."
+      },
+      "fam_galaxy": {
+        "d": "Une galaxie pour toute la famille, un bras aux couleurs de chacun."
+      },
+      "fam_powder": {
+        "d": "Chaque iris devient poussière à ses couleurs, et tout se mêle au centre."
+      }
+    },
+    "priceOne": "{price}",
+    "priceTwo": "{price}",
+    "priceFrom": "Dès {price}",
+    "wallOn": "Au mur",
+    "wallOff": "À plat",
+    "wallOnAria": "Voir {name} au mur",
+    "wallOffAria": "Voir {name} à plat",
+    "wallFile": "Le prix est celui du fichier numérique. L’impression ne fait pas partie de votre commande.",
+    "wallFilePrints": "Le prix est celui du fichier numérique. Vous pourrez commander un tirage une fois le fichier reçu.",
+    "comboTitle": "De deux à {max} yeux dans une même œuvre",
+    "comboBody": "Le vôtre et ceux des personnes que vous aimez. Chaque œil supplémentaire ajoute {price}.",
+    "soonTag": "Bientôt",
+    "moreSoon": "D’autres styles bientôt.",
+    "comboTitleSoon": "Plusieurs yeux dans une même œuvre"
+  },
+  "how": {
+    "eyebrow": "Comment ça marche",
+    "title": "Trois étapes, sans studio",
+    "steps": [
+      {
+        "t": "Photographiez votre œil",
+        "b": "Caméra arrière, lumière de côté."
+      },
+      {
+        "t": "Découvrez votre aperçu",
+        "b": "Votre iris dans plusieurs styles."
+      },
+      {
+        "t": "Recevez votre fichier",
+        "b": "Choisissez un style et recevez un grand fichier.",
+        "bOpen": "Choisissez un style, payez via Stripe et recevez un grand fichier."
+      }
+    ],
+    "videoPlay": "Lire la vidéo explicative",
+    "videoPause": "Mettre la vidéo en pause",
+    "previewTitle": "Votre aperçu",
+    "previewButton": "Commander et payer",
+    "previewSoon": "Ensuite, votre fichier",
+    "fileName": "snapeyes-artwork.jpg",
+    "fileMeta": "{square}, JPEG"
+  },
+  "pricing": {
+    "eyebrow": "Tarifs",
+    "title": "Des prix clairs pour un fichier numérique",
+    "notice": "Les commandes ouvrent bientôt.",
+    "noticeOpen": "Commencez par l’aperçu gratuit\u00a0: vous ne commandez que si le résultat vous plaît.",
+    "severalSoon": "Aperçu gratuit dès maintenant. Pour ce groupe, commande bientôt possible.",
+    "currencyLabel": "Prix en",
+    "free": "Gratuit",
+    "rows": {
+      "free": {
+        "t": "Aperçu",
+        "b": "Avec filigrane."
+      },
+      "black": {
+        "t": "Un œil sur fond noir",
+        "b": "Le style {name}."
+      },
+      "art": {
+        "t": "Un œil en style artistique",
+        "b": "{styles}."
+      },
+      "two": {
+        "t": "Deux yeux",
+        "b": "{styles}."
+      },
+      "more": {
+        "t": "Trois yeux",
+        "b": "Deux yeux coûtent {price2}. Chaque œil supplémentaire ajoute {price}, jusqu’à {max} yeux."
+      }
+    },
+    "ladderTitle": "Nombre d’yeux",
+    "eyes": "{n} yeux",
+    "includesTitle": "Ce que vous recevez",
+    "includes": [
+      "Un grand fichier, sans filigrane",
+      "Réalisé à partir de votre aperçu",
+      "12\u00a0mois pour le télécharger",
+      "Pour un usage personnel"
+    ],
+    "notIncludes": "L’impression ne fait pas partie de votre commande.",
+    "notIncludesPrints": "L’impression ne fait pas partie de votre commande. Une fois votre œuvre prête, vous pourrez nous commander un tirage sur votre page de commande.",
+    "payOpen": "Paiement sécurisé par carte via Stripe.",
+    "gift": "C’est pour offrir\u00a0? Achetez une carte cadeau\u00a0: la personne photographiera son œil plus tard.",
+    "termsLink": "Conditions générales de vente",
+    "auLine": "Vendu par MB Portretizuokis, Kaunas, Lituanie. Paiement par carte en A$ via Stripe. C’est un fichier numérique\u00a0: rien n’est envoyé par la poste.",
+    "usLine": "Vendu par MB Portretizuokis, Kaunas, Lituanie. Paiement par carte en US$ via Stripe. C’est un fichier numérique\u00a0: rien n’est expédié.",
+    "footnote": "Prix en euros. Ce sont des prix définitifs\u00a0: nous ne sommes pas immatriculés à la TVA, donc aucune TVA n’est ajoutée.",
+    "footnoteAud": "Prix en dollars australiens (A$). Chaque prix est le prix total\u00a0: aucune GST n’est facturée.",
+    "footnoteHuf": "Prix en forints hongrois (Ft). Ce sont des prix définitifs\u00a0: nous ne sommes pas immatriculés à la TVA, donc aucune TVA n’est ajoutée.",
+    "footnoteUsd": "Prix en dollars américains (US$). Chaque prix est le prix total\u00a0: aucune taxe de vente n’est facturée."
+  },
+  "closeups": {
+    "eyebrow": "Regardez de près",
+    "title": "Le fichier et le tirage en gros plan",
+    "intro": "L’iris est découpé directement dans le fichier, sans agrandissement.",
+    "badge": "Taille réelle",
+    "fibreTitle": "Notre propre œil",
+    "fibreAlt": "Gros plan de notre propre iris restauré, découpé dans le fichier de 4096\u00a0px\u00a0: fibres radiales, collerette dorée et bord de la pupille.",
+    "locatorAlt": "L’iris restauré en entier, avec un carré qui marque l’endroit du gros plan",
+    "locatorLabel": "L’endroit découpé",
+    "edgeTitle": "Le bord d’un tirage sous verre acrylique",
+    "edgeAlt": "Le coin d’un tirage sous verre acrylique au mur\u00a0: un bord fin et transparent, et le doux reflet d’une fenêtre."
+  },
+  "trust": {
+    "eyebrow": "Ce que nous ne faisons jamais",
+    "title": "De petites promesses, tenues",
+    "items": [
+      "Nous ne remplaçons pas votre iris par un autre",
+      "Nous ne faisons pas passer des exemples pour des clients",
+      "Nous ne cachons pas comment les images sont faites",
+      "Nous ne vous pressons pas avec de fausses urgences"
+    ],
+    "curatorEyebrow": "Aide",
+    "curatorTitle": "Vos photos restent floues\u00a0?",
+    "offer": "Envoyez-nous vos meilleures photos\u00a0; nous répondons en général en un ou deux jours ouvrés.",
+    "offerCta": "Nous écrire",
+    "privacyEyebrow": "Votre photo",
+    "privacyTitle": "Notre promesse pour votre œil",
+    "privacy": [
+      {
+        "t": "Pour votre œuvre",
+        "b": "Votre photo sert à réaliser votre œuvre et à en vérifier la qualité."
+      },
+      {
+        "t": "Jamais pour identifier",
+        "b": "Elle ne sert jamais à identifier quelqu’un, n’est jamais vendue et n’entraîne aucune intelligence artificielle."
+      },
+      {
+        "t": "Fichiers de commande\u00a0: 12\u00a0mois",
+        "b": "Si vous commandez, nous gardons les fichiers de votre commande 12\u00a0mois pour que vous puissiez les télécharger."
+      },
+      {
+        "t": "Quelques services externes",
+        "b": "Vercel fait fonctionner la page et l’aperçu, et la restauration passe par l’API Gemini de Google (qui garde les journaux des requêtes pendant une durée limitée). Stripe gère le paiement, et un espace Supabase privé, dans l’UE, garde les fichiers."
+      }
+    ],
+    "controller": "Responsable de vos données\u00a0: MB «\u00a0Portretizuokis\u00a0», Kaunas, Lituanie (coordonnées complètes en bas de cette page).",
+    "rights": "Vous pouvez demander quelles données nous avons sur vous, les faire corriger ou supprimer, et déposer une plainte auprès d’une autorité de protection des données.",
+    "policyLink": "Lire la politique de confidentialité"
+  },
+  "faq": {
+    "eyebrow": "Questions",
+    "title": "Avant de commencer",
+    "items": [
+      {
+        "id": "receive",
+        "q": "Qu’est-ce que je reçois\u00a0?",
+        "a": "Un fichier numérique sans filigrane\u00a0: un JPEG en sRGB, {square} pour un œil et {px} sur le côté le plus long pour plusieurs yeux, réalisé en pleine résolution à partir de l’aperçu que vous validez. Après le paiement, votre page de commande s’ouvre et son lien arrive par e-mail. Le fichier est en général prêt en quelques minutes\u00a0; si nous devons un jour retenir une commande pour la vérifier, nous promettons {hours}\u00a0heures au plus tard. Il reste téléchargeable pendant 12\u00a0mois. Licence personnelle\u00a0: imprimez-le pour vous ou pour l’offrir\u00a0; la vente de l’œuvre ou de tirages n’est pas comprise (voir les conditions générales de vente)."
+      },
+      {
+        "id": "print",
+        "q": "Imprimez-vous ou livrez-vous l’œuvre\u00a0?",
+        "a": "Non. L’impression ne fait pas partie de votre commande\u00a0: un imprimeur la facture à part, et son prix dépend de l’imprimeur, de la taille et du support. Si nous proposons un jour l’impression, nous le dirons sur cette page.",
+        "aPrints": "Pas avec votre commande\u00a0: elle porte sur le fichier numérique. Vous pouvez le faire imprimer où vous voulez\u00a0; un imprimeur facture cela à part. Une fois votre œuvre prête, vous pouvez aussi nous commander un tirage sur votre page de commande\u00a0: sous verre acrylique, sur métal brillant, sur toile, en affiche ou en bloc acrylique, fabriqué sur commande et envoyé chez vous."
+      },
+      {
+        "id": "printit",
+        "q": "Puis-je l’imprimer, et en quelle taille\u00a0?",
+        "a": "Oui. Choisissez un imprimeur et une taille carrée, par exemple 20, 30, 40 ou 60\u00a0cm, puis envoyez le JPEG. Pour une autre forme, demandez à l’imprimeur de recadrer ou d’ajouter une bordure, et demandez une épreuve ou un échantillon. Nous n’imprimons pas et n’expédions rien\u00a0: le tirage est le travail de l’imprimeur, à son prix. Pour un œil, nous conseillons jusqu’à {printMax}, soit environ 173\u00a0pixels par pouce (environ 347 à 30\u00a0cm). Les imprimeurs demandent en général environ 150 à 300. Avec plusieurs yeux, le grand côté peut aller jusqu’à {printMaxCm}. Au-delà de {printMaxCm}, un tirage est possible, mais il étire davantage le fichier\u00a0: nous ne le promettons donc pas. Le résultat dépend aussi de votre photo.",
+        "aPrints": "Oui. Choisissez un imprimeur et une taille carrée, par exemple 20, 30, 40 ou 60\u00a0cm, puis envoyez le JPEG. Pour une autre forme, demandez à l’imprimeur de recadrer ou d’ajouter une bordure, et demandez une épreuve ou un échantillon. Un tirage commandé chez un imprimeur est son travail, à son prix\u00a0; une fois votre œuvre prête, vous pouvez aussi nous commander un tirage sur votre page de commande. Pour un œil, nous conseillons jusqu’à {printMax}, soit environ 173\u00a0pixels par pouce (environ 347 à 30\u00a0cm). Les imprimeurs demandent en général environ 150 à 300. Avec plusieurs yeux, le grand côté peut aller jusqu’à {printMaxCm}. Au-delà de {printMaxCm}, un tirage est possible, mais il étire davantage le fichier\u00a0: nous ne le promettons donc pas. Le résultat dépend aussi de votre photo."
+      },
+      {
+        "id": "look",
+        "q": "Mon tirage ressemblera-t-il aux images\u00a0?",
+        "a": "Les images de pièces, de mains et de tirages sont des visualisations\u00a0: elles montrent l’aspect que peut avoir un fichier une fois imprimé, ce ne sont pas des photos. Un vrai tirage varie selon l’imprimeur, le support et la lumière de votre pièce, tout comme un écran diffère d’un mur, et ses couleurs peuvent différer de celles de votre écran. Les tailles sur les images sont indicatives. Demandez à l’imprimeur une épreuve ou un échantillon."
+      },
+      {
+        "id": "how",
+        "q": "Comment ça marche\u00a0?",
+        "a": "Nous partons de votre propre photo et retirons les reflets. Là où votre téléphone n’a pas pu saisir les fibres les plus fines, notre IA les restaure\u00a0: les tout petits détails sont donc une reconstitution, pas une photo au microscope. Dans certains styles, la poudre, le liquide, la flamme ou la poussière autour de votre iris sont une matière créée par IA, issue d’une bibliothèque commune\u00a0: l’œuvre d’un autre client peut donc contenir le même élément. Votre iris garde les couleurs, le motif et la disposition de votre photo\u00a0; les fibres les plus fines sont restaurées par IA, comme indiqué plus haut. Les pièces, les mains et les objets des images de cette page sont créés par IA, pas photographiés. Les yeux de cette page sont le nôtre et des photos d’exemple, jamais ceux d’un client, tous photographiés avec soin\u00a0: votre résultat dépend de votre photo, et l’aperçu gratuit vous le montre avant de payer."
+      },
+      {
+        "id": "bad",
+        "q": "Et si ma photo est mauvaise\u00a0?",
+        "a": "Avant le paiement, l’aperçu vous dit si une photo est trop floue ou trop sombre, ou si la pupille est trop dilatée, et vous montre comment la reprendre. Toujours pas de bonne photo\u00a0? Envoyez les meilleures à {email} et nous les regarderons."
+      },
+      {
+        "id": "unhappy",
+        "q": "Et si le résultat ne me plaît pas\u00a0?",
+        "a": "Vous voyez votre aperçu gratuitement avant de payer, et dès le paiement nous commençons à réaliser votre fichier. Si le fichier est défectueux ou diffère nettement de l’aperçu que vous avez validé, écrivez-nous\u00a0: nous le refaisons."
+      },
+      {
+        "id": "phone",
+        "q": "Quel téléphone et quelle caméra utiliser\u00a0?",
+        "a": "Tout smartphone récent avec une bonne caméra arrière. Utilisez la caméra arrière avec un zoom 2x ou 3x, pas la caméra avant. Éclairez l’œil de côté, avec la lumière du jour d’une fenêtre ou une lampe de poche, pas avec une lampe d’intérieur ni le flash. Tenez le téléphone à environ 10\u00a0cm de l’œil, touchez l’iris à l’écran pour faire la mise au point et gardez l’œil grand ouvert, pour que ni la paupière ni les cils ne couvrent l’iris. Retirez vos lunettes et prenez trois à cinq photos. Nous mesurons chaque photo et utilisons la plus nette."
+      },
+      {
+        "id": "colour",
+        "q": "La couleur sera-t-elle celle de mon œil\u00a0?",
+        "a": "La couleur vient de votre photo, et un téléphone la rend autrement sous une lampe, avec le flash ou à l’ombre. Nous ne recolorons jamais un iris\u00a0: si les couleurs d’une photo semblent faussées, reprenez-la à la lumière du jour, près d’une fenêtre, ou avec une lampe de poche sur le côté."
+      },
+      {
+        "id": "other",
+        "q": "Puis-je photographier quelqu’un d’autre\u00a0?",
+        "a": "Oui\u00a0: votre partenaire, un enfant ou votre autre œil, et plusieurs yeux peuvent partager une même œuvre. Demandez d’abord l’accord de la personne\u00a0; pour un enfant, c’est vous qui décidez, en tant que parent ou tuteur. Vous pouvez aussi créer l’œuvre pour quelqu’un d’autre et lui offrir le fichier.",
+        "aOpen": "Oui\u00a0: votre partenaire, un enfant ou votre autre œil, et jusqu’à {max} yeux partagent une même œuvre. Demandez d’abord l’accord de la personne\u00a0; pour un enfant, c’est vous qui décidez, en tant que parent ou tuteur. Vous pouvez aussi créer l’œuvre pour quelqu’un d’autre et lui offrir le fichier."
+      },
+      {
+        "id": "material",
+        "q": "Quel support choisir\u00a0?",
+        "a": "Le verre acrylique est brillant et profond\u00a0; accrochez-le à l’abri du reflet direct d’une fenêtre. Le métal brillant est net et lumineux. La toile est douce, avec moins de reflets, mais sa trame adoucit les fibres les plus fines. Une affiche arrive sans cadre, roulée. Un bloc acrylique se pose sur une étagère. Pour un téléphone, ajoutez du noir autour du fichier carré dans une application de retouche photo et choisissez-le comme fond d’écran. Les détails donnés sur cette page sont courants chez les imprimeurs et peuvent varier\u00a0; demandez un échantillon à l’imprimeur."
+      },
+      {
+        "id": "time",
+        "q": "Combien de temps faut-il\u00a0?",
+        "a": "L’aperçu gratuit prend 1 à 3\u00a0minutes. Une fois les commandes ouvertes, votre fichier sera réalisé en pleine résolution après votre validation, en général en quelques minutes et au plus tard en {hours}\u00a0heures.",
+        "aOpen": "L’aperçu gratuit prend 1 à 3\u00a0minutes. Après le paiement, votre fichier est réalisé en pleine résolution, en général en quelques minutes et au plus tard en {hours}\u00a0heures."
+      },
+      {
+        "id": "photo",
+        "q": "Que devient ma photo\u00a0?",
+        "a": "Votre photo sert à réaliser votre œuvre. Nous gardons une copie de l’aperçu gratuit jusqu’à 30\u00a0jours pour vérifier la qualité, puis nous l’effaçons. Si vous commandez, nous gardons les fichiers de votre commande 12\u00a0mois pour que vous puissiez les télécharger à nouveau. Votre iris ne sert jamais à identifier quelqu’un ni à entraîner une IA. Les détails sont dans notre politique de confidentialité, dont le lien est en bas de cette page."
+      },
+      {
+        "id": "order",
+        "q": "Quand puis-je commander\u00a0?",
+        "a": "Les commandes ouvrent bientôt. En attendant, l’aperçu gratuit est disponible. Pour commander, une adresse e-mail suffit.",
+        "qOpen": "Comment commander\u00a0?",
+        "aOpen": "Juste après votre aperçu gratuit, sur la même page\u00a0: choisissez votre style et continuez vers la page de paiement de Stripe, où vous payez. Votre page de commande s’ouvre aussitôt, et son lien arrive par e-mail. Une adresse e-mail suffit."
+      },
+      {
+        "id": "pets",
+        "q": "Puis-je en créer une pour mon animal\u00a0?",
+        "a": "Pas encore. Nous le dirons ici quand ce sera possible."
+      }
+    ]
+  },
+  "faqAu": {
+    "unhappy": {
+      "q": "Et si le résultat ne me plaît pas\u00a0?",
+      "a": "Vous voyez votre aperçu gratuitement avant de payer, et dès le paiement nous commençons à réaliser votre fichier. Si le fichier est défectueux ou diffère nettement de l’aperçu que vous avez validé, écrivez-nous. Nos services sont assortis de garanties que l’Australian Consumer Law ne permet pas d’exclure."
+    }
+  },
+  "final": {
+    "title": "Découvrez votre propre iris",
+    "body": "Il suffit de votre téléphone, d’une bonne lumière et de 1 à 3\u00a0minutes.",
+    "imageAlt": "Un bureau sombre au crépuscule, avec notre propre iris sous verre acrylique au mur."
+  },
+  "footer": {
+    "operatedBy": "SnapEyes est exploité par",
+    "company": "MB «\u00a0Portretizuokis\u00a0»",
+    "companyCode": "Numéro d’immatriculation",
+    "country": "Lituanie",
+    "contact": "Contact\u00a0",
+    "representedBy": "Représentée par",
+    "rights": "SnapEyes",
+    "currency": "Prix en",
+    "legalNav": "Informations légales",
+    "legal": {
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions générales de vente",
+      "withdrawal": "Droit de rétractation",
+      "imprint": "Mentions légales"
+    }
+  },
+  "marketHint": {
+    "label": "Prix dans votre monnaie",
+    "close": "Non merci",
+    "huf": {
+      "text": "Vous achetez depuis la Hongrie\u00a0? Voyez nos prix en forints hongrois (Ft).",
+      "show": "Voir les prix en Ft"
+    }
+  },
+  "ui": {
+    "close": "Fermer",
+    "scrollHint": "Faites défiler sur le côté pour voir la suite"
+  }
+}

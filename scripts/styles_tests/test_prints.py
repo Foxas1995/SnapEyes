@@ -357,12 +357,12 @@ check("a 3:2 artwork is centred on the square print file and its background is c
 # 2026-11-13: Finnish, Estonian and Latvian (languages, not markets: the prints stay on eu, lt and hr); a name for every print and every country in each of the eight
 check("the product's name in the five languages, with its size (no-break spaces)"
       " - 1113: in the eight languages (Finnish, Estonian, Latvian), every print and every country named in each, the eight names of a print all different",
-      PR.LANGS == ("en", "de", "lt", "hu", "hr", "fi", "et", "lv")
+      PR.LANGS == ("en", "de", "lt", "hu", "hr", "fi", "et", "lv", "fr")
       and PR.product_name("acrylic40", "fi") == "Akryylilasitaulu 40\u00a0×\u00a040\u00a0cm" and PR.product_name("canvas40", "et").startswith("Lõuend puidust alusraamil")
       and PR.product_name("poster50", "lv") == "Plakāts 50\u00a0×\u00a050\u00a0cm" and PR.product_name("poster50", "fi").startswith("Juliste")
       and [PR.country_name("DE", l) for l in ("fi", "et", "lv")] == ["Saksa", "Saksamaa", "Vācija"]
       and [PR.country_name(cc, l) for cc, l in (("FI", "fi"), ("EE", "et"), ("LV", "lv"))] == ["Suomi", "Eesti", "Latvija"]
-      and all(len({PR.product_name(pid, l) for l in PR.LANGS}) == 8 for pid in ("acrylic30", "acrylic40", "acrylic60", "canvas40"))
+      and all(len({PR.product_name(pid, l) for l in PR.LANGS}) == 9 for pid in ("acrylic30", "acrylic40", "acrylic60", "canvas40"))
       and all(PR.product_name(p_["id"], l).endswith("\u00a0cm") and "\u00a0×\u00a0" in PR.product_name(p_["id"], l) for p_ in PR.products() if p_["cm"] for l in PR.LANGS)
       and all(isinstance(PR.country_name(cc, l), str) and PR.country_name(cc, l).strip() for cc in PR.countries() for l in PR.LANGS) and
       PR.product_name("acrylic40", "en") == "Acrylic glass print 40 × 40 cm" and PR.product_name("canvas40", "lt").startswith("Drobė ant medinio porėmio")
@@ -471,20 +471,20 @@ rec = rj(f"orders/{o}/order.json")
 cp = (rec.get("checkout") or {}).get("print") or {}
 check("order.json keeps the print with the print box the customer ticked (consent version 2026-10-28.3, time, Lithuanian text, fingerprint)"
       " - 1113: consent version 2026-11-13.1 (the Finnish, Estonian and Latvian boxes added; the Lithuanian text as it was)",
-      cp.get("product") == "acrylic60" and cp.get("country") == "DE" and cp.get("ship") == 699 and cp["consent"]["version"] == pay.CONSENT_VERSION == "2026-11-13.1"
+      cp.get("product") == "acrylic60" and cp.get("country") == "DE" and cp.get("ship") == 699 and cp["consent"]["version"] == pay.CONSENT_VERSION == "2026-12-31.1"
       and cp["consent"]["text"] == PR.PRINT_CONSENT_TEXT["lt"] and len(cp["consent"]["text_sha256"]) == 16, cp)
 check("the reply names the print and the total Stripe charges (the artwork, the print, its shipping)",
       j.get("print") == {"product": "acrylic60", "country": "DE", "price": 12900, "ship": 699} and j.get("total") == j["amount"] + 12900 + 699, j)
 # 2026-11-25 (the owner's decision, the second one of that day): no box for the file but on the US market; the order is placed under the terms of that date
 check("the withdrawal waiver of the file is unchanged and recorded as before (its text is the version's) - 2026-11-25 (the owner's second decision of that day): "
       "no box for the file, the order records that it was placed under the terms of that date; the texts of the versions before are still read",
-      rec["checkout"]["consent"].get("kind") == "by_terms" and rec["checkout"]["consent"]["version"] == "2026-12-25" and rec["checkout"]["consent"]["box"] is False
+      rec["checkout"]["consent"].get("kind") == "by_terms" and rec["checkout"]["consent"]["version"] == "2026-12-31" and rec["checkout"]["consent"]["box"] is False
       and pay.consent_text("2026-10-28.2", "en") == pay.CONSENT_TEXT["en"]
       and pay.consent_text("2026-10-28.3", "en", "us") == pay.CONSENT_TEXT_US["en"], rec["checkout"]["consent"])
 # 2026-11-13: the same checkout in Finnish, Estonian and Latvian (a poster to the language's own country): Stripe's line, shipping and notes and the recorded print box
 # are that language's, under the current consent version (the variables of the Lithuanian order above are used further down and stay untouched)
-PAYDUTY = {"fi": "maksuvelvollisuus", "et": "maksekohustusega", "lv": "pienākumu maksāt"}
-for l_, cc_ in (("fi", "FI"), ("et", "EE"), ("lv", "LV")):
+PAYDUTY = {"fi": "maksuvelvollisuus", "et": "maksekohustusega", "lv": "pienākumu maksāt", "fr": "obligation de paiement"}
+for l_, cc_ in (("fi", "FI"), ("et", "EE"), ("lv", "LV"), ("fr", "FR")):      # French since 2026-12-31
     o_l, k_l = draft(lang=l_)
     ship_l = PR.shipping(cc_, "poster50")
     c_l, j_l = co(o_l, k_l, lang=l_, print={"product": "poster50", "country": cc_}, consent_print=True, print_shown=3500 + (ship_l or 0))
@@ -492,7 +492,7 @@ for l_, cc_ in (("fi", "FI"), ("et", "EE"), ("lv", "LV")):
     cp_l = ((rj(f"orders/{o_l}/order.json").get("checkout") or {}).get("print") or {}) if c_l == 200 else {}
     rec_l = (rj(f"orders/{o_l}/order.json").get("checkout") or {}) if c_l == 200 else {}
     check(f"... and a checkout with a print in {l_} (a poster to {cc_}): the line item's name and description, the shipping label and the address note with the country's name, and the "
-          f"note above the pay button with the binding order sentence are in {l_}; order.json keeps the {l_} print box under consent version 2026-11-13.1 and, for the file, "
+          f"note above the pay button with the binding order sentence are in {l_}; order.json keeps the {l_} print box under consent version 2026-12-31.1 and, for the file, "
           f"the order placed under the terms of 2026-11-25 (no box: the owner's second decision of that day)",
           c_l == 200 and p_l.get("line_items[1][price_data][product_data][name]") == PR.product_name("poster50", l_) and p_l.get("line_items[1][price_data][unit_amount]") == "3500"
           and p_l.get("line_items[1][price_data][product_data][description]") == PR.ITEM_DESC_PRINT[l_]
@@ -501,9 +501,9 @@ for l_, cc_ in (("fi", "FI"), ("et", "EE"), ("lv", "LV")):
           and p_l.get("custom_text[shipping_address][message]") == PR.SHIP_ADDRESS_NOTE[l_].format(country=PR.country_name(cc_, l_))
           and p_l.get("custom_text[submit][message]") == PR.SUBMIT_NOTE_PRINT[l_] and PAYDUTY[l_] in PR.SUBMIT_NOTE_PRINT[l_]
           and PR.SUBMIT_NOTE_PRINT[l_] not in [PR.SUBMIT_NOTE_PRINT[x] for x in PR.LANGS if x != l_] and PR.ITEM_DESC_PRINT[l_] not in [PR.ITEM_DESC_PRINT[x] for x in PR.LANGS if x != l_]
-          and cp_l.get("product") == "poster50" and cp_l.get("country") == cc_ and cp_l.get("consent", {}).get("version") == "2026-11-13.1" and cp_l["consent"]["lang"] == l_
+          and cp_l.get("product") == "poster50" and cp_l.get("country") == cc_ and cp_l.get("consent", {}).get("version") == "2026-12-31.1" and cp_l["consent"]["lang"] == l_
           and cp_l["consent"]["text"] == PR.PRINT_CONSENT_TEXT[l_] and cp_l["consent"]["text_sha256"] == hashlib.sha256(PR.PRINT_CONSENT_TEXT[l_].encode("utf-8")).hexdigest()[:16]
-          and rec_l.get("consent", {}).get("kind") == "by_terms" and rec_l["consent"]["version"] == "2026-12-25"
+          and rec_l.get("consent", {}).get("kind") == "by_terms" and rec_l["consent"]["version"] == "2026-12-31"
           and j_l.get("print") == {"product": "poster50", "country": cc_, "price": 3500, "ship": ship_l},
           (c_l, j_l, {k_: v for k_, v in p_l.items() if "line_items[1]" in k_ or k_.startswith(("custom_text", "shipping_options[0][shipping_rate_data][display"))}, cp_l))
 
@@ -703,26 +703,26 @@ def term_text(lang, edition=None):
 
 
 en, lt_, hu_, hr_, de_ = (term_text(x) for x in ("en", "lt", "hu", "hr", "de"))
-fi_, et_, lv_ = (term_text(x) for x in ("fi", "et", "lv"))      # 2026-11-13: the Finnish, Estonian and Latvian terms of the EU edition
+fi_, et_, lv_, fr_ = (term_text(x) for x in ("fi", "et", "lv", "fr"))      # French since 2026-12-31; 2026-11-13: the Finnish, Estonian and Latvian terms of the EU edition
 check("the EU terms in every language name the prints with their prices, the shipping table, the delivery countries, the manufacturer and its address, "
       "Art. 16(c), the 7 days and the legal guarantee of two years"
       " - 1113: in Finnish, Estonian and Latvian too (the manufacturer and its address, Article 16(c) in each language's own words, the prices of all five prints, 7 and 30 days, two years, "
       "the 27 countries by their names in that language)"
       " - 1124: the prices of the eleven prints of now (59, 79, 129, 49, 69, 35 and 39 EUR) and the block, the metal and the canvas by their names in each of the "
       "eight languages; no text names a black or floating frame",
-      all("Picanova GmbH" in t and "Eupener Straße 67" in t and "16" in t for t in (en, lt_, hu_, hr_, de_, fi_, et_, lv_)) and "€59.00" in en and "59,00 €" in de_
+      all("Picanova GmbH" in t and "Eupener Straße 67" in t and "16" in t for t in (en, lt_, hu_, hr_, de_, fi_, et_, lv_, fr_)) and "€59.00" in en and "59,00 €" in de_
       and "Germany" in en and "Sweden" in en and "two years" in en and "7 days" in en and "Article 16(c)" in en and "30 days" in en
-      and "16 artiklan c alakohta" in fi_ and "artikli 16 punkt c" in et_ and "16. panta c) punkts" in lv_
-      and all(all(re.search(r"(?<!\d)%s,00\s*€" % eur_, t) for eur_ in (59, 79, 129, 49, 69, 35, 39, 20)) for t in (fi_, et_, lv_))
-      and all(len(re.findall(r"(?<!\d)79,00\s*€", t)) == 3 for t in (de_, lt_, hu_, hr_, fi_, et_, lv_)) and en.count("€79.00") == 3 and en.count("€49.00") == 1
+      and "16 artiklan c alakohta" in fi_ and "artikli 16 punkt c" in et_ and "16. panta c) punkts" in lv_ and re.search(r"article\s16", fr_, re.I)
+      and all(all(re.search(r"(?<!\d)%s,00\s*€" % eur_, t) for eur_ in (59, 79, 129, 49, 69, 35, 39, 20)) for t in (fi_, et_, lv_, fr_))
+      and all(len(re.findall(r"(?<!\d)79,00\s*€", t)) == 3 for t in (de_, lt_, hu_, hr_, fi_, et_, lv_, fr_)) and en.count("€79.00") == 3 and en.count("€49.00") == 1
       and all(PR.product_name(pid_, l) in t for pid_ in ("block10", "block20", "metal30", "metal60", "canvas40", "canvas60")
-              for l, t in (("en", en), ("de", de_), ("lt", lt_), ("hu", hu_), ("hr", hr_), ("fi", fi_), ("et", et_), ("lv", lv_)))
+              for l, t in (("en", en), ("de", de_), ("lt", lt_), ("hu", hu_), ("hr", hr_), ("fi", fi_), ("et", et_), ("lv", lv_), ("fr", fr_)))
       and all(PR.PRINT_NAMES["kinds"]["keyring"][l] + ": " in t for l, t in (("en", en), ("de", de_), ("lt", lt_), ("fi", fi_)))      # 1125: the keyring's row
       and not re.search(r"floating frame|Schattenfuge|juodame rėme", en + de_ + lt_)
-      and all(re.search(r"(?<!\d)7\s%s" % d_, t) and re.search(r"(?<!\d)30\s%s" % d_, t) for d_, t in (("päivä", fi_), ("päeva", et_), ("dien", lv_)))
-      and "kahden vuoden" in fi_ and "kaheaastane" in et_ and re.search(r"divu gadu|divus gadus", lv_)
-      and all(PR.country_name(cc, l) in t for l, t in (("fi", fi_), ("et", et_), ("lv", lv_)) for cc in PR.countries()),
-      [(l, cc) for l, t in (("fi", fi_), ("et", et_), ("lv", lv_)) for cc in PR.countries() if PR.country_name(cc, l) not in t] or en[:300])
+      and all(re.search(r"(?<!\d)7\s%s" % d_, t) and re.search(r"(?<!\d)30\s%s" % d_, t) for d_, t in (("päivä", fi_), ("päeva", et_), ("dien", lv_), ("jours", fr_)))
+      and "kahden vuoden" in fi_ and "kaheaastane" in et_ and re.search(r"divu gadu|divus gadus", lv_) and re.search(r"deux\sans", fr_)
+      and all(PR.country_name(cc, l) in t for l, t in (("fi", fi_), ("et", et_), ("lv", lv_), ("fr", fr_)) for cc in PR.countries()),
+      [(l, cc) for l, t in (("fi", fi_), ("et", et_), ("lv", lv_), ("fr", fr_)) for cc in PR.countries() if PR.country_name(cc, l) not in t] or en[:300])
 check("the EU terms no longer say that no print is sold, in any language", all(x not in t for t, x in ((en, "We do not sell prints"), (de_, "Drucke, Rahmen oder andere"),
       (lt_, "Spaudinių, rėmelių ar kitų"), (hu_, "Nyomatot, keretet vagy más"), (hr_, "Ne prodajemo otiske"))), "")
 au, us_ = term_text("en", "au"), term_text("en", "us")
@@ -736,10 +736,11 @@ check("the privacy policy of the EU edition names the print partner as a recipie
       all(("Picanova" in (((docs.get(l) or {}).get("privacy") or {}).get("text", "") or "Picanova")) for l in ("en",)) or "Picanova" in priv, "")
 check("the consent version is 2026-10-28.3 on the server and the page, and the print box is the same words on both (the build's text check holds it)"
       " - 1113: the consent version is 2026-11-13.1 on both, and the print box of each of the eight languages is the same words on both, eight different texts",
-      pay.CONSENT_VERSION == "2026-11-13.1" and "WITHDRAWAL_CONSENT_VERSION = '2026-11-13.1'" in open(os.path.join(REPO, "src", "shared", "legal.ts"), encoding="utf-8").read()
+      pay.CONSENT_VERSION == "2026-12-31.1" and "WITHDRAWAL_CONSENT_VERSION = '2026-12-31.1'" in open(os.path.join(REPO, "src", "shared", "legal.ts"), encoding="utf-8").read()
       and "2026-10-28.3'" not in open(os.path.join(REPO, "src", "shared", "legal.ts"), encoding="utf-8").read().split("WITHDRAWAL_CONSENT_VERSION = ")[1][:20]
-      and set(PR.PRINT_CONSENT_TEXT) == set(PR.LANGS) == {"en", "de", "lt", "hu", "hr", "fi", "et", "lv"} and len(set(PR.PRINT_CONSENT_TEXT.values())) == 8
-      and all(PR.PRINT_CONSENT_TEXT[l] in open(os.path.join(REPO, "src", "shared", "legal.ts"), encoding="utf-8").read() for l in PR.LANGS), "")
+      and set(PR.PRINT_CONSENT_TEXT) == set(PR.LANGS) == {"en", "de", "lt", "hu", "hr", "fi", "et", "lv", "fr"} and len(set(PR.PRINT_CONSENT_TEXT.values())) == 9
+      # (the French box has no-break spaces, which the page's file writes as escapes)
+      and all(PR.PRINT_CONSENT_TEXT[l] in open(os.path.join(REPO, "src", "shared", "legal.ts"), encoding="utf-8").read().replace("\\u00a0", "\u00a0") for l in PR.LANGS), "")
 check("no dash in any print text the server sends (the e-mails, the Stripe notes, the consent)", not re.search(DASH, json.dumps([PR.CONF, PR.SHIPPED, PR.SUBMIT_NOTE_PRINT,
       PR.ITEM_DESC_PRINT, PR.PRINT_CONSENT_TEXT, PR.SHIP_LABEL, PR.SHIP_ADDRESS_NOTE], ensure_ascii=False)), "")
 
@@ -872,7 +873,9 @@ five_boxes = [(PR.PRINT_CONSENT_TEXTS.get("2026-10-28.3") or {}).get(l) for l in
 check("the print box survives the next consent version: the current version maps to the current text, the first one is kept"
       " - 1113: the next version is here (2026-11-13.1, eight boxes); under 2026-10-28.3 the five boxes of that version are quoted byte for byte (the fingerprint on record) "
       "and are the same words under the new version",
-      PR.PRINT_CONSENT_TEXTS[pay.CONSENT_VERSION] == PR.PRINT_CONSENT_TEXT and set(PR.PRINT_CONSENT_TEXTS) == {"2026-10-28.3", "2026-11-13.1"} and pay.CONSENT_VERSION == "2026-11-13.1"
+      PR.PRINT_CONSENT_TEXTS[pay.CONSENT_VERSION] == PR.PRINT_CONSENT_TEXT and set(PR.PRINT_CONSENT_TEXTS) == {"2026-10-28.3", "2026-11-13.1", "2026-12-31.1"} and pay.CONSENT_VERSION == "2026-12-31.1"
+      # 2026-12-31.1 added the French box: 2026-11-13.1 quotes exactly the eight it had, the same words, and no French one
+      and PR.PRINT_CONSENT_TEXTS["2026-11-13.1"] == {l: PR.PRINT_CONSENT_TEXT[l] for l in ("en", "de", "lt", "hu", "hr", "fi", "et", "lv")} and PR.consent_text("2026-11-13.1", "fr") is None
       and hashlib.sha256(json.dumps(five_boxes, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest() == FIVE_BOXES_1028
       and all(PR.consent_text("2026-10-28.3", l) == PR.PRINT_CONSENT_TEXT[l] == PR.consent_text("2026-11-13.1", l) for l in ("en", "de", "lt", "hu", "hr"))
       and all(PR.consent_text("2026-11-13.1", l) == PR.PRINT_CONSENT_TEXT[l] for l in ("fi", "et", "lv"))
@@ -1379,7 +1382,7 @@ for l_ in PR.LANGS:
     sections[l_] = pay.ready_mail(ol, dict(paid_l, spec=dict(paid_l["spec"], lang=l_)), kl, checked=False, offer=True)[1]
 plain_l = {l_: pay.ready_mail(ol, dict(paid_l, spec=dict(paid_l["spec"], lang=l_)), kl, checked=False, offer=False)[1] for l_ in PR.LANGS}
 check("the section in the eight languages: each its own heading and sentence, no price, no digit, no dash; without it the e-mail is the same text less that section",
-      set(pay.READY_PRINT) == set(PR.LANGS) and len({v for v in pay.READY_PRINT.values()}) == 8
+      set(pay.READY_PRINT) == set(PR.LANGS) and len({v for v in pay.READY_PRINT.values()}) == len(PR.LANGS) == 9
       and all(pay.READY_PRINT[l_][0] in sections[l_] and pay.READY_PRINT[l_][1] in sections[l_] for l_ in PR.LANGS)
       and all(not re.search(r"[\d€]", " ".join(pay.READY_PRINT[l_])) and not re.search(DASH, " ".join(pay.READY_PRINT[l_])) for l_ in PR.LANGS)
       and all(sections[l_].replace(f"{pay.READY_PRINT[l_][0]}\n{pay.READY_PRINT[l_][1]}\n\n", "") == plain_l[l_] for l_ in PR.LANGS),
@@ -1396,12 +1399,12 @@ for l_ in PR.LANGS:
     mails8[l_] = PR.addon_mail(oi, dict(paid_i, spec=dict(paid_i["spec"], lang=l_)), ki, PACK, PACK["docs"][l_])
 check("the add-on's confirmation in the eight languages: eight different subjects with the order number, the print's name, the country and the prices in that "
       "language, the producer, the order page, the terms of that language in full, no dash in our own words",
-      len({mails8[l_][0] for l_ in PR.LANGS}) == 8 and all(oi in mails8[l_][0] for l_ in PR.LANGS)
+      len({mails8[l_][0] for l_ in PR.LANGS}) == 9 and all(oi in mails8[l_][0] for l_ in PR.LANGS)
       and all(PR.product_name("poster50", l_) in mails8[l_][1] and PR.country_name("LT", l_) in mails8[l_][1] and pay.price_text(3500 + 849, l_, "eur") in mails8[l_][1]
               and "Picanova GmbH" in mails8[l_][1] and f"/order?o={oi}&k={ki}&lang={l_}" in mails8[l_][1] and PACK["docs"][l_]["terms"]["text"][:200] in mails8[l_][1]
               and PR.ADDON_CONF[l_]["p1"].split("{time}")[0] in mails8[l_][1] and PR.time_text("poster50", "LT", l_) in mails8[l_][1] for l_ in PR.LANGS)
       and not re.search(DASH, json.dumps([PR.ADDON_CONF, PR.SUBMIT_NOTE_ADDON], ensure_ascii=False))
-      and len(set(PR.SUBMIT_NOTE_ADDON.values())) == 8 and set(PR.SUBMIT_NOTE_ADDON) == set(PR.ADDON_CONF) == set(PR.LANGS),
+      and len(set(PR.SUBMIT_NOTE_ADDON.values())) == 9 and set(PR.SUBMIT_NOTE_ADDON) == set(PR.ADDON_CONF) == set(PR.LANGS),
       [l_ for l_ in PR.LANGS if PR.product_name("poster50", l_) not in mails8[l_][1] or pay.price_text(3500 + 849, l_, "eur") not in mails8[l_][1]])
 
 # ============================================================================================ 11. the acrylic block
@@ -1413,7 +1416,7 @@ check("the block in the tables: kind block, 20 cm, merchOne's SKU ABS0200201 (bl
       bk == {"id": "block20", "kind": "block", "cm": 20, "sku": BLOCK_SKU, "price": 7900, "on": 1} and PR.product("canvas40")["price"] == 4900
       and brec.get("blueprint") == 18 and brec.get("design_mm") == [200.0, 200.0] and brec.get("file_mm") == [204.0, 204.0] and brec.get("trim_mm") == 2.0
       and PR.product_name("block20", "en") == "Acrylic block 20\u00a0×\u00a020\u00a0cm" and PR.product_name("block20", "lt") == "Akrilo blokas 20\u00a0×\u00a020\u00a0cm"
-      and len({PR.product_name("block20", l_) for l_ in PR.LANGS}) == 8 and len({PR.PRINT_NAMES["kinds"]["block"][l_] for l_ in PR.LANGS}) == 8
+      and len({PR.product_name("block20", l_) for l_ in PR.LANGS}) == 9 and len({PR.PRINT_NAMES["kinds"]["block"][l_] for l_ in PR.LANGS}) == 9
       and not re.search(DASH, json.dumps(PR.PRINT_NAMES["kinds"], ensure_ascii=False)), (bk, brec, [PR.product_name("block20", l_) for l_ in PR.LANGS]))
 bgeo = PR.file_geometry(BLOCK_SKU, 4096)
 ab = np.zeros((300, 450, 3), dtype=np.uint8)
@@ -1492,7 +1495,7 @@ check("glossy metal 30, 40 and 60 cm at the prices of the acrylic (merchOne's bl
       and PR.product_name("metal40", "lt") == "Blizgus metalas 40\u00a0×\u00a040\u00a0cm" and PR.product_name("metal40", "en").startswith("Glossy metal print 40")
       and set(PR.PRINT_NAMES["about"]) == set(PR.PRINT_NAMES["kinds"]) == {"acrylic", "metal", "canvas", "poster", "block", "keyring"}
       and all(len(PR.PRINT_NAMES["about"][k_][l_]) > 12 and PR.PRINT_NAMES["kinds"][k_][l_] for k_ in PR.PRINT_NAMES["about"] for l_ in PR.LANGS)
-      and len({PR.PRINT_NAMES["about"][k_][l_] for k_ in PR.PRINT_NAMES["about"] for l_ in PR.LANGS}) == 48
+      and len({PR.PRINT_NAMES["about"][k_][l_] for k_ in PR.PRINT_NAMES["about"] for l_ in PR.LANGS}) == 6 * len(PR.LANGS)
       and not re.search(DASH, json.dumps([PR.PRINT_NAMES["kinds"], PR.PRINT_NAMES["about"]], ensure_ascii=False)), [PR.product_name("metal40", l_) for l_ in PR.LANGS])
 mg12 = {p_["id"]: (min(PR.margin(p_["id"], cc_) for cc_ in PR.countries()), max(PR.margin(p_["id"], cc_) for cc_ in PR.countries())) for p_ in PR.products(offered=False)}
 check("what each earns, least to most over the 27 countries (the build's own table): metal 39.70, 47.64 and 67.41 EUR at least, the canvas 26.85 and 35.44, the small "
@@ -1573,7 +1576,7 @@ check("the sentence of a print's time in the eight languages: its production, th
       and all(not re.search(r"[{}]", PR.time_text(p_["id"], cc_, l_)) and not re.search(DASH, PR.time_text(p_["id"], cc_, l_))
               and str(PR.production_days(p_["id"])) in PR.time_text(p_["id"], cc_, l_) and f"({PR.country_name(cc_, l_)})" in PR.time_text(p_["id"], cc_, l_)
               for p_ in PR.products(offered=False) for cc_ in ("LT", "FI", "DE", "SE", "HR") for l_ in PR.LANGS)
-      and len({PR.time_text("poster50", "LT", l_) for l_ in PR.LANGS}) == 8, PR.time_text("canvas40", "LT", "lt"))
+      and len({PR.time_text("poster50", "LT", l_) for l_ in PR.LANGS}) == 9, PR.time_text("canvas40", "LT", "lt"))
 ot1, kt1 = draft(lang="lt")
 c, jt1 = co(ot1, kt1, lang="lt", print={"product": "canvas40", "country": "LT"}, consent_print=True)
 pt1 = H.Fake.creates[-1][0]

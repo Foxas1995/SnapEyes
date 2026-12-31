@@ -754,7 +754,10 @@ async function checkGuide() {
 // (215,200 to 216,052 B), measured on 58b5cc4 against the tree with it (the CSS and /order did not move). A product and words, not motion.
 // The same change's utilities (the highlighted shutter and the gold circle at the lock) moved both pages' CSS by +8 B (14,797 to 14,805 B gzip, measured on 58b5cc4
 // against the tree with it).
-const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 } };
+// French, the site's ninth language (2026-12-31, EU edition only: the words of /try and /order, the print words, the checkout wording and the AI-material sentence, all in the
+// chunks both tools load, as the eight languages before it) moved the base of /try by +9,372 B JS (216,230 to 225,602 B) and of /order by +5,510 B JS (146,097 to 151,607 B),
+// measured on e284b79 against the tree with it (the CSS of both pages is 14,803 B before and after). Words, not motion.
+const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852 + 9372, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707 + 5510, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 } };
 function firstLoad(page) {
   const html = readFileSync(join(dist, page), 'utf8');
   const seen = new Map();

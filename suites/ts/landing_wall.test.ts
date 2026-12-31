@@ -12,14 +12,15 @@ import hr from '../../src/landing/copy/hr.json';
 import fi from '../../src/landing/copy/fi.json';
 import et from '../../src/landing/copy/et.json';
 import lv from '../../src/landing/copy/lv.json';
+import fr from '../../src/landing/copy/fr.json';
 import type { LandingCopy } from '../../src/landing/copy/types';
 import { GALLERY, MORE, STAGE, WALL_THUMBS } from '../../src/landing/assets.data';
 import { ARTS, DEFAULT_MATERIAL, MATERIALS, artFor, glintFor, hasScene } from '../../src/landing/wallScenes';
 import { printProducts } from '../../src/shared/prints';
 
 type Row = [string, boolean, string?];
-const COPIES = { en, de, lt, hu, hr, fi, et, lv } as unknown as Record<string, LandingCopy>;
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+const COPIES = { en, de, lt, hu, hr, fi, et, lv, fr } as unknown as Record<string, LandingCopy>;
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
 const DASH = new RegExp('[' + [0x2012, 0x2013, 0x2014, 0x2015].map((c) => String.fromCharCode(c)).join('') + ']');
 /** The words of things that are not sold, in the eight languages: aluminium, a framed print, a mat, a standoff. */
 const NOT_SOLD = /alumin|alumiin|alumīn|framed|gerahmt|įrėmin|keretez|uokviren|kehystet|raamitud|ierāmēt|passepartout|paspart|paspis|standoff|abstandhalter|távtartó|distancer|seinäkiinnike|distantshoidik|distancer/i;

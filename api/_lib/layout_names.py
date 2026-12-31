@@ -26,21 +26,21 @@ middle, the others round it) is named by the work of 2026-10-20 that brought the
 Hungarian has been read by a native speaker yet (README): every word of a v3 id is on that review list.
 """
 LAYOUT_NAMES = {
-    "single": {"en": "Single", "de": "Einzeln", "lt": "Viena akis", "hu": "Egy szem", "hr": "Jedno oko", "fi": "Yksi silmä", "et": "Üks silm", "lv": "Viena acs"},
-    "pair": {"en": "Pair", "de": "Paar", "lt": "Pora", "hu": "Pár", "hr": "Par", "fi": "Pari", "et": "Paar", "lv": "Pāris"},
-    "trio": {"en": "Triangle", "de": "Dreieck", "lt": "Trikampis", "hu": "Háromszög", "hr": "Trokut", "fi": "Kolmio", "et": "Kolmnurk", "lv": "Trīsstūris"},
-    "diag": {"en": "Diagonal", "de": "Diagonale", "lt": "Įstrižai", "hu": "Átlós", "hr": "Dijagonalno", "fi": "Vinottain", "et": "Diagonaalis", "lv": "Pa diagonāli"},
-    "zigzag": {"en": "Zigzag", "de": "Zickzack", "lt": "Zigzagas", "hu": "Cikcakk", "hr": "Cik-cak", "fi": "Siksak", "et": "Siksak", "lv": "Zigzags"},
-    "cluster": {"en": "Cluster", "de": "Gruppe", "lt": "Grupė", "hu": "Csoport", "hr": "Skupina", "fi": "Ryhmä", "et": "Kobar", "lv": "Grupa"},
-    "ring": {"en": "Ring", "de": "Ring", "lt": "Žiedas", "hu": "Gyűrű", "hr": "Prsten", "fi": "Rengas", "et": "Rõngas", "lv": "Gredzens"},
-    "brick": {"en": "Rows", "de": "Reihen", "lt": "Eilės", "hu": "Sorok", "hr": "Redovi", "fi": "Rivit", "et": "Read", "lv": "Rindas"},
-    "flower": {"en": "Flower", "de": "Blume", "lt": "Gėlė", "hu": "Virág", "hr": "Cvijet", "fi": "Kukka", "et": "Lill", "lv": "Zieds"},
-    "chain": {"en": "Chain", "de": "Kette", "lt": "Grandinė", "hu": "Lánc", "hr": "Lanac", "fi": "Ketju", "et": "Kett", "lv": "Ķēde"},
-    "orbit": {"en": "Orbit", "de": "Umlaufbahn", "lt": "Orbita", "hu": "Pálya", "hr": "Orbita", "fi": "Kiertorata", "et": "Orbiit", "lv": "Orbīta"},
-    "duo": {"en": "Side by side", "de": "Nebeneinander", "lt": "Greta", "hu": "Egymás mellett", "hr": "Jedno uz drugo", "fi": "Vierekkäin", "et": "Kõrvuti", "lv": "Blakus"},
-    "fusion": {"en": "Fusion", "de": "Fusion", "lt": "Susiliejimas", "hu": "Összeolvadás", "hr": "Stapanje", "fi": "Fuusio", "et": "Sulandus", "lv": "Saplūšana"},
-    "triangle": {"en": "Triangle", "de": "Dreieck", "lt": "Trikampis", "hu": "Háromszög", "hr": "Trokut", "fi": "Kolmio", "et": "Kolmnurk", "lv": "Trīsstūris"},
-    "row": {"en": "In a row", "de": "In einer Reihe", "lt": "Vienoje eilėje", "hu": "Egy sorban", "hr": "U nizu", "fi": "Rivissä", "et": "Reas", "lv": "Vienā rindā"},
-    "grid": {"en": "Grid", "de": "Raster", "lt": "Tinklelis", "hu": "Rács", "hr": "Mreža", "fi": "Ruudukko", "et": "Ruudustik", "lv": "Režģis"},
-    "galaxy": {"en": "Galaxy", "de": "Galaxie", "lt": "Galaktika", "hu": "Galaxis", "hr": "Galaksija", "fi": "Galaksi", "et": "Galaktika", "lv": "Galaktika"}
+    "single": {"en": "Single", "de": "Einzeln", "lt": "Viena akis", "hu": "Egy szem", "hr": "Jedno oko", "fi": "Yksi silmä", "et": "Üks silm", "lv": "Viena acs", "fr": "Un œil"},
+    "pair": {"en": "Pair", "de": "Paar", "lt": "Pora", "hu": "Pár", "hr": "Par", "fi": "Pari", "et": "Paar", "lv": "Pāris", "fr": "Duo"},
+    "trio": {"en": "Triangle", "de": "Dreieck", "lt": "Trikampis", "hu": "Háromszög", "hr": "Trokut", "fi": "Kolmio", "et": "Kolmnurk", "lv": "Trīsstūris", "fr": "Triangle"},
+    "diag": {"en": "Diagonal", "de": "Diagonale", "lt": "Įstrižai", "hu": "Átlós", "hr": "Dijagonalno", "fi": "Vinottain", "et": "Diagonaalis", "lv": "Pa diagonāli", "fr": "Diagonale"},
+    "zigzag": {"en": "Zigzag", "de": "Zickzack", "lt": "Zigzagas", "hu": "Cikcakk", "hr": "Cik-cak", "fi": "Siksak", "et": "Siksak", "lv": "Zigzags", "fr": "Zigzag"},
+    "cluster": {"en": "Cluster", "de": "Gruppe", "lt": "Grupė", "hu": "Csoport", "hr": "Skupina", "fi": "Ryhmä", "et": "Kobar", "lv": "Grupa", "fr": "Groupe"},
+    "ring": {"en": "Ring", "de": "Ring", "lt": "Žiedas", "hu": "Gyűrű", "hr": "Prsten", "fi": "Rengas", "et": "Rõngas", "lv": "Gredzens", "fr": "Anneau"},
+    "brick": {"en": "Rows", "de": "Reihen", "lt": "Eilės", "hu": "Sorok", "hr": "Redovi", "fi": "Rivit", "et": "Read", "lv": "Rindas", "fr": "Rangées"},
+    "flower": {"en": "Flower", "de": "Blume", "lt": "Gėlė", "hu": "Virág", "hr": "Cvijet", "fi": "Kukka", "et": "Lill", "lv": "Zieds", "fr": "Fleur"},
+    "chain": {"en": "Chain", "de": "Kette", "lt": "Grandinė", "hu": "Lánc", "hr": "Lanac", "fi": "Ketju", "et": "Kett", "lv": "Ķēde", "fr": "Chaîne"},
+    "orbit": {"en": "Orbit", "de": "Umlaufbahn", "lt": "Orbita", "hu": "Pálya", "hr": "Orbita", "fi": "Kiertorata", "et": "Orbiit", "lv": "Orbīta", "fr": "Orbite"},
+    "duo": {"en": "Side by side", "de": "Nebeneinander", "lt": "Greta", "hu": "Egymás mellett", "hr": "Jedno uz drugo", "fi": "Vierekkäin", "et": "Kõrvuti", "lv": "Blakus", "fr": "Côte à côte"},
+    "fusion": {"en": "Fusion", "de": "Fusion", "lt": "Susiliejimas", "hu": "Összeolvadás", "hr": "Stapanje", "fi": "Fuusio", "et": "Sulandus", "lv": "Saplūšana", "fr": "Fusion"},
+    "triangle": {"en": "Triangle", "de": "Dreieck", "lt": "Trikampis", "hu": "Háromszög", "hr": "Trokut", "fi": "Kolmio", "et": "Kolmnurk", "lv": "Trīsstūris", "fr": "Triangle"},
+    "row": {"en": "In a row", "de": "In einer Reihe", "lt": "Vienoje eilėje", "hu": "Egy sorban", "hr": "U nizu", "fi": "Rivissä", "et": "Reas", "lv": "Vienā rindā", "fr": "En ligne"},
+    "grid": {"en": "Grid", "de": "Raster", "lt": "Tinklelis", "hu": "Rács", "hr": "Mreža", "fi": "Ruudukko", "et": "Ruudustik", "lv": "Režģis", "fr": "Grille"},
+    "galaxy": {"en": "Galaxy", "de": "Galaxie", "lt": "Galaktika", "hu": "Galaxis", "hr": "Galaksija", "fi": "Galaksi", "et": "Galaktika", "lv": "Galaktika", "fr": "Galaxie"}
 }

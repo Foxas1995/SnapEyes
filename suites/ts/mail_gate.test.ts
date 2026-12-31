@@ -16,7 +16,7 @@ import type { Eye } from '../../src/try/multi';
 type Row = [string, boolean, string?];
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const html = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el);
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
 
 const reply = (data: Record<string, unknown> | null, status = 200, reason = ''): ApiReply<unknown> =>
   ({ ok: status < 400 && status > 0, status, data, reason, error: '', retry: false, retryAfter: 0 });

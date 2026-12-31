@@ -25,7 +25,7 @@ const text = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').re
 const sp = (x: string) => x.replace(/\s+/g, ' ');
 const has = (h: string, id: string) => h.includes(`data-testid="${id}"`);
 const DASH = new RegExp('[' + [0x2012, 0x2013, 0x2014, 0x2015].map((c) => String.fromCharCode(c)).join('') + ']');
-const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const;
+const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const;
 const noop = () => undefined;
 const read = (p: string) => readFileSync(p, 'utf8');
 
@@ -219,15 +219,15 @@ export async function run(): Promise<Row[]> {
       && text(card({ initial: { choice: { product: 'keyring', country: 'LT' } } })).includes(`Keyring, ${money(2000, 'eur', 'en')}`)
       && text(hk).includes(`Keyring, ${money(2000, 'eur', 'en')}`) && !/Keyring \d/.test(sp(text(hk))) && /data-kind="keyring"/.test(hk) && text(hk).includes(kindAbout('keyring', 'en'))
       && has(hk, 'print-shipping') && has(hk, 'print-total'), text(hk).slice(0, 300));
-  check('the offer\'s words in the eight languages: every string filled, eight different titles and leads, no dash, no price and no digit in the lead, the function '
+  check('the offer\'s words in the nine languages: every string filled, nine different titles and leads, no dash, no price and no digit in the lead, the function '
     + 'words keep their arguments', LANGS.every((l) => {
     const o = ORDER_COPY[l].offer;
     const strings = Object.values(o).filter((v): v is string => typeof v === 'string');
     return strings.length === 23 &&strings.every((s) => s.trim().length > 2) && !DASH.test(JSON.stringify(o)) && !/[\d€]/.test(o.lead) && o.option('NAME', 'PRICE').includes('NAME')
       && o.option('NAME', 'PRICE').includes('PRICE') && o.mockAlt('NAME').includes('NAME') && !!ORDER_COPY[l].print.preparingNow && !DASH.test(ORDER_COPY[l].print.preparingNow);
-  }) && new Set(LANGS.map((l) => ORDER_COPY[l].offer.title)).size === 8 && new Set(LANGS.map((l) => ORDER_COPY[l].offer.lead)).size === 8
-    && new Set(LANGS.map((l) => ORDER_COPY[l].offer.done)).size === 8, LANGS.map((l) => Object.values(ORDER_COPY[l].offer).filter((v) => typeof v === 'string').length).join());
-  for (const [l, cc] of [['lt', 'LT'], ['de', 'DE'], ['hu', 'HU'], ['hr', 'HR'], ['fi', 'FI'], ['et', 'EE'], ['lv', 'LV']] as const) {
+  }) && new Set(LANGS.map((l) => ORDER_COPY[l].offer.title)).size === LANGS.length && new Set(LANGS.map((l) => ORDER_COPY[l].offer.lead)).size === LANGS.length
+    && new Set(LANGS.map((l) => ORDER_COPY[l].offer.done)).size === LANGS.length, LANGS.map((l) => Object.values(ORDER_COPY[l].offer).filter((v) => typeof v === 'string').length).join());
+  for (const [l, cc] of [['lt', 'LT'], ['de', 'DE'], ['hu', 'HU'], ['hr', 'HR'], ['fi', 'FI'], ['et', 'EE'], ['lv', 'LV'], ['fr', 'FR']] as const) {
     const hx = card({ C: ORDER_COPY[l], lang: l, market: l === 'lt' || l === 'hr' ? l : 'eu', initial: { choice: { product: 'poster50', country: cc } } }, l);
     const o = ORDER_COPY[l].offer;
     check(`${l}: the card in that language (its heading, the print's and the country's names, its shipping and total words, the button's statutory words, the print box of that language)`,

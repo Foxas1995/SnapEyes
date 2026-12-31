@@ -51,7 +51,7 @@ export async function run(): Promise<Array<[string, boolean, string?]>> {
   }
   // 2026-11-13: the other six languages (Lithuanian, Hungarian, Croatian and the new Finnish, Estonian and Latvian: src/try/copy.<lang>.ts) hold the same promise. Their
   // sentences are written with plain spaces between number and unit, so the no-break spaces stay a rule of the two languages above; what is held here is what the line says.
-  for (const lg of ['lt', 'hu', 'hr', 'fi', 'et', 'lv'] as const) {
+  for (const lg of ['lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'] as const) {
     const r = COPY[lg].result;
     const sq = r.previewFile(true), wide = r.previewFile(false);
     check(`${lg}: the preview line promises 60 x 60 cm only for the square artwork, and names the 4096 px and one side of 60 cm otherwise`,

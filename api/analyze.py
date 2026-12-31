@@ -26,6 +26,7 @@ from _lib.analyze_hr import TEXT_HR
 from _lib.analyze_fi import TEXT_FI
 from _lib.analyze_et import TEXT_ET
 from _lib.analyze_lv import TEXT_LV
+from _lib.analyze_fr import TEXT_FR
 
 # ---- capture targets: ONE block. The verdict, the tips and the "targets" the capture screen shows all read
 # these, so the numbers a customer is told can never disagree with the numbers that judge the photo.
@@ -701,7 +702,7 @@ TEXT_DE = {
                 "ungenau. Bitte machen Sie ein weiteres Foto.",
 }
 
-TEXTS = {"de": TEXT_DE, "lt": TEXT_LT, "hu": TEXT_HU, "hr": TEXT_HR, "fi": TEXT_FI, "et": TEXT_ET, "lv": TEXT_LV}   # by the request's "lang"; English is inline
+TEXTS = {"de": TEXT_DE, "lt": TEXT_LT, "hu": TEXT_HU, "hr": TEXT_HR, "fi": TEXT_FI, "et": TEXT_ET, "lv": TEXT_LV, "fr": TEXT_FR}   # by the request's "lang"; English is inline
 
 def analyze(body):
     """POST /api/analyze (the module text). A failure after the photo's kept copy was started (the vision model busy, an error) writes its JSON too, with
@@ -943,7 +944,7 @@ def _analyze(body, box):
 
     mine = words(lang)
     msg, tips = mine["message"], mine["tips"]
-    all_words = {l: words(l) for l in ("en", "de", "lt", "hu", "hr", "fi", "et", "lv")}
+    all_words = {l: words(l) for l in ("en", "de", "lt", "hu", "hr", "fi", "et", "lv", "fr")}
     capture = {"verdict": verdict, "detail": detail, "fibre_score": round(fscore, 2),
                "fibre": round(fibre, 2), "basis": round(basis, 2), "glare_on_fibres_pct": round(glare_fib, 1), "diameter_px": int(diam_orig),
                "sclera_b": None if not tint else round(tint["b"], 1), "sclera_a": None if not tint else round(tint["a"], 1),
