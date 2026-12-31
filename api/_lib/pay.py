@@ -2174,6 +2174,7 @@ def render_mail(blocks, lang, title):
     esc = lambda s: html.escape(str(s), quote=True)
     t, h = [], []
     after_heading = False
+    colon = "\u00a0:" if lang == "fr" else ":"      # French sets a no-break space before it (the letters' two lines; the rows' labels bring their own)
     for b in blocks:
         kind = b[0]
         if kind == "h":
@@ -2204,11 +2205,11 @@ def render_mail(blocks, lang, title):
                      f'style="display:block;width:320px;max-width:100%;height:auto;border-radius:12px"></a></p>')
             continue
         elif kind == "btn":
-            part = f"{b[1]}:\n{b[2]}"
+            part = f"{b[1]}{colon}\n{b[2]}"
             hp = (f'<p style="margin:18px 0 18px"><a href="{esc(b[2])}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#d4af37;'
                   f'color:#1a1a1a;font-weight:bold;text-decoration:none">{esc(b[1])}</a></p>')
         elif kind == "small":
-            part = f"{b[1]}\n{b[2]}: {b[3]}"
+            part = f"{b[1]}\n{b[2]}{colon} {b[3]}"
             hp = (f'<p style="margin:24px 0 0;font-size:12px;color:#777">{esc(b[1])} <a href="{esc(b[3])}" style="color:#777">{esc(b[2])}</a></p>')
         else:
             continue

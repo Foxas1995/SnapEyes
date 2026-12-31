@@ -1,13 +1,14 @@
-// The e-mail before the result, the page's half without React (api/_lib/lead.py; the owner's decision of 2026-12-02): on the Lithuanian /try an e-mail is asked
-// for before the artwork is shown, the server sends the picture to it, and a letter's link opens the artwork again. No other language and not the US market:
-// asksHere() is false there and nothing of this runs.
+// The e-mail before the result, the page's half without React (api/_lib/lead.py; the owner's decisions of 2026-12-02 and 2026-12-31): on the Lithuanian and the
+// French /try an e-mail is asked for before the artwork is shown, the server sends the picture to it, and a letter's link opens the artwork again. No other
+// language and not the US market: asksHere() is false there and nothing of this runs.
 // WHAT IT KEEPS. sessionStorage "snapeyes.lead", the tab's life: that the e-mail was given, and the number and the upload token of this visit's lead (the token
 // only adds this page's eyes to it, it opens nothing). Never the address. A failed save, a refusal or no answer counts as given: the visitor is never held back.
-// THE LINK of a letter is /try?lang=lt&r=<id>.<secret>: r is read once, when this file loads, and leaves the address bar at once, before the Meta pixel or
+// THE LINK of a letter is /try?lang=<the lead's>&r=<id>.<secret>: r is read once, when this file loads, and leaves the address bar at once, before the Meta pixel or
 // anything else of the page starts (main.tsx imports it through TryApp first); the utm_ parameters stay for the counter.
 import { callApi } from '../order/api';
 import { currentMarket } from '../shared/markets';
 import { VISIT } from '../shared/visit';
+import { T } from './copy';
 import type { Art, Eye } from './multi';
 
 const KEY = 'snapeyes.lead';
@@ -73,8 +74,11 @@ export function onLeads(f: () => void): () => void {
   return () => { waiting.delete(f); };
 }
 
-/** Is the e-mail asked for on this page at all: the Lithuanian page, not the US market, and the server takes it. */
-export const asksHere = (lang: string, market: string): boolean => on && lang === 'lt' && market !== 'us';
+/** The pages that ask (api/_lib/lead.py LANGS, the same list; ./mailCopy.ts has their words). */
+export const MAIL_LANGS: readonly string[] = ['lt', 'fr'];
+
+/** Is the e-mail asked for on this page at all: a page of MAIL_LANGS, not the US market, and the server takes it. */
+export const asksHere = (lang: string, market: string): boolean => on && MAIL_LANGS.includes(lang) && market !== 'us';
 
 /** What this tab knows of its lead; null: the e-mail was not given yet. */
 export function readLead(): Lead | null {
@@ -90,7 +94,7 @@ export function keepLead(l: Lead): void {
 
 // ------------------------------------------------------------------------------------------------ the server
 type Api = typeof callApi;
-const body = (lead: Record<string, unknown>) => ({ lead, lang: 'lt', market: currentMarket() });
+const body = (lead: Record<string, unknown>) => ({ lead, lang: T.lang, market: currentMarket() });
 
 /** Give the e-mail. lead null: the address is not one (the only answer that keeps the field); anything else goes on. saved: the server kept it. */
 export async function giveMail(email: string, api: Api = callApi): Promise<{ lead: Lead | null; saved: boolean }> {

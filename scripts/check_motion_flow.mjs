@@ -757,7 +757,9 @@ async function checkGuide() {
 // French, the site's ninth language (2026-12-31, EU edition only: the words of /try and /order, the print words, the checkout wording and the AI-material sentence, all in the
 // chunks both tools load, as the eight languages before it) moved the base of /try by +9,372 B JS (216,230 to 225,602 B) and of /order by +5,510 B JS (146,097 to 151,607 B),
 // measured on e284b79 against the tree with it (the CSS of both pages is 14,803 B before and after). Words, not motion.
-const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852 + 9372, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707 + 5510, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 } };
+// The e-mail before the result on the French page too (2026-12-31, the owner's decision: its fifteen French words and lines, src/try/mailCopy.ts, in the page's own chunk) moved
+// the base of /try by +365 B JS (225,602 to 225,967 B), measured on 14db68d against the tree with it (the CSS and /order did not move). Words, not motion.
+const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852 + 9372 + 365, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707 + 5510, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 } };
 function firstLoad(page) {
   const html = readFileSync(join(dist, page), 'utf8');
   const seen = new Map();

@@ -52,7 +52,7 @@ def handle(req):
             "feedback": feedback.on(),
             # whether the free preview's pictures are kept for the owner's admin page (api/_lib/keep.py: SNAPEYES_KEEP, a store and the daily clean-up that deletes them after 30 days)
             "keep": keep.on(),
-            # whether the Lithuanian /try asks for an e-mail before the result and the letters go (api/_lib/lead.py: SNAPEYES_LEADS, a store, the mail key and the daily clean-up)
+            # whether the Lithuanian and French /try ask for an e-mail before the result and the letters go (api/_lib/lead.py: SNAPEYES_LEADS, a store, the mail key and the daily clean-up)
             "leads": lead.on(),
             # whether /legal/order-mail.json is readable and complete enough for live sales (pay.legal_problem)
             "legal": not pay.legal_problem(),

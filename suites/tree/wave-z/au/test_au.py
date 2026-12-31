@@ -155,6 +155,10 @@ Fake Stripe + Resend + legal pack (wave-r-back/pb/harness.py), a local store fol
 # the checkout wording of those eight as they were. The consent version moves to 2026-12-31.1 (the French checkbox text and print box added; every older text as it was and still
 # quoted under its own version), LEGAL_UPDATED to 2026-12-31. eu_french.json is the EXACT pin of the EU edition as of this work (snap_eu_edition.mjs), eu_count.json stays as the
 # base; eu_french_raw.json (snap_eu.mjs) holds the raw docs the same way. The Australian, Hungarian and US editions have no French text. Checks moved with " - 1231:".
+# 1231m refresh (2026-12-31, the owner's decision, later the same day: the e-mail before the result on the French page too). The EU edition changed on purpose in its PRIVACY POLICY
+# only, in all nine languages, by exactly the blocks of PRIV1231M: where they said "our Lithuanian page" they say "our Lithuanian and French pages". LEGAL_UPDATED stays 2026-12-31.
+# eu_frmail.json is the EXACT pin of the EU edition as of this work (snap_eu_edition.mjs), eu_french.json stays as the base; eu_frmail_raw.json (snap_eu.mjs) holds the raw docs the
+# same way. Checks moved with " - 1231m:".
 import os, sys, json, time, re, subprocess, importlib.util, calendar
 HERE = os.path.dirname(os.path.abspath(__file__))
 SP = os.path.dirname(os.path.dirname(HERE))
@@ -334,6 +338,8 @@ EU_COUNT = json.load(open(os.path.join(HERE, "eu_count.json"), encoding="utf-8")
 EU_COUNT_RAW = json.load(open(os.path.join(HERE, "eu_count_raw.json"), encoding="utf-8"))   # 1225 refresh: the raw docs the same way (snap_eu.mjs), held to eu_lead_raw.json
 EU_FRENCH = json.load(open(os.path.join(HERE, "eu_french.json"), encoding="utf-8"))   # 1231 refresh: the EU edition with French, the ninth language (snap_eu_edition.mjs), the base is eu_count.json
 EU_FRENCH_RAW = json.load(open(os.path.join(HERE, "eu_french_raw.json"), encoding="utf-8"))   # 1231 refresh: the raw docs the same way (snap_eu.mjs), held to eu_count_raw.json
+EU_FRMAIL = json.load(open(os.path.join(HERE, "eu_frmail.json"), encoding="utf-8"))   # 1231m refresh: the EU edition whose privacy policy names the French page too (snap_eu_edition.mjs), the base is eu_french.json
+EU_FRMAIL_RAW = json.load(open(os.path.join(HERE, "eu_frmail_raw.json"), encoding="utf-8"))   # 1231m refresh: the raw docs the same way (snap_eu.mjs), held to eu_french_raw.json
 LEGAL_NOW = "2026-12-31"        # 1231 refresh: the French texts and French among the contract languages. 1225 refresh: the counted steps in the privacy policy. 1202 refresh: the e-mail before the result in the privacy policy. 1126 refresh: the kept free previews in the privacy policy. 1125 refresh: the Meta pixel in the privacy policy. 1124 refresh: the terms' list of prints and prices (the acrylic block, the canvas' price). 1121 refresh (2026-11-21): the print paragraphs (a print is ordered after the artwork). 1113 refresh (2026-11-13): the Finnish, Estonian and Latvian texts of the EU edition. 1111 refresh (2026-11-11): the ceiling of free previews in the privacy policy. 1028 refresh: LEGAL_UPDATED, one date for every legal page and the pack (2026-10-20 for the counter, 2026-10-06 since WP18, 2026-10-05 at WP12, 2026-09-30 before)
 CONSENT_NOW = "2026-12-31.1"    # 1231 refresh: the French text and print box added, every older text as it was
 CONSENT_1113 = "2026-11-13.1"   # 1231 refresh: the version before the French text, which still quotes the eight texts of its customers. 1113 refresh: the Finnish, Estonian and Latvian texts and print boxes added, every older text as it was
@@ -858,7 +864,7 @@ def _step1225(new, old):
 
 count1225 = {l: _step1225(EU_COUNT["privacy"][l], EU_LEAD["privacy"][l]) for l in LANG8}
 count1225_raw = {l: _step1225(EU_COUNT_RAW["privacy"][l], EU_LEAD_RAW["privacy"][l]) for l in LANG2}
-count1225_ok = (all(count1225.values()) and all(count1225_raw.values()) and all(EDI["eu"][d][l] == EU_COUNT[d][l] for d in ("withdrawal", "privacy", "imprint") for l in LANG8)
+count1225_ok = (all(count1225.values()) and all(count1225_raw.values()) and all(EDI["eu"][d][l] == EU_COUNT[d][l] for d in ("withdrawal", "imprint") for l in LANG8)
                 and all(EU_COUNT[d] == EU_LEAD[d] for d in ("terms", "withdrawal", "imprint", "checkout")) and all(EU_COUNT_RAW[d] == EU_LEAD_RAW[d] for d in ("terms", "withdrawal", "imprint"))
                 and EU_COUNT["pack"]["updated"] == "2026-12-25")
 # 1231 (French, see the header): the terms of each of the eight older languages differ from the pin of the counted steps by exactly one block of "contract", the sentence of the
@@ -878,12 +884,30 @@ def _step1231(new, old, l):
 
 french1231 = {l: _step1231(EU_FRENCH["terms"][l], EU_COUNT["terms"][l], l) for l in LANG8}
 french1231_raw = {l: _step1231(EU_FRENCH_RAW["terms"][l], EU_COUNT_RAW["terms"][l], l) for l in LANG2}
-french1231_ok = (all(french1231.values()) and all(french1231_raw.values()) and all(EDI["eu"][d][l] == EU_FRENCH[d][l] for d in DOCS4 for l in LANG9)
+french1231_ok = (all(french1231.values()) and all(french1231_raw.values()) and all(EDI["eu"][d][l] == EU_FRMAIL[d][l] for d in DOCS4 for l in LANG9)
                  and all(EU_FRENCH[d][l] == EU_COUNT[d][l] for d in ("withdrawal", "privacy", "imprint", "checkout") for l in LANG8)
                  and all(EU_FRENCH_RAW[d][l] == EU_COUNT_RAW[d][l] for d in ("withdrawal", "privacy", "imprint") for l in LANG2)
                  and all([x["id"] for x in EDI["eu"][d]["fr"]["sections"]] == [x["id"] for x in EDI["eu"][d]["en"]["sections"]] for d in DOCS4)
                  and all("fr" not in EDI[e][d] for e in ("au", "hu", "us") for d in DOCS4) and EU_FRENCH["pack"]["updated"] == LEGAL_NOW)
-pinned = {d: all(EDI["eu"][d][l] == EU_FRENCH[d][l] for l in LANG2) for d in DOCS4}
+# 1231m (the e-mail before the result on the French page too, see the header): the privacy policy differs from the pin with French by exactly the blocks of PRIV1231M, each replaced
+# by one that names the French page (NAMES_FR), in all nine languages; every other page, the checkout wording and the pack not at all
+PRIV1231M = {"preview": (2, 2), "operations": (1, 1), "services": (1, 1), "retention": (1, 1), "storage": (1, 1), "required": (1, 1)}
+NAMES_FR = {"en": ("French page",), "de": ("französische",), "lt": ("prancūzišk",), "hu": ("francia oldalunk", "francia oldalon"), "hr": ("francusk",), "fi": ("ranskankielise", "ranskankieli"),
+            "et": ("prantsuskeel",), "lv": ("franču lap",), "fr": ("en lituanien et en français", "en lituanien ou en français")}
+
+
+def _step1231m(now, was, l):
+    fr, d = doc_diff(now, was)
+    said = lambda b: any(x in json.dumps(b, ensure_ascii=False) for x in NAMES_FR[l])
+    return (fr and sorted(d) == sorted(PRIV1231M) and all((len(d[k][0]), len(d[k][1])) == n for k, n in PRIV1231M.items())
+            and all(said(b) for v in d.values() for b in v[0]) and not any(said(b) for v in d.values() for b in v[1]))
+
+
+frmail = {l: _step1231m(EU_FRMAIL["privacy"][l], EU_FRENCH["privacy"][l], l) for l in LANG9}
+frmail_raw = {l: _step1231m(EU_FRMAIL_RAW["privacy"][l], EU_FRENCH_RAW["privacy"][l], l) for l in LANG2}
+frmail_ok = (all(frmail.values()) and all(frmail_raw.values()) and all(EU_FRMAIL[d] == EU_FRENCH[d] for d in ("terms", "withdrawal", "imprint", "checkout", "pack"))
+             and all(EU_FRMAIL_RAW[d] == EU_FRENCH_RAW[d] for d in ("terms", "withdrawal", "imprint")))
+pinned = {d: all(EDI["eu"][d][l] == EU_FRMAIL[d][l] for l in LANG2) for d in DOCS4}
 editions4 = {d: sorted(EDI["eu"][d]) for d in DOCS4}
 check("B1 EU terms, withdrawal page and legal notice exactly as before (en, de)"
       " - 0930: the terms differ from before by exactly the contract languages sentence (30efee7) and the price list sentence "
@@ -927,9 +951,11 @@ check("B1 EU terms, withdrawal page and legal notice exactly as before (en, de)"
       " of 2026-12-02): the privacy policy differs from the pin of the kept previews by exactly the blocks of PRIV1202, in all eight languages, the raw docs the same way, nothing else at all"
       " - 1225: the pin is eu_count.json; the privacy policy differs from the pin of the e-mail step by exactly the counter block, in all eight languages"
       " - 1231: the pin is eu_french.json; French is the ninth language: the terms of the eight older ones differ from the pin of the counted steps by exactly the sentence of the"
-      " contract languages (French named too), every other page and the checkout wording not at all, and the French pages have the English sections in their order",
-      french1231_ok and count1225_ok and lead1202_ok and all(same.values()) and terms12_ok and terms18_ok and terms28_ok and prints28c_ok and gift1111g_ok and langs1113_ok and later1121_ok and block1124_ok and pixel1125_ok and terms1125c_ok and value1125v_ok and keep1126_ok and all(pinned.values()) and all(v == ["de", "en", "et", "fi", "fr", "hr", "hu", "lt", "lv"] for v in editions4.values()),
-      (french1231, french1231_raw, count1225, count1225_raw, lead1202, lead1202_raw, same, keep1126, keep1126_raw, value1125v, terms12_ok, terms18_ok, terms28_ok, prints28c_ok, gift1111g_ok, langs1113_ok, later1121_ok, block1124_ok, block1124, pixel1125, pixel1125_raw, terms1125c, terms1125c_raw, {n: {l: {k: [len(v[0]), len(v[1])] for k, v in d.items()} for l, (fr, d) in x.items()} for n, x in later1121.items()}, {l: {k: [len(v[0]), len(v[1])] for k, v in d.items()} for l, (fr, d) in terms1111g.items()}, {l: {k: [len(v[0]), len(v[1])] for k, v in d.items()} for l, (fr, d) in terms28c.items()}, pinned, editions4, {l: {k: [len(v[0]), len(v[1])] for k, v in d.items()} for l, (fr, d) in terms18.items()}))
+      " contract languages (French named too), every other page and the checkout wording not at all, and the French pages have the English sections in their order"
+      " - 1231m: the pin is eu_frmail.json; the privacy policy differs from the pin with French by exactly the blocks of PRIV1231M, each naming the French page too, in all nine languages,"
+      " nothing else at all",
+      frmail_ok and french1231_ok and count1225_ok and lead1202_ok and all(same.values()) and terms12_ok and terms18_ok and terms28_ok and prints28c_ok and gift1111g_ok and langs1113_ok and later1121_ok and block1124_ok and pixel1125_ok and terms1125c_ok and value1125v_ok and keep1126_ok and all(pinned.values()) and all(v == ["de", "en", "et", "fi", "fr", "hr", "hu", "lt", "lv"] for v in editions4.values()),
+      (frmail, frmail_raw, french1231, french1231_raw, count1225, count1225_raw, lead1202, lead1202_raw, same, keep1126, keep1126_raw, value1125v, terms12_ok, terms18_ok, terms28_ok, prints28c_ok, gift1111g_ok, langs1113_ok, later1121_ok, block1124_ok, block1124, pixel1125, pixel1125_raw, terms1125c, terms1125c_raw, {n: {l: {k: [len(v[0]), len(v[1])] for k, v in d.items()} for l, (fr, d) in x.items()} for n, x in later1121.items()}, {l: {k: [len(v[0]), len(v[1])] for k, v in d.items()} for l, (fr, d) in terms1111g.items()}, {l: {k: [len(v[0]), len(v[1])] for k, v in d.items()} for l, (fr, d) in terms28c.items()}, pinned, editions4, {l: {k: [len(v[0]), len(v[1])] for k, v in d.items()} for l, (fr, d) in terms18.items()}))
 priv_diff = {l: doc_diff(EU_1ACEF["privacy"][l], EU_BEFORE["privacy"][l]) for l in LANG2}   # 1005: the old differences, on the pin of 1acef38
 priv_ok = {l: fr and sorted(d) == sorted(PRIV_ALLOWED[l])
            and all(len(d[sec][0]) == na and len(d[sec][1]) == nr and holds(d[sec][0], pa) and holds(d[sec][1], pr)
@@ -937,13 +963,13 @@ priv_ok = {l: fr and sorted(d) == sorted(PRIV_ALLOWED[l])
            for l, (fr, d) in priv_diff.items()}
 priv_diff12 = {l: doc_diff(EU_WP18["privacy"][l], EU_1ACEF["privacy"][l]) for l in LANG2}      # 1020: the policy as of WP18 against the pin of 1acef38 (the live one is checked against WP18 in B2b)
 priv12_ok = {l: fr and wp12_ok(d, PRIV12[l]) for l, (fr, d) in priv_diff12.items()}
-priv_pinned = {l: EDI["eu"]["privacy"][l] == EU_COUNT["privacy"][l] for l in LANG2}      # 1125v: the pin of the value vouchers; 1126: of the kept free previews
+priv_pinned = {l: EDI["eu"]["privacy"][l] == EU_FRMAIL["privacy"][l] for l in LANG2}      # 1125v: the pin of the value vouchers; 1126: of the kept free previews
 check("B2 EU privacy policy: only two sentences added per language (the market key, the country hint), all else as before"
       " - 0930: plus the language switch sentence (30efee7) and the price test sentences (1acef38: the anonymous visitor number, "
       "the events, the data passed to Stripe); pinned to eu_1acef38.json"
       " - 1005: pinned to eu_wp12.json; the policy differs from the pin of 1acef38 by exactly the blocks of PRIV12 (the example without a style, the order of the "
       "eyes, the date, the look, the derived eye profile, the plan code to Stripe, the same facts in the retention and storage lists)"
-      " - 1125v: pinned to eu_value.json (its one block of the section vouchers is held by B1) - 1126: pinned to eu_keep.json (the kept free previews, held by B1) - 1202: pinned to eu_lead.json (held by B1) - 1225: pinned to eu_count.json (held by B1)",
+      " - 1125v: pinned to eu_value.json (its one block of the section vouchers is held by B1) - 1126: pinned to eu_keep.json (the kept free previews, held by B1) - 1202: pinned to eu_lead.json (held by B1) - 1225: pinned to eu_count.json (held by B1) - 1231m: pinned to eu_frmail.json (held by B1)",
       all(priv_ok.values()) and all(priv12_ok.values()) and all(priv_pinned.values()),
       (priv_ok, priv12_ok, priv_pinned, {l: {k: [len(v[0]), len(v[1])] for k, v in d.items()} for l, (fr, d) in priv_diff12.items()}))
 
@@ -1188,7 +1214,7 @@ T = EDI["au"]["terms"]
 # 1028c: the Australian edition is made from the EU texts BEFORE the prints (src/legal/editions.ts applies src/legal/docs/prints.ts to the EU edition only): its base
 # is the pin of hr, the EU edition as it was before the prints, which the EU edition of now differs from by exactly PRINTS28C and PRIV28C (B1, B2b)
 EU_BASE = {d: EU_HR[d] for d in DOCS4}
-EU_BASE["privacy"] = EU_COUNT_RAW["privacy"]   # 1225: the raw policy with the counted steps (B1 holds it to eu_lead_raw.json plus exactly that block)   # 1202: the raw policy with the e-mail before the result (B1 holds it to eu_keep_raw.json plus exactly that)   # 1126: the raw policy with the kept free previews (B1 holds it to eu_value_raw.json plus exactly those). 1125: the raw policy with the Meta pixel's passages (B1 holds it to eu_cap_raw.json plus exactly those). 1111: the raw policy with the paragraph of the daily ceiling of free previews (B2b holds it to the pin of hr plus exactly that)
+EU_BASE["privacy"] = EU_FRMAIL_RAW["privacy"]   # 1231m: the raw policy that names the French page (B1 holds it to eu_french_raw.json plus exactly that)   # 1225: the raw policy with the counted steps (B1 holds it to eu_lead_raw.json plus exactly that block)   # 1202: the raw policy with the e-mail before the result (B1 holds it to eu_keep_raw.json plus exactly that)   # 1126: the raw policy with the kept free previews (B1 holds it to eu_value_raw.json plus exactly those). 1125: the raw policy with the Meta pixel's passages (B1 holds it to eu_cap_raw.json plus exactly those). 1111: the raw policy with the paragraph of the daily ceiling of free previews (B2b holds it to the pin of hr plus exactly that)
 ids_eu = [s["id"] for s in EU_BASE["terms"]["en"]["sections"]]
 ids_au = [s["id"] for s in T["en"]["sections"]]
 check("C1 AU terms: the EU sections in order, with 'australia' right after 'defects' (en, de) - 1028c: the EU sections before the prints (the pin of hr)",

@@ -8,11 +8,12 @@ import { currentMarket } from '../shared/markets';
 import { T } from './copy';
 import type { Art, Eye } from './multi';
 import { LETTER, Sender, type Lead, type Opened, askLater, asksHere, emailOf, giveMail, keepLead, leadsOn, onLeads, openLink, readLead } from './lead';
-import { MAIL } from './mailCopy';
+import { mailWords } from './mailCopy';
 
-// The e-mail before the result on the Lithuanian /try (the owner's decision of 2026-12-02): the card on the waiting screen, the result screen while it is not
+// The e-mail before the result on the Lithuanian and the French /try (the owner's decisions of 2026-12-02 and 2026-12-31): the card on the waiting screen, the result screen while it is not
 // given, the quiet line on a refused photo, and the hook TryApp holds it all with. The logic and what is kept: ./lead.ts; the words: ./mailCopy.ts; the server
 // and the letters: api/_lib/lead.py. Every other language and the US market: none of this renders.
+// mailWords(T.lang) is read at render time, as every word of /try (./copy.ts).
 
 const CARD = 'fx-card bg-[#0b0e17] border border-gold/25 rounded-2xl p-4';
 // 16 px and more: a smaller field makes an iPhone zoom the page
@@ -22,17 +23,19 @@ interface FieldProps {
   id: string; value: string; onChange: (v: string) => void; busy: boolean; error: string | null;
 }
 
-const MailField: React.FC<FieldProps> = ({ id, value, onChange, busy, error }) => (
-  <input id={id} data-testid="mail-field" type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={254}
+const MailField: React.FC<FieldProps> = ({ id, value, onChange, busy, error }) => {
+  const MAIL = mailWords(T.lang);
+  return <input id={id} data-testid="mail-field" type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={254}
     aria-label={MAIL.label} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-e` : undefined} placeholder={MAIL.placeholder}
-    value={value} disabled={busy} onChange={(e) => onChange(e.target.value)} className={FIELD} />
-);
+    value={value} disabled={busy} onChange={(e) => onChange(e.target.value)} className={FIELD} />;
+};
 
 const FieldError: React.FC<{ id: string; error: string | null }> = ({ id, error }) =>
   (error ? <p id={`${id}-e`} role="alert" data-testid="mail-error" className="text-xs text-rose-200">{error}</p> : null);
 
 /** The card: the question, the field, one short line, one button. onGive answers false when the address is not one. */
 export const MailCard: React.FC<{ button: string; onGive: (email: string) => Promise<boolean> }> = ({ button, onGive }) => {
+  const MAIL = mailWords(T.lang);
   const id = useId();
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
@@ -64,6 +67,7 @@ export const MailCard: React.FC<{ button: string; onGive: (email: string) => Pro
 export const GatedResult: React.FC<{ eye: Eye; enter: boolean; onGive: (email: string) => Promise<boolean> }> = ({ eye, enter, onGive }) => {
   const rev = useRevealFrame(eye);
   const R = T.result.reveal;
+  const MAIL = mailWords(T.lang);
   return (
     <section data-testid="mail-gate" className={`flex flex-col gap-6 ${enter ? 'fx-step' : ''}`}>
       <div>
@@ -83,8 +87,9 @@ export const GatedResult: React.FC<{ eye: Eye; enter: boolean; onGive: (email: s
   );
 };
 
-/** On a refused photo, Lithuanian only: the quiet line that sends the link for another day. */
+/** On a refused photo, on the pages that ask: the quiet line that sends the link for another day. */
 export const LaterLine: React.FC<{ lang: string }> = ({ lang }) => {
+  const MAIL = mailWords(lang);
   const id = useId();
   const on = useLeadsOn();
   const [value, setValue] = useState('');
@@ -116,7 +121,7 @@ export const LaterLine: React.FC<{ lang: string }> = ({ lang }) => {
 
 /** While a letter's link opens, and when it no longer does. */
 export const ReturnNote: React.FC<{ state: 'opening' | 'gone' }> = ({ state }) => (
-  <p role="status" data-testid="return-note" className="mb-4 text-sm text-zinc-200 bg-white/5 border border-white/10 rounded-xl p-3 text-center">{state === 'opening' ? MAIL.opening : MAIL.gone}</p>
+  <p role="status" data-testid="return-note" className="mb-4 text-sm text-zinc-200 bg-white/5 border border-white/10 rounded-xl p-3 text-center">{mailWords(T.lang)[state]}</p>
 );
 
 function useLeadsOn(): boolean {

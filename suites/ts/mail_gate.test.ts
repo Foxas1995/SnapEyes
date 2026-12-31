@@ -1,15 +1,17 @@
-// The e-mail before the result on the Lithuanian /try (the owner's decision of 2026-12-02; src/try/lead.ts, src/try/MailGate.tsx, src/try/mailCopy.ts; the server:
-// api/_lib/lead.py, suite v3lead). What this holds: the address rule is the server's; it is asked for on the Lithuanian page alone, never on the US market and only
+// The e-mail before the result on the Lithuanian and the French /try (the owner's decisions of 2026-12-02 and 2026-12-31; src/try/lead.ts, src/try/MailGate.tsx, src/try/mailCopy.ts; the server:
+// api/_lib/lead.py, suite v3lead). What this holds: the address rule is the server's; it is asked for on those two pages alone, never on the US market and only
 // when /api/health says leads true; what a server or network failure does (the visitor goes on); what is sent and what never is; the card's markup; the way back
 // by a letter's link (the address, the eyes, the draft an order uploads); the wiring of /try. Pure page code; returns its results.
 import { readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Sender, askLater, asksHere, byLetter, emailOf, EMAIL, eyeOf, giveMail, linkOf, noteLeads, openLink, readLead, keepLead } from '../../src/try/lead';
+import { MAIL_LANGS, Sender, askLater, asksHere, byLetter, emailOf, EMAIL, eyeOf, giveMail, linkOf, noteLeads, openLink, readLead, keepLead } from '../../src/try/lead';
 import { GatedResult, LaterLine, MailCard, ReturnNote } from '../../src/try/MailGate';
-import { MAIL } from '../../src/try/mailCopy';
+import { MAIL as MAILS, mailWords } from '../../src/try/mailCopy';
 import { staleEyes } from '../../src/try/checkout';
 import { setCopyLang } from '../../src/try/copy';
+
+const MAIL = MAILS.lt;
 import type { ApiReply } from '../../src/order/api';
 import type { Eye } from '../../src/try/multi';
 
@@ -54,8 +56,11 @@ export async function run(): Promise<Row[]> {
     noteLeads('true');
     check('... and only a literal true is a yes', !asksHere('lt', 'lt'));
     noteLeads(true);
-    check('then on the Lithuanian page alone, in every market but the US one', asksHere('lt', 'lt') && asksHere('lt', 'eu') && !asksHere('lt', 'us') && LANGS.filter((l) => asksHere(l, 'eu')).join() === 'lt');
-    check('... and the quiet line of a refused photo too', LANGS.filter((l) => html(h(LaterLine, { lang: l })) !== '').join() === 'lt');
+    check('then on the Lithuanian and the French page alone, in every market but the US one', asksHere('lt', 'lt') && asksHere('lt', 'eu') && !asksHere('lt', 'us') && asksHere('fr', 'eu') && !asksHere('fr', 'us')
+      && LANGS.filter((l) => asksHere(l, 'eu')).join() === 'lt,fr');
+    check('... the server\'s list is the page\'s, and each has its words', /\nLANGS = \("lt", "fr"\)/.test(read('api/_lib/lead.py').replace(/\r/g, '')) && MAIL_LANGS.join() === 'lt,fr' && Object.keys(MAILS).join() === 'lt,fr'
+      && mailWords('fr') === MAILS.fr && mailWords('lt') === MAILS.lt);
+    check('... and the quiet line of a refused photo too', LANGS.filter((l) => html(h(LaterLine, { lang: l })) !== '').join() === 'lt,fr');
 
     // ---- the card
     setCopyLang('lt');
@@ -66,9 +71,19 @@ export async function run(): Promise<Row[]> {
     check('the words are the owner\'s: under the field "Atsiųsime ir į el. paštą."', MAIL.title === 'Kur atsiųsti Jūsų paveikslą?' && MAIL.line === 'Atsiųsime ir į el. paštą.' && MAIL.show === 'Rodyti mano paveikslą'
       && MAIL.later === 'Neišeina dabar? Atsiųsime nuorodą, pabandysite dienos šviesoje.');
     const dash = new RegExp('[' + [0x2012, 0x2013, 0x2014, 0x2015].map((c) => String.fromCharCode(c)).join('') + ']');
-    check('no dash and no price in the words', Object.values(MAIL).every((s) => s.length > 2 && !dash.test(s) && !/€|eur|nuolaid/i.test(s)));
+    check('no dash and no price in the words of either language', Object.values(MAILS).flatMap((m) => Object.values(m)).every((s) => s.length > 2 && !dash.test(s) && !/€|eur|nuolaid/i.test(s)));
     const gate = html(h(GatedResult, { eye: eye('a'), enter: false, onGive: async () => true }));
     check('while it is not given the result shows the before and after and the card, and nothing of the artwork, the styles or the price', gate.includes(MAIL.title) && gate.includes('data:image/jpeg;base64,QQ') && !/data-testid="artwork"|buy-card|price/.test(gate), gate.slice(0, 200));
+    setCopyLang('fr');
+    const F = MAILS.fr, frCard = html(h(MailCard, { button: F.show, onGive: async () => true })), frGate = html(h(GatedResult, { eye: eye('a'), enter: false, onGive: async () => true }));
+    check('the French page has the same card in French, one short line and no checkbox, and not one Lithuanian word', frCard.includes(F.title) && frCard.includes(F.line) && frCard.includes(F.placeholder) && frCard.includes(F.show)
+      && (frCard.match(/<p /g) ?? []).length === 1 && !/checkbox/.test(frCard) && frGate.includes(F.title) && frGate.includes(F.show) && Object.values(MAIL).every((w) => !frCard.includes(w) && !frGate.includes(w)), frCard);
+    check('... French as the page writes it: a no-break space before ? and !, never a plain one, and the typographic apostrophe', Object.values(F).every((w) => !/ [?!:;]/.test(w) && !/'/.test(w)) && /\u00a0\?$/.test(F.title));
+    check('... the notes and the quiet line too', html(h(ReturnNote, { state: 'opening' })).includes(F.opening) && html(h(ReturnNote, { state: 'gone' })).includes(F.gone) && html(h(LaterLine, { lang: 'fr' })).includes(F.laterSend));
+    const frGive = fake(() => reply({ ok: true, id: '261231-0123456789abcdef', t: 'a'.repeat(32) }));
+    await giveMail('marie@example.fr', frGive.api);
+    check('... and what it sends says French', frGive.calls[0].body.lang === 'fr', JSON.stringify(frGive.calls));
+    setCopyLang('lt');
     check('the two notes of a letter\'s link', html(h(ReturnNote, { state: 'opening' })).includes(MAIL.opening) && html(h(ReturnNote, { state: 'gone' })).includes(MAIL.gone));
 
     // ---- giving it

@@ -51,7 +51,7 @@ import { LegalParts } from '../shared/LegalLinks';
 import { NO_SAVE } from './noSave';
 import { GatedResult, LaterLine, MailCard, ReturnNote, useLead } from './MailGate';
 import { type Opened, eyeOf, noteLeads } from './lead';
-import { MAIL } from './mailCopy';
+import { mailWords } from './mailCopy';
 import { parseReveal } from '../reveal/revealMath';
 import { type Cap, type LiveFail, BURST, LIVE_DONE_MS, VIDEO, autoOn, camMode, liveSupported } from './livecam/logic';
 import { openAudio } from './livecam/sound';
@@ -413,7 +413,7 @@ export const TryApp: React.FC = () => {
         if (!alive) return;
         noteCounter(h.counter);        // the anonymous counter (src/shared/counter.ts) sends its beacons only when the server says it counts
         noteFeedback(h.feedback);      // the feedback box (src/shared/feedback.ts) is shown only when the server says it keeps the answers
-        noteLeads(h.leads);            // the e-mail before the result, the Lithuanian page alone (src/try/lead.ts): asked for only when the server takes it
+        noteLeads(h.leads);            // the e-mail before the result, the Lithuanian and the French page (src/try/lead.ts): asked for only when the server takes it
         setStorageOn(!!h.blob_store);
         // live payments only with the delivery email: it carries the confirmation of the withdrawal waiver that the
         // law asks for (src/shared/legal.ts), so a live key without Resend sells nothing yet. Test mode may try it.
@@ -936,7 +936,7 @@ export const TryApp: React.FC = () => {
   const { catalog, art, style } = previews;
   const selectedTile = previews.selected;
 
-  // the e-mail before the result and the way back by a letter's link (the Lithuanian page alone, the owner's decision of 2026-12-02: ./MailGate.tsx)
+  // the e-mail before the result and the way back by a letter's link (the Lithuanian and the French page, the owner's decisions of 2026-12-02 and 2026-12-31: ./MailGate.tsx)
   const onOpened = async (o: Opened) => {
     const list: Eye[] = [];
     for (const e of o.eyes.slice(0, MAX_EYES)) list.push(eyeOf(e, newEyeId(), await thumbOf(e.image), T.lang));
@@ -1351,8 +1351,8 @@ export const TryApp: React.FC = () => {
             caption={working.sample ? T.working.sampleCaption : undefined} enter={stepped}
             note={calmNote(analysis?.quality) ?? undefined} />
         )}
-        {step === 'processing' && !working.sample && lead.asking && <div className="mb-6"><MailCard button={MAIL.save} onGive={lead.give} /></div>}
-        {step === 'processing' && lead.thanked && !eyes.length && <p role="status" data-testid="mail-thanks" className="mb-6 text-center text-sm text-zinc-200">{MAIL.thanks}</p>}
+        {step === 'processing' && !working.sample && lead.asking && <div className="mb-6"><MailCard button={mailWords(lang).save} onGive={lead.give} /></div>}
+        {step === 'processing' && lead.thanked && !eyes.length && <p role="status" data-testid="mail-thanks" className="mb-6 text-center text-sm text-zinc-200">{mailWords(lang).thanks}</p>}
         {/* finished artworks while the page waits (the owner, 2026-11-26): one element for both waiting steps, so the show goes on from analysing to restoring;
             under the progress, its square shrinks on a short screen so the heading and the progress stay on the first screen */}
         {(step === 'analyzing' || step === 'processing') && <Slideshow size="min(84vw, 320px, max(140px, calc(100svh - 520px)))" />}

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""The e-mail before the result on the Lithuanian /try and its letters (the owner's decision of 2026-12-02, api/_lib/lead.py). Suite v3lead.
+"""The e-mail before the result on the Lithuanian and the French /try and its letters (the owner's decisions of 2026-12-02 and 2026-12-31, api/_lib/lead.py).
+Suite v3lead.
 
   1. the switch and the gates: health "leads"; off by SNAPEYES_LEADS, without the mail key, without the daily clean-up; a foreign Origin and a form post are
      refused as on every route; another language, the US market, a robot: nothing stored, nothing sent
@@ -12,6 +13,7 @@
   6. the daily job: the days of letters 2, 3 and 4 (Christmas), 09:00 UTC, the second style, the cap of four, the newest lead, the letter 1 a closed tab missed,
      the purchase stops, the unsubscribe stops (GET, one-click POST, a wrong token), scheduled letters are cancelled
   7. 30 days: the lead and its pictures go, the unsubscribed hash stays; the clean-up's run calls it
+  8. the French page: its letters, links, watermark language and unsubscribe page are French, whole and with nothing Lithuanian in them
 
 No network (Stripe and Resend are the harness's stub), no image model, a painted iris. Run by suites/run_main.sh as v3lead, in the real world.
     python test_lead.py   prints PASS/FAIL per check, "N of M passed"; exits 1 on any failure"""
@@ -223,7 +225,7 @@ check("the kill switch (off, 0, false, no), no mail key, no CRON_SECRET: off, th
 c_or = call({"do": "start", "kind": "result", "email": "a@example.com"}, Origin="https://evil.example")
 c_ct = requests.post(BASE + "/api/checkout", data="lead=1", headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=60).status_code
 check("a foreign Origin is 403 and a form post 415, as on every route", c_or[0] == 403 and c_ct == 415, (c_or, c_ct))
-others = [start("kitas@example.com", lang=x) for x in ("en", "de", "hu", "hr", "fi", "et", "lv", "fr")] + [start("kitas@example.com", market="us"),
+others = [start("kitas@example.com", lang=x) for x in ("en", "de", "hu", "hr", "fi", "et", "lv")] + [start("kitas@example.com", market="us"),
           start("kitas@example.com", **{"X-Vercel-Ip-Country": "US"}), start("kitas@example.com", **{"User-Agent": "curl/8.0 something long enough"})]
 check("every other language, the US market, a visitor in the US and a robot: answered, nothing stored, nothing sent",
       all(c == 200 and j.get("on") is False for c, j in others) and files() == [] and not H.Fake.emails, others)
@@ -331,9 +333,9 @@ c, j = call({"do": "art", "id": lid_f, "t": tok_f, "eyes": 1, "style": style, "l
 H.Fake.fail_mail.clear()
 c2, j2 = call({"do": "art", "id": lid_f, "t": tok_f, "eyes": 1, "style": style, "layout": "single"})
 check("a mail service that does not answer never fails the page (200), and the letter is free to go at the next call", c == 200 and j["sent"] is False and j2["sent"] is True, (c, j, j2))
-words = json.dumps([LD.TEXTS, LD.HELLO, LD.BYE, LD.WHY, LD.STOP, LD.PAGE], ensure_ascii=False)
-check("the letters hold no dash, no price, no discount, no refund, and are signed SnapEyes", not any(d in words for d in DASH) and not any(x in words.lower() for x in ("€", "eur", "nuolaid", "grąžin", "gatav"))
-      and LD.BYE == "Šiltai,\nSnapEyes", words)
+words = json.dumps([LD.WORDS, LD.PAGE], ensure_ascii=False)
+check("the letters hold no dash, no price, no discount, no refund, and are signed SnapEyes", not any(d in words for d in DASH) and not any(x in words.lower() for x in ("€", " eur", "nuolaid", "grąžin", "gatav", "réduction", "rembours", "prix"))
+      and LD.WORDS["lt"]["bye"] == "Šiltai,\nSnapEyes" and LD.WORDS["fr"]["bye"].endswith(",\nSnapEyes"), words)
 
 # ============================================================================================ 4
 section("4. the way back by the link")
@@ -394,7 +396,7 @@ n0 = len(H.Fake.emails)
 c, j = start("veliau@example.com", kind="later")
 ml = H.Fake.emails[-1][0]
 check("a refused photo: one letter at once with the link and the three tips, no picture", c == 200 and j.get("sent") is True and len(H.Fake.emails) == n0 + 1
-      and ml["subject"] == "Pabandykite dar kartą dienos šviesoje" and "Dienos šviesa prie lango" in ml["text"] and "15 cm" in ml["text"] and "nejuda" in ml["text"]
+      and ml["subject"] == "Pabandykite dar kartą dienos šviesoje" and "Dienos šviesa prie lango" in ml["text"] and "10-15 cm" in ml["text"] and "nejuda" in ml["text"]
       and "https://snapeyes.com/try?lang=lt&utm_source=email&utm_medium=letter&utm_campaign=lead&utm_content=later" in ml["text"] and "attachments" not in ml and "&r=" not in ml["text"], (c, j, ml.get("text")))
 for _ in range(2):
     LD._CLIENTS.clear()
@@ -479,10 +481,10 @@ check("... all scheduled for 09:00 UTC, with an idempotency key and the unsubscr
       and len({m[1] for m in H.Fake.emails}) == 3 and all((m[1] or "").startswith("snapeyes-lead-") for m in H.Fake.emails), [m.get("scheduled_at") for m in sent.values()])
 a2 = sent["ana@example.com"]
 pic2 = base64.b64decode(a2["attachments"][0]["content"])
-check("letter 2 shows the same eye in another style, drawn by the server from the stored seal with the watermark", a2["subject"] == LD.TEXTS["2"][0]
+check("letter 2 shows the same eye in another style, drawn by the server from the stored seal with the watermark", a2["subject"] == LD.WORDS["lt"]["texts"]["2"][0]
       and pic2 != open(os.path.join(STORE, "leads", IDS["ana"], "art1.jpg"), "rb").read() and pic2 == open(os.path.join(STORE, "leads", IDS["ana"], "art2.jpg"), "rb").read()
       and "utm_content=2" in a2["text"], a2["subject"])
-check("the closed tab's letter 1 has a picture composed from the seal", sent["uzdare@example.com"]["subject"] == LD.TEXTS["1"][0] and len(sent["uzdare@example.com"]["attachments"]) == 1)
+check("the closed tab's letter 1 has a picture composed from the seal", sent["uzdare@example.com"]["subject"] == LD.WORDS["lt"]["texts"]["1"][0] and len(sent["uzdare@example.com"]["attachments"]) == 1)
 check("two visits with one address: the letter is about the newest one that has an eye", f"r={IDS['nauja2']}." in sent["nauja@example.com"]["text"] and f"r={IDS['nauja']}." not in sent["nauja@example.com"]["text"],
       sent["nauja@example.com"]["text"])
 H.Fake.emails.clear()
@@ -505,7 +507,7 @@ check("an unsubscribed address: the page goes on (200), no lead is stored and no
 H.Fake.emails.clear()
 res = daily(TOMORROW + 2 * 86400)
 sent = {m[0]["to"][0]: m[0] for m in H.Fake.emails}
-check("two days later letter 3 to the one left, with the picture and the link; nothing more to the others", sorted(sent) == ["nauja@example.com"] and sent["nauja@example.com"]["subject"] == LD.TEXTS["3"][0], (res, sorted(sent)))
+check("two days later letter 3 to the one left, with the picture and the link; nothing more to the others", sorted(sent) == ["nauja@example.com"] and sent["nauja@example.com"]["subject"] == LD.WORDS["lt"]["texts"]["3"][0], (res, sorted(sent)))
 LD._styles_for = lambda metas, skip: ([], None)
 LD._CLIENTS.clear()
 new_ip()
@@ -514,7 +516,7 @@ call({"do": "art", "id": IDS["vienas"], "t": t_, "eyes": 1, "style": style, "lay
 H.Fake.emails.clear()
 daily(TOMORROW)
 mv = [m[0] for m in H.Fake.emails if m[0]["to"] == ["vienas@example.com"]]
-check("no second style can be drawn: letter 2 takes the first picture and its words speak of no other one", len(mv) == 1 and mv[0]["subject"] == LD.TEXTS["2b"][0]
+check("no second style can be drawn: letter 2 takes the first picture and its words speak of no other one", len(mv) == 1 and mv[0]["subject"] == LD.WORDS["lt"]["texts"]["2b"][0]
       and base64.b64decode(mv[0]["attachments"][0]["content"]) == open(os.path.join(STORE, "leads", IDS["vienas"], "art1.jpg"), "rb").read(), [m["subject"] for m in mv])
 LD._styles_for = real_styles
 
@@ -540,6 +542,69 @@ new_ip()
 jf = start("pilna@example.com", "lzday-full0000")[1]
 c, j = call({"do": "eye", "id": jf["id"], "t": jf["t"], "eye": 1, "sealed": SEALED, "crop": CROP, "pad": 1.12})
 check("past the area's cap an eye is not stored and the page is not held up", c == 200 and j["stored"] is False and files(f"leads/{jf['id']}") == [f"leads/{jf['id']}/lead.json"], (c, j))
+
+# ============================================================================================ 8
+section("8. the French page")
+if old_max is None:
+    os.environ.pop("SNAPEYES_LEADS_MAX_MB")
+else:
+    os.environ["SNAPEYES_LEADS_MAX_MB"] = old_max
+LD._AREA.update(t=0.0, full=False)
+wj("leads/_area.json", {"bytes": 0})
+H.Fake.emails.clear()
+FR = {"lang": "fr", "market": "eu", "X-Vercel-Ip-Country": "FR"}
+W, LT = LD.WORDS["fr"], LD.WORDS["lt"]
+flat = lambda w: [x for v in w.values() for x in (flat(v) if isinstance(v, dict) else [y for z in v for y in (z if isinstance(z, list) else [z])] if isinstance(v, tuple) else [v])]
+SAID = [x for x in flat(W) if x != "PIC"]
+check("the French words are key for key the Lithuanian ones, each letter with the same parts, and none is the Lithuanian text", W.keys() == LT.keys() and W["texts"].keys() == LT["texts"].keys()
+      and all([x == "PIC" for x in W["texts"][k][1]] == [x == "PIC" for x in LT["texts"][k][1]] for k in W["texts"]) and not set(SAID) & {x for x in flat(LT) if x != "PIC"}, SAID)
+check("... French as the site writes it: a no-break space before : ; ? and !, before a unit, and the typographic apostrophe", not any(f" {c}" in x for x in SAID for c in ":;?!")
+      and not any("'" in x for x in SAID) and not any(x[i - 1] not in "\u00a0" for x in SAID for i, c in enumerate(x) if c in "?!;" and i) and "30\u00a0jours" in json.dumps(SAID, ensure_ascii=False), SAID)
+LD._CLIENTS.clear()
+new_ip()
+c, j = start("pas une adresse", **FR)
+check("an address that is not one is refused in French", c == 400 and j.get("reason") == "bad_email" and j.get("error") == W["bad_email"], (c, j))
+c, j = start("marie@example.fr", "lzvisit-fr000001", **FR)
+lid_m, tok_m = j.get("id"), j.get("t")
+c2, j2 = call({"do": "eye", "id": lid_m, "t": tok_m, "eye": 1, "sealed": SEALED, "crop": CROP, "pad": 1.12}, **FR)
+c3, j3 = call({"do": "art", "id": lid_m, "t": tok_m, "eyes": 1, "style": style, "layout": "single"}, **FR)
+m1 = (letters("marie@example.fr") or [({},)])[-1][0]
+RM = rec_of(lid_m) or {}
+eh_m = LD.mail_hash("marie@example.fr")
+lnk = f"https://snapeyes.com/try?lang=fr&r={lid_m}.{LD.secret_of(RM)}&utm_source=email&utm_medium=letter&utm_campaign=lead&utm_content=1"
+FOREIGN = [x for x in flat(LT) if x not in ("PIC",)]
+clean = lambda m: not any(x.split("\n")[0] in m["text"] or x.split("\n")[0] in m["html"] for x in FOREIGN)
+check("letter 1 of the French page: French whole, its link opens the French page, the mail says it is French", RM.get("lang") == "fr" and j2.get("stored") is True and j3.get("sent") is True
+      and m1.get("subject") == W["texts"]["1"][0] and W["hello"] in m1["text"] and W["bye"] in m1["text"] and W["why"] in m1["text"] and lnk in m1["text"] and '<html lang="fr">' in m1["html"]
+      and m1["attachments"][0]["filename"] == W["file"] and clean(m1) and " :" not in m1["text"] and LD.WORDS["fr"]["texts"]["1"][2] + "\u00a0:\n" in m1["text"] and W["stop"] + "\u00a0: " in m1["text"], (c, j, j2, j3, m1.get("text")))
+fr_off = LD.unsub_url(eh_m, "fr")
+check("... its unsubscribe link says the language", fr_off.endswith("&lang=fr") and fr_off in m1["text"] and m1["headers"]["List-Unsubscribe"] == f"<{fr_off}>", m1.get("headers"))
+buf = io.BytesIO()
+P.display_image(Image.open(io.BytesIO(CLEAN)), "fr", 1.12).save(buf, "JPEG", quality=85)
+check("... the picture is the display copy with the watermark of the French page", base64.b64decode(m1["attachments"][0]["content"]) == LD._small(buf.getvalue()))
+c, j = call({"do": "open", "id": lid_m, "s": LD.secret_of(RM), "eye": 1}, **FR)
+c_b, j_b = call({"do": "open", "id": lid_m, "s": "0" * 32, "eye": 1}, **FR)
+check("the link opens the artwork on the French page, a wrong one is refused in French", c == 200 and P.unseal(j["sealed"]) == CLEAN and c_b == 403 and j_b.get("error") == W["bad_link"], (c, c_b, j_b))
+c, j = start("paul@example.fr", kind="later", **FR)
+ml = (letters("paul@example.fr") or [({},)])[-1][0]
+check("the later letter is French too", j.get("sent") is True and ml.get("subject") == W["texts"]["later"][0] and "/try?lang=fr&utm_source=email" in ml["text"] and clean(ml), (c, j, ml.get("text")))
+LD._styles_for = lambda metas, skip: ([i for i in CT.previewable_ids(len(metas), False) if i != skip and i == "solo.echo"], CT.tile_list(len(metas), CMP._recs(metas), False))
+got_fr = {}
+for d_ in (0, 2):
+    H.Fake.emails.clear()
+    daily(TOMORROW + d_ * 86400)
+    for m, _i in letters("marie@example.fr"):
+        got_fr[m["subject"]] = m
+LD._styles_for = real_styles
+check("the reminders are French: letter 2 the next day with the second style, letter 3 on the third day", sorted(got_fr) == sorted([W["texts"]["2"][0], W["texts"]["3"][0]])
+      and all("/try?lang=fr&r=" in m["text"] and clean(m) and m.get("attachments") for m in got_fr.values()), list(got_fr))
+pg = requests.get(fr_off.replace("https://snapeyes.com", BASE), timeout=60)
+bad_pg = requests.get(BASE + "/api/checkout?unsub=x&lang=fr", timeout=60)
+odd = requests.get(BASE + "/api/checkout?unsub=x&lang=%3Cscript%3E", timeout=60)
+check("the unsubscribe page is French and marks the address; an unknown language falls back and is never printed", pg.status_code == 200 and W["unsub_ok"] in pg.text and '<html lang="fr">' in pg.text
+      and '/?lang=fr"' in pg.text and LD.is_off(eh_m) and bad_pg.status_code == 400 and W["unsub_bad"] in bad_pg.text and odd.status_code == 400 and "script" not in odd.text and '<html lang="lt">' in odd.text,
+      (pg.status_code, bad_pg.status_code, odd.status_code))
+check("a lead of before the French page (no language or an unknown one) stays Lithuanian", LD.lang_of({}) == "lt" and LD.lang_of({"lang": "de"}) == "lt" and LD.lang_of({"lang": "lt"}) == "lt")
 
 print(f"\n{sum(RESULTS)} of {len(RESULTS)} passed")
 sys.exit(0 if all(RESULTS) else 1)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""The e-mail before the result on the Lithuanian /try, and the letters that follow (the owner's decision of 2026-12-02).
+"""The e-mail before the result on the Lithuanian and the French /try, and the letters that follow (the owner's decisions of 2026-12-02 and, French, 2026-12-31).
 
-WHY. A visitor photographs an eye, sees a watermarked artwork, leaves, and there is no way to reach them. So on the Lithuanian page (lang lt, never the US
+WHY. A visitor photographs an eye, sees a watermarked artwork, leaves, and there is no way to reach them. So on the Lithuanian and the French page (LANGS, never the US
 market) an e-mail is asked for before the artwork is shown (src/try/MailGate.tsx), the picture is sent to it, and up to three reminders follow. Every other
 language and market: nothing of this exists there (submit() answers on: false).
 
@@ -14,7 +14,7 @@ and JSON gates (iris.run):
   {do: "open", id, s, eye: i}                               the way back by a letter's link: eye i with FRESH seals (below), and the choices
 GET or POST /api/checkout?unsub=<hash>.<signature>          one click unsubscribes (the List-Unsubscribe header's target too) and answers a tiny page
 
-WHAT A LETTER HOLDS. Our text (TEXTS) and a picture this server made, never anything a page sent: the kept copy of the large preview (api/_lib/keep.py),
+WHAT A LETTER HOLDS. Our text (WORDS, in the language of the page the e-mail was given on: the lead's own lang) and a picture this server made, never anything a page sent: the kept copy of the large preview (api/_lib/keep.py),
 taken only when compose itself noted that it drew these very sealed eyes (eids) and no words of the visitor's (plain: no names, date, title, no unsealed
 picture); else, in the daily job, one composed here from the stored seal; else the watermarked display copy of the sealed iris (preview.display_image). The
 crop is stored for an order alone, exactly as a draft's is, and never reaches a letter. So a stranger can make us write to somebody's address at most our own
@@ -32,7 +32,7 @@ STORED (the private store, api/_lib/store.py); the daily clean-up deletes a lead
   leads/cap/<yymmdd>/               the day's starts; two days
 One lead per address is written to: the newest one that has an eye. A new visit within 30 days goes on with the same count of letters (by/<hash>).
 
-THE SECRET of the link (https://snapeyes.com/try?lang=lt&r=<id>.<secret>) is an HMAC of the id and the lead's own random salt under the server's key, so it
+THE SECRET of the link (https://snapeyes.com/try?lang=<lt or fr>&r=<id>.<secret>) is an HMAC of the id and the lead's own random salt under the server's key, so it
 is as random as the salt and can be put into a later letter although the store holds only its hash; it is compared in constant time. The upload token and the
 unsubscribe signature are made the same way for their own purpose and open nothing else. A page that only typed an address never gets the link.
 
@@ -52,17 +52,20 @@ import re
 import secrets
 import threading
 import time
+from urllib.parse import parse_qs, urlsplit
 
 from . import counter
 from . import events as E
 from . import iris as L
 from . import keep
+from . import lead_fr
 from . import pay
 from . import preview as P
 from . import previewcap
 from . import store
 
 TOP = "leads"
+LANGS = ("lt", "fr")         # the pages that ask (src/try/lead.ts MAIL_LANGS, the same list; a test holds the two equal)
 KEEP_DAYS = 30               # the privacy policy's promise
 PAID_DAYS = 60               # how long an address that paid is remembered (longer than any lead lives)
 EMAIL_MAX = 254
@@ -79,7 +82,7 @@ AREA_CHECK_S = 300.0
 PIC_SIDE = 640               # the picture in a letter
 DAILY_SECONDS = 45.0         # the daily run spends at most this long on the letters
 COMPOSE_LEFT = 16.0          # below this much of that time letter 2 takes the first picture instead of composing one
-SEND_HOUR = 9                # UTC: 11:00 in Lithuania in winter, 12:00 in summer
+SEND_HOUR = 9                # UTC: 11:00 in Lithuania and 10:00 in France in winter, an hour later in summer
 # 2026-12-19 00:00 to 2026-12-23 23:59 in Vilnius (UTC+2): the one Christmas letter
 XMAS = (calendar.timegm((2026, 12, 18, 22, 0, 0)), calendar.timegm((2026, 12, 23, 21, 59, 0)))
 ID_RE = re.compile(r"^[0-9]{6}-[0-9a-f]{16}$")
@@ -127,16 +130,21 @@ def unsub_token(eh):
     return eh + "." + _mac("off", eh)[:32]
 
 
-def unsub_url(eh):
-    return f"{pay.site()}/api/checkout?unsub={unsub_token(eh)}"
+def lang_of(rec):
+    """The language of a lead's letters: the page's the e-mail was given on."""
+    return rec.get("lang") if rec.get("lang") in LANGS else "lt"
+
+
+def unsub_url(eh, lang="lt"):
+    return f"{pay.site()}/api/checkout?unsub={unsub_token(eh)}" + ("" if lang == "lt" else f"&lang={lang}")
 
 
 def back_url(rec, n):
-    return f"{pay.site()}/try?lang=lt&r={rec['id']}.{secret_of(rec)}&utm_source=email&utm_medium=letter&utm_campaign=lead&utm_content={n}"
+    return f"{pay.site()}/try?lang={lang_of(rec)}&r={rec['id']}.{secret_of(rec)}&utm_source=email&utm_medium=letter&utm_campaign=lead&utm_content={n}"
 
 
-def again_url():
-    return f"{pay.site()}/try?lang=lt&utm_source=email&utm_medium=letter&utm_campaign=lead&utm_content=later"
+def again_url(lang="lt"):
+    return f"{pay.site()}/try?lang={lang}&utm_source=email&utm_medium=letter&utm_campaign=lead&utm_content=later"
 
 
 def _days_since(yymmdd, t):
@@ -173,12 +181,12 @@ def _day_room():
     return True
 
 
-def _too_many():
-    return store.Answer(429, "too_many", "Per daug bandymų. Pabandykite vėliau.", False)
+def _too_many(lang):
+    return store.Answer(429, "too_many", words(lang)["too_many"], False)
 
 
-def _bad():
-    return store.Answer(403, "bad_link", "Ši nuoroda nebegalioja.", False)
+def _bad(lang):
+    return store.Answer(403, "bad_link", words(lang)["bad_link"], False)
 
 
 def max_mb():
@@ -219,11 +227,11 @@ def _eq(a, b):
     return isinstance(a, str) and hmac.compare_digest(a.encode("utf-8", "replace"), b.encode("ascii"))
 
 
-def _mine(q):
+def _mine(q, lang):
     """The lead a page may add to: its id and upload token, within UPLOAD_S of its making."""
     rec = _load(q.get("id"))
     if rec is None or not _eq(q.get("t"), _upload_token(rec)) or time.time() - rec["created"] > UPLOAD_S:
-        raise _bad()
+        raise _bad(lang)
     return rec
 
 
@@ -278,33 +286,33 @@ def submit(body):
     if not on():
         return {"ok": True, "on": False}
     ctx = L.ctx() or {}
-    do, now = q.get("do"), time.time()
+    do, now, lang = q.get("do"), time.time(), body.get("lang")
     if do == "open":
         if not _client_ok(ctx.get("tag"), now, "call", CALLS_MAX):
-            raise _too_many()
-        return _open(q, body)
-    # the Lithuanian page alone, never the US market, never a robot: everybody else's page does not send this, and one that does is not stored
-    if body.get("lang") != "lt" or body.get("market") == "us" or keep._us(ctx) or ctx.get("bot"):
+            raise _too_many(lang)
+        return _open(q, lang)
+    # the pages of LANGS alone, never the US market, never a robot: everybody else's page does not send this, and one that does is not stored
+    if lang not in LANGS or body.get("market") == "us" or keep._us(ctx) or ctx.get("bot"):
         return {"ok": True, "on": False}
     if do == "start":
-        return _start(q, ctx, now)
+        return _start(q, ctx, now, lang)
     if not _client_ok(ctx.get("tag"), now, "call", CALLS_MAX):
-        raise _too_many()
+        raise _too_many(lang)
     if do == "eye":
-        return _add_eye(q)
+        return _add_eye(q, lang)
     if do == "art":
-        return _art(q)
+        return _art(q, lang)
     raise L.ClientError("Unknown request.")
 
 
-def _start(q, ctx, now):
+def _start(q, ctx, now, lang):
     email = q.get("email")
     email = email.strip() if isinstance(email, str) else ""
     if len(email) > EMAIL_MAX or not pay._EMAIL.fullmatch(email):
-        raise store.Answer(400, "bad_email", "Patikrinkite el. pašto adresą.", False)
+        raise store.Answer(400, "bad_email", words(lang)["bad_email"], False)
     kind = "later" if q.get("kind") == "later" else "result"
     if not _client_ok(ctx.get("tag"), now, "start", CLIENT_MAX) or not _day_room():
-        raise _too_many()
+        raise _too_many(lang)
     eh = mail_hash(email)
     if is_off(eh):
         return {"ok": True, "id": None, "sent": False}   # an unsubscribed address: nothing is stored, the page goes on
@@ -312,7 +320,7 @@ def _start(q, ctx, now):
     visit = visit.strip().lower() if isinstance(visit, str) and _VISIT.fullmatch(visit.strip().lower()) else None
     camp = {k: v for k, v in counter.attach({}, ctx).items() if isinstance(v, str) and v}
     lid = pay.day(now) + "-" + secrets.token_hex(8)
-    rec = {"v": 1, "id": lid, "email": email, "eh": eh, "lang": "lt", "market": camp.get("market"), "ctx": camp, "visit": visit, "kind": kind,
+    rec = {"v": 1, "id": lid, "email": email, "eh": eh, "lang": lang, "market": camp.get("market"), "ctx": camp, "visit": visit, "kind": kind,
            "created": int(now), "iso": pay.iso(now), "salt": secrets.token_hex(16), "eyes": 0, "style": None, "layout": None}
     rec["key_sha"] = _sha(secret_of(rec))
     _save(rec)
@@ -338,8 +346,8 @@ def _crop(s):
     return raw
 
 
-def _add_eye(q):
-    rec = _mine(q)
+def _add_eye(q, lang):
+    rec = _mine(q, lang)
     i, pad = q.get("eye"), q.get("pad")
     if not isinstance(i, int) or isinstance(i, bool) or not 1 <= i <= L.MULTI_MAX:
         raise L.ClientError("eye is 1 to 8.")
@@ -367,9 +375,9 @@ def _add_eye(q):
     return {"ok": True, "stored": True}
 
 
-def _art(q):
+def _art(q, lang):
     from . import catalogue
-    rec = _mine(q)
+    rec = _mine(q, lang)
     n = q.get("eyes")
     n = n if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= L.MULTI_MAX else 0
     style, layout = q.get("style"), q.get("layout")
@@ -379,24 +387,23 @@ def _art(q):
     return {"ok": True, "sent": letter_1(rec)}
 
 
-def _open(q, body):
+def _open(q, lang):
     rec = _load(q.get("id"))
     s = q.get("s")
     want = rec.get("key_sha") if rec else _sha("none")
     # constant time on the hash, the same answer for a wrong secret, a deleted lead and one past its 30 days
     good = hmac.compare_digest(_sha(s if isinstance(s, str) else ""), str(want))
     if rec is None or not good or time.time() - rec["created"] > KEEP_DAYS * 86400:
-        raise _bad()
+        raise _bad(lang)
     i = q.get("eye")
     i = i if isinstance(i, int) and not isinstance(i, bool) and 1 <= i <= L.MULTI_MAX else 1
     got = _eye(rec, i) if i <= (rec.get("eyes") or 0) else None
     if got is None:
-        raise _bad()
+        raise _bad(lang)
     clean, meta, crop, er = got
     im = L.Image.open(io.BytesIO(clean))
     im.load()
-    lang = body.get("lang") if body.get("lang") in L.PAGE_LANGS else "en"
-    out = P.protect(im, clean, lang, meta.get("profile"))
+    out = P.protect(im, clean, lang if lang in L.PAGE_LANGS else "en", meta.get("profile"))
     return {"ok": True, "eyes": rec["eyes"], "style": rec.get("style"), "layout": rec.get("layout"), "eye": i,
             "image": out["image"], "sealed": out["sealed"], "sealed_sizes": out["sealed_sizes"], "pad": er["pad"],
             "crop": base64.b64encode(crop).decode("ascii")}
@@ -432,7 +439,7 @@ def _styles_for(metas, skip):
     return [t["id"] for t in cat["tiles"] if t.get("available") and t.get("stage") == "live" and not catalogue.is_legacy(t["id"]) and t["id"] != skip], cat
 
 
-def _compose(eyes, style=None, skip=None):
+def _compose(eyes, lang, style=None, skip=None):
     """A watermarked preview of stored eyes, drawn here by compose's own code (1024 px), in `style` or the first style that is not `skip`; (bytes, style) or
     None. Only where the styles' plates are in the function (api/order.py: the daily job)."""
     try:
@@ -442,7 +449,7 @@ def _compose(eyes, style=None, skip=None):
         style = style if style in ids else (ids[0] if ids else None)
         if style is None:
             return None
-        req = CP._request({"style": style, "size": CP.PREVIEW_SIZE, "lang": "lt"})
+        req = CP._request({"style": style, "size": CP.PREVIEW_SIZE, "lang": lang})
         out = CP._one_engine(req, style, len(eyes), plains, metas, cat, True, False, time.time())     # admin True: no usage event and no kept copy for a letter
         return base64.b64decode(out["image"]), style
     except Exception as e:  # noqa: the letter then takes another picture
@@ -450,10 +457,10 @@ def _compose(eyes, style=None, skip=None):
         return None
 
 
-def _display(eyes):
+def _display(eyes, lang):
     im = L.Image.open(io.BytesIO(eyes[0][0]))
     buf = io.BytesIO()
-    P.display_image(im, "lt", eyes[0][3].get("pad") or P.DISPLAY_PAD).save(buf, "JPEG", quality=85)
+    P.display_image(im, lang, eyes[0][3].get("pad") or P.DISPLAY_PAD).save(buf, "JPEG", quality=85)
     return buf.getvalue()
 
 
@@ -472,51 +479,66 @@ def _picture_1(rec, compose=False):
     except Exception as e:  # noqa
         pay.log(f"lead: kept picture not read: {type(e).__name__}")
     if raw is None and compose:
-        got = _compose(eyes, rec.get("style"))
+        got = _compose(eyes, lang_of(rec), rec.get("style"))
         raw = got[0] if got else None
-    pic = _small(raw if raw is not None else _display(eyes))
+    pic = _small(raw if raw is not None else _display(eyes, lang_of(rec)))
     store.put(path, pic, "image/jpeg", upsert=True, timeout=10.0)
     return pic
 
 
 # ----------------------------------------------------------------------------- the letters
-HELLO, BYE = "Sveiki,", "Šiltai,\nSnapEyes"
 BTN = "Atverti mano paveikslą"
-WHY = "Šį laišką gavote, nes snapeyes.com nurodėte savo el. pašto adresą."
-STOP = "Nebenoriu gauti laiškų"
-TEXTS = {
-    "1": ("Jūsų akies paveikslas",
-          ["Štai Jūsų akies paveikslas.", "PIC", "Atvėrę jį galėsite pasižiūrėti ir kitus stilius. Nuoroda galioja 30 dienų."], BTN),
-    "2": ("Ta pati akis, kitas stilius",
-          ["Pažiūrėkite, kaip Jūsų akis atrodo kitu stiliumi.", "PIC", "Visi stiliai, kurie tinka Jūsų akiai, laukia čia."], BTN),
-    # letter 2 when no second style could be drawn: the first picture, and nothing said of another one
-    "2b": ("Kuris stilius Jums gražiausias?",
-           ["Jūsų akį galima pamatyti ir kitais stiliais.", "PIC", "Pasižiūrėkite, kuris Jums gražiausias."], BTN),
-    "3": ("O jei šalia būtų dar viena akis?",
-          ["Toks paveikslas gražiai tinka dovanai. O jei šalia Jūsų akies atsidurtų ir artimo žmogaus akis, abi taptų vienu paveikslu.", "PIC",
-           "Antrą akį galėsite pridėti atvėrę savo paveikslą."], BTN),
-    "4": ("Jūsų akies paveikslas dar iki Kalėdų",
-          ["Jei dar ieškote kalėdinės dovanos, Jūsų akies paveikslas laukia. Failą paprastai gausite per kelias minutes, tad spėsite iki švenčių.", "PIC"], BTN),
-    "later": ("Pabandykite dar kartą dienos šviesoje",
-              ["Štai nuoroda, kai turėsite minutę. Trys dalykai, kurie padeda:",
-               "1. Dienos šviesa prie lango.\n2. Galinė telefono kamera, maždaug 15 cm nuo akies.\n3. Akis ir telefonas nejuda."], "Fotografuoti akį"),
-}
+WORDS = {"fr": lead_fr.WORDS, "lt": {
+    "hello": "Sveiki,",
+    "bye": "Šiltai,\nSnapEyes",
+    "why": "Šį laišką gavote, nes snapeyes.com nurodėte savo el. pašto adresą.",
+    "stop": "Nebenoriu gauti laiškų",
+    "file": "paveikslas.jpg",
+    "texts": {
+        "1": ("Jūsų akies paveikslas",
+              ["Štai Jūsų akies paveikslas.", "PIC", "Atvėrę jį galėsite pasižiūrėti ir kitus stilius. Nuoroda galioja 30 dienų."], BTN),
+        "2": ("Ta pati akis, kitas stilius",
+              ["Pažiūrėkite, kaip Jūsų akis atrodo kitu stiliumi.", "PIC", "Visi stiliai, kurie tinka Jūsų akiai, laukia čia."], BTN),
+        # letter 2 when no second style could be drawn: the first picture, and nothing said of another one
+        "2b": ("Kuris stilius Jums gražiausias?",
+               ["Jūsų akį galima pamatyti ir kitais stiliais.", "PIC", "Pasižiūrėkite, kuris Jums gražiausias."], BTN),
+        "3": ("O jei šalia būtų dar viena akis?",
+              ["Toks paveikslas gražiai tinka dovanai. O jei šalia Jūsų akies atsidurtų ir artimo žmogaus akis, abi taptų vienu paveikslu.", "PIC",
+               "Antrą akį galėsite pridėti atvėrę savo paveikslą."], BTN),
+        "4": ("Jūsų akies paveikslas dar iki Kalėdų",
+              ["Jei dar ieškote kalėdinės dovanos, Jūsų akies paveikslas laukia. Failą paprastai gausite per kelias minutes, tad spėsite iki švenčių.", "PIC"], BTN),
+        "later": ("Pabandykite dar kartą dienos šviesoje",
+                  ["Štai nuoroda, kai turėsite minutę. Trys dalykai, kurie padeda:",
+                   "1. Dienos šviesa prie lango.\n2. Galinė telefono kamera, maždaug 10-15 cm nuo akies.\n3. Akis ir telefonas nejuda."], "Fotografuoti akį"),
+    },
+    "too_many": "Per daug bandymų. Pabandykite vėliau.",
+    "bad_link": "Ši nuoroda nebegalioja.",
+    "bad_email": "Patikrinkite el. pašto adresą.",
+    "unsub_ok": "Daugiau laiškų nesiųsime.",
+    "unsub_bad": "Ši nuoroda netinkama. Parašykite mums: info@snapeyes.com",
+    "unsub_failed": "Nepavyko. Pabandykite dar kartą po minutės arba parašykite: info@snapeyes.com",
+}}
 
 
-def letter(key, url, eh, pic=None):
+def words(lang):
+    return WORDS[lang if lang in LANGS else "lt"]
+
+
+def letter(key, url, eh, pic=None, lang="lt"):
     """(subject, text, html, what Resend gets besides) of one letter: our own words, the link, the unsubscribe link and the picture this server made."""
-    subject, lines, btn = TEXTS[key]
-    blocks = [("p", HELLO)]
+    w, off = words(lang), unsub_url(eh, lang)
+    subject, lines, btn = w["texts"][key]
+    blocks = [("p", w["hello"])]
     for x in lines:
         if x != "PIC":
             blocks.append(("p", x))
         elif pic:
             blocks.append(("pic", "snapeyes-art", subject, url))
-    blocks += [("btn", btn, url), ("p", BYE), ("small", WHY, STOP, unsub_url(eh))]
-    text, html = pay.render_mail(blocks, "lt", subject)
-    extra = {"headers": {"List-Unsubscribe": f"<{unsub_url(eh)}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}}
+    blocks += [("btn", btn, url), ("p", w["bye"]), ("small", w["why"], w["stop"], off)]
+    text, html = pay.render_mail(blocks, lang, subject)
+    extra = {"headers": {"List-Unsubscribe": f"<{off}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}}
     if pic:
-        extra["attachments"] = [{"content": base64.b64encode(pic).decode("ascii"), "filename": "paveikslas.jpg", "content_type": "image/jpeg",
+        extra["attachments"] = [{"content": base64.b64encode(pic).decode("ascii"), "filename": w["file"], "content_type": "image/jpeg",
                                  "content_id": "snapeyes-art"}]
     return subject, text, html, extra
 
@@ -530,7 +552,7 @@ def _send(rec, n, key, url, pic, send_at=None):
         return "done"
     res, got = "failed", {}
     try:
-        subject, text, html, extra = letter(key, url, eh, pic)
+        subject, text, html, extra = letter(key, url, eh, pic, lang_of(rec))
         if send_at:
             extra["scheduled_at"] = pay.iso(send_at)
         idem = f"snapeyes-lead-{eh[:16]}-{n}-{day}"
@@ -540,7 +562,7 @@ def _send(rec, n, key, url, pic, send_at=None):
             res = pay.send_mail(rec["email"], subject, text, idem, html, extra=extra, got=got)
         if res == "failed" and send_at and pic:
             # Resend's documents do not say whether a letter for later may carry a picture (2026-12-02): refused, it goes without one, under a key of its own
-            subject, text, html, extra = letter(key, url, eh)
+            subject, text, html, extra = letter(key, url, eh, lang=lang_of(rec))
             extra["scheduled_at"] = pay.iso(send_at)
             res = pay.send_mail(rec["email"], subject, text, idem + "-np", html, extra=extra, got=got)
     finally:
@@ -576,7 +598,7 @@ def _later(rec):
         log = sent_log(rec["eh"])
         if any(n == 0 for _d, n in log) or not _room(log, 0):       # one such letter per address in 30 days
             return True
-        return _send(rec, 0, "later", again_url(), None) == "sent"
+        return _send(rec, 0, "later", again_url(lang_of(rec)), None) == "sent"
     except Exception as e:  # noqa
         pay.log(f"lead {rec['id']}: the later letter not sent: {type(e).__name__}")
         return False
@@ -617,10 +639,10 @@ def unsubscribe(token):
     return True
 
 
-PAGE = ('<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+PAGE = ('<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>SnapEyes</title></head>'
         '<body style="margin:0;padding:48px 20px;background:#07090e;color:#f0f3fa;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.5;'
-        'text-align:center"><p>%s</p><p><a href="/?lang=lt" style="color:#e0c068">snapeyes.com</a></p></body></html>')
+        'text-align:center"><p>%s</p><p><a href="/?lang=%s" style="color:#e0c068">snapeyes.com</a></p></body></html>')
 
 
 def serve_unsub(req, token):
@@ -629,13 +651,16 @@ def serve_unsub(req, token):
     pay.start_clock()
     if getattr(req, "command", "") == "POST":
         store._drain(req)
+    lang = (parse_qs(urlsplit(getattr(req, "path", "") or "").query).get("lang") or [""])[0]      # the letter's own link says it (unsub_url)
+    lang = lang if lang in LANGS else "lt"
+    w = words(lang)
     try:
         ok = store.configured() and unsubscribe(token)
-        code, say = (200, "Daugiau laiškų nesiųsime.") if ok else (400, "Ši nuoroda netinkama. Parašykite mums: info@snapeyes.com")
+        code, say = (200, w["unsub_ok"]) if ok else (400, w["unsub_bad"])
     except Exception as e:  # noqa
         pay.log(f"lead: unsubscribe failed: {type(e).__name__}")
-        code, say = 503, "Nepavyko. Pabandykite dar kartą po minutės arba parašykite: info@snapeyes.com"
-    data = (PAGE % say).encode("utf-8")
+        code, say = 503, w["unsub_failed"]
+    data = (PAGE % (lang, say, lang)).encode("utf-8")
     req.send_response(code)
     for k, v in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(data))), ("Cache-Control", "no-store"),
                  ("X-Robots-Tag", "noindex"), ("Referrer-Policy", "no-referrer"), ("X-Content-Type-Options", "nosniff")):
@@ -678,7 +703,7 @@ def _remind(rec, n, at, until):
         path = f"{TOP}/{rec['id']}/art2.jpg"
         second = store.get(path, max_bytes=2 << 20, timeout=8.0)
         if not second and rec.get("style") and min(until - time.time(), L.time_left()) > COMPOSE_LEFT:      # the style of letter 1 is known, so this one is another
-            got = _compose(_eyes(rec), skip=rec["style"])
+            got = _compose(_eyes(rec), lang_of(rec), skip=rec["style"])
             if got:
                 second = _small(got[0])
                 store.put(path, second, "image/jpeg", upsert=True, timeout=10.0)
