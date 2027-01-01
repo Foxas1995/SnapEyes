@@ -18,25 +18,11 @@ Until the page matches tip keys instead of words, keep those words in the three 
 
 TEXT_FI = {
     "no_eye": "Emme löytäneet tästä kuvasta silmää. Täytä kuva yhdellä avoimella silmällä ja yritä uudelleen.",
-    "lamp": "Lampun valo sävyttää silmiesi väriä. Päivänvalo ikkunasta tai taskulamppu sivulta antaa aidomman värin.",
-    "dark_iris": "Iiriksesi on tumma, joten sen säikeet näkyvät heikosti. Seiso päivänvalossa lähellä valoisaa ikkunaa (ei "
-                 "suorassa auringossa) niin, että ikkuna on sivullasi, tai pyydä jotakuta pitämään taskulamppua sivulla, "
-                 "ja ota kuva uudelleen: lisävalo tuo säikeet esiin. Lämmin pöytälamppu muuttaa silmiesi väriä.",
-    "too_blurry": "Käytä takakameraa, älä etukameraa (selfie). Tämä kuva on liian epätarkka, jotta voisimme entisöidä oman iiriksesi, joten emme käyttäneet sitä: "
-                  "studio joutuisi keksimään kuvion. Ota kuva uudelleen päivänvalossa ikkunan luona tai taskulampun "
-                  "kanssa, valo sivulta, 2x-zoomilla, tarkenna napauttamalla iiristä näytöllä ja pidä "
-                  "puhelin vakaana.",
-    "too_dark": "Iiriksesi on tumma, ja tässä kuvassa oli liian vähän valoa sen oman kuvion näkemiseen, joten emme "
-                "käyttäneet kuvaa: studio joutuisi keksimään kuvion. Ota kuva uudelleen päivänvalossa lähellä valoisaa "
-                "ikkunaa niin, että ikkuna on sivullasi (ei suorassa auringossa, ei huoneen lampun valossa eikä "
-                "salamalla), tai sivulla pidetyn taskulampun kanssa, takakameralla ja 2x-zoomilla, tarkenna "
-                "napauttamalla iiristä näytöllä ja pidä puhelin vakaana.",
-    "pupil_too_large": "Pupillisi on tässä kuvassa hyvin laaja, joten iiriksestäsi näkyy vain ohut rengas: se on liian "
-                       "vähän taideteoksesi tekemiseen. Lisävalo pienentää pupillia: seiso minuutti päivänvalossa lähellä "
-                       "valoisaa ikkunaa (ei suorassa auringossa) ja ota sitten kuva uudelleen niin, että ikkuna on "
-                       "sivullasi. Pimeän tultua sytytä kaikki kattovalot, odota ensin minuutti ja pyydä jotakuta "
-                       "pitämään taskulamppua sivulla. Jos pupillisi laajennettiin tipoilla silmätutkimuksessa, odota, "
-                       "että niiden vaikutus lakkaa.",
+    "lamp": "Lampun valo sävyttää silmiesi väriä. Puhelimen valo tai päivänvalo antaa aidomman värin.",
+    "dark_iris": "Iiriksesi on tumma, joten sen säikeet näkyvät heikosti. Kytke puhelimen valo päälle tai pyydä jotakuta valaisemaan silmääsi sivulta toisella puhelimella, ja ota kuva uudelleen: lisävalo tuo säikeet esiin. Lämmin pöytälamppu muuttaa silmiesi väriä.",
+    "too_blurry": "Käytä takakameraa, älä etukameraa (selfie). Tämä kuva on liian epätarkka, jotta voisimme entisöidä oman iiriksesi, joten emme käyttäneet sitä: studio joutuisi keksimään kuvion. Ota kuva uudelleen puhelimen valo päällä ja 2x-zoomilla, tarkenna napauttamalla iiristä näytöllä ja pidä puhelin vakaana.",
+    "too_dark": "Iiriksesi on tumma, ja tässä kuvassa oli liian vähän valoa sen oman kuvion näkemiseen, joten emme käyttäneet kuvaa: studio joutuisi keksimään kuvion. Ota kuva uudelleen puhelimen valo (salama) päällä tai valaise silmää sivulta toisella puhelimella, älä huoneen lampulla. Käytä takakameraa ja 2x-zoomia, tarkenna napauttamalla iiristä näytöllä ja pidä puhelin vakaana.",
+    "pupil_too_large": "Pupillisi on tässä kuvassa hyvin laaja, joten iiriksestäsi näkyy vain ohut rengas: se on liian vähän taideteoksesi tekemiseen. Lisävalo pienentää pupillia: kytke puhelimen valo ja huoneen valot päälle, odota muutama sekunti ja ota kuva uudelleen. Jos pupillisi laajennettiin tipoilla silmätutkimuksessa, odota, että niiden vaikutus lakkaa.",
     "too_small": "Iiriksesi on tässä kuvassa liian pieni, joten sen omaa kuviota näkyy liian vähän: studio joutuisi "
                  "keksimään sen. Pidä puhelinta noin 10 cm:n päässä silmästäsi, käytä takakameraa ja 2x-zoomia niin, että "
                  "iiris täyttää noin kolmasosan kuvasta, tarkenna napauttamalla iiristä ja ota kuva uudelleen.",
@@ -50,8 +36,7 @@ TEXT_FI = {
               "tukevaan ja ota kuva uudelleen.",
     "open": "Avaa silmä aivan auki: katso suoraan eteenpäin ja nosta yläluomea varovasti sormenpäällä, jotta luomi tai "
             "ripset eivät peitä iiristä. Iiriksen päällä olevat ripset näkyvät taideteoksessa tummina juovina.",
-    "on_pupil": "Heijastus on pupillisi kohdalla. Kallista päätäsi tai siirrä valo sivulle, muuten joudumme rakentamaan "
-                "pupillin uudelleen pelkkänä pimeytenä.",
+    "on_pupil": "Heijastus pupillissa ei haittaa: rakennamme pupillin uudelleen puhtaana pimeytenä.",
     "reflection": "Löysimme heijastuksen; poistamme sen automaattisesti.",
     "glare": "Heijastus peittää osan iiriksen säikeistä, ja sen peittämä osa on rakennettava uudelleen. Käänny niin, "
              "että ikkuna tai lamppu on sivullasi eikä suoraan edessäsi.",

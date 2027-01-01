@@ -18,7 +18,8 @@ export interface Cap {
   lm?: LiveMethod;
   lres?: string;
   zoom?: ZoomMode;
-  torch?: 'yes' | 'no';
+  torch?: 'yes' | 'no';     // the track has a light
+  lit?: 'yes' | 'no';       // and it was on for these pictures (live only, where there is one)
   lfail?: LiveFail;
   dark?: 'yes' | 'no';
   zv?: 'z2' | 'z3';         // the zoom's value (live only)      // the middle of the picture was too dark at the tap (live only)
@@ -157,10 +158,26 @@ export function resClass(w: number, h: number): string {
 }
 
 /** The codes of a burst of the live camera. */
-export function liveCap(method: LiveMethod, w: number, h: number, zoom: ZoomMode, torch: boolean, dark?: boolean, zoomValue?: number): Cap {
+export function liveCap(method: LiveMethod, w: number, h: number, zoom: ZoomMode, torch: boolean, dark?: boolean, zoomValue?: number, lit?: boolean): Cap {
   return { how: 'live', lm: method, lres: resClass(w, h), zoom, torch: torch ? 'yes' : 'no', ...(dark === undefined ? {} : { dark: dark ? 'yes' : 'no' }),
-    ...(zoomValue === undefined ? {} : { zv: zoomCode(zoomValue) }) };
+    ...(zoomValue === undefined ? {} : { zv: zoomCode(zoomValue) }), ...(lit === undefined || !torch ? {} : { lit: lit ? 'yes' : 'no' }) };
 }
+
+// The phone's own light comes on by itself (2027-01-01, the owner: "the phone's flashlight is a must ... of course they can switch it off"). December's real
+// photos: with the light 12 of 13 were accepted and the artworks were true to the eye, of the dark ones not one, and two visitors of three came after dark.
+// So the view asks for the light as soon as the video plays, the button switches it off, and that choice is kept until the page is loaded again.
+export const TORCH_RETRY_MS = 300;        // the light did not come on: asked once more this much later
+export const TORCH_WAIT_MS = 1500;        // and no answer at all counts as no after this long
+/** The sets asked of the track for the light, in order: the zoom with it (a camera may drop what the newest set leaves out), then the light alone. */
+export const lightSets = (on: boolean, zoom: { mode: ZoomMode; value: number }): { torch: boolean; zoom?: number }[] =>
+  (zoom.mode === 'track' ? [{ zoom: zoom.value, torch: on }, { torch: on }] : [{ torch: on }, { torch: on }]);
+/** What to say when the picture is too dark: switch the light on ('light'), come closer, the light is on already ('closer'), or find light ('find': no light here). */
+export const darkHelp = (light: { has: boolean; on: boolean }): 'light' | 'closer' | 'find' => (!light.has ? 'find' : light.on ? 'closer' : 'light');
+
+// A frame of the video costs nothing, so for each picture of the burst LUCKY_LOOKS of them are looked at, LUCKY_GAP_MS apart, and the sharpest is kept: a hand
+// shakes, and between two shakes there is a still moment (2027-01-01; with the light on every picture is such a frame, burstMethod).
+export const LUCKY_LOOKS = 3;
+export const LUCKY_GAP_MS = 70;
 
 // The darkness warning (2026-11-26: the owner's dark room gave a frame whose skin was about 60 to 80 of 255 and the iris about 50): twice a second the middle
 // of the video, drawn into a 32 x 32 canvas, is averaged (Rec. 601 luma); under DARK_LUMA the second line says so. It never blocks the shutter.

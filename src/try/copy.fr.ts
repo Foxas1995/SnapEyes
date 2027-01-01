@@ -22,7 +22,7 @@ import { caracteres, dec1Fr, lettres, photos, prises, yeux } from '../shared/fr'
 const etList = (xs: number[]) => (xs.length < 2 ? String(xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} et ${xs[xs.length - 1]}`);
 
 // the capture guide's steps, word for word the same on the capture screen and in the retake cards (src/try/copy.ts)
-const LIGHT = 'Lumière de côté\u00a0: fenêtre en plein jour ou lampe de poche. Pas de lampe d’intérieur, pas de flash.';
+const LIGHT = 'Lampe du téléphone allumée (dans l’appli photo\u00a0: le flash). À deux\u00a0? Éclairez l’œil de côté avec un autre téléphone. Pas de lampe d’intérieur.';
 const CAMERA = 'Caméra arrière, zoom 2x, à environ 10\u00a0cm de l’œil.';
 const FOCUS = 'Touchez l’iris à l’écran pour faire la mise au point.';
 const STEADY = 'Tenez le téléphone sans bouger (coudes en appui) et prenez 3 à 5 photos.';
@@ -31,7 +31,7 @@ const FOCUS_STEADY = 'Touchez l’iris à l’écran pour faire la mise au point
 const BACK = 'Utilisez la caméra arrière, pas la caméra avant (selfie).';
 const BACK_STEP = `${BACK} Zoom 2x, à environ 10\u00a0cm de l’œil.`;
 // the first retake step for a dark iris: the same light, only closer to the window
-const DARK_LIGHT = 'Un iris foncé demande plus de lumière\u00a0: en plein jour, mettez-vous tout près d’une fenêtre, la fenêtre sur le côté (pas de soleil direct), ou demandez à quelqu’un de tenir une lampe de poche sur le côté. Pas de lampe d’intérieur, pas de flash.';
+const DARK_LIGHT = 'Un iris foncé demande plus de lumière\u00a0: allumez la lampe du téléphone (dans l’appli photo\u00a0: le flash), ou demandez à quelqu’un d’éclairer l’œil de côté avec un autre téléphone. Pas de lampe d’intérieur.';
 // two of the capture tips, which the "too far" card repeats word for word
 const TIP_MIRROR = 'Sans aide\u00a0? Un miroir montre l’écran';
 const TIP_CAMERA = 'Caméra arrière, zoom 2x, à 10\u00a0cm';
@@ -75,19 +75,21 @@ export const fr: TryCopy = {
     back: (n: number) => `Retour à votre œuvre (${yeux(n)})`,
     pairPhoto: 'Photo du téléphone',
     pairArt: 'Œuvre',
-    easyTip: 'Plus facile quand quelqu’un d’autre prend la photo',
+    easyTip: 'Allumez la lampe du téléphone (le flash). Plus facile à deux.',
+    easyTipLive: 'La lampe du téléphone s’allume toute seule. Plus facile à deux.',
+    lightCare: 'Regardez la caméra, pas la lampe. Éteignez-la pour un jeune enfant.',
     sampleButton: 'Œil d’exemple',
     sampleLoadFailed: 'L’œil d’exemple n’a pas pu être chargé.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
     videoPlay: 'Lire la vidéo explicative',
     videoPause: 'Mettre la vidéo en pause',
-    steps: [TIP_MIRROR, TIP_CAMERA, 'Fenêtre ou lampe de poche, de côté', 'Touchez l’iris à l’écran, ne bougez plus'],
+    steps: [TIP_MIRROR, TIP_CAMERA, 'Lampe du téléphone allumée, même le jour', 'Touchez l’iris à l’écran, ne bougez plus'],
     moreTips: 'Plus de conseils',
     stepsOpen: 'Œil grand ouvert. ',
     stepsOpenMore: 'Regardez droit devant et soulevez doucement la paupière du haut du bout du doigt, pour que ni paupière ni cils ne couvrent l’iris.',
     stepsShots: 'Prenez 3 à 5 photos et envoyez-les toutes.',
     stepsShotsMore: ' Tournez-vous un peu entre chaque photo. Nous les mesurons toutes et utilisons la plus nette\u00a0; lors d’un vrai test, la meilleure avait 3,7 fois plus de détails que la moins bonne.',
-    cameraTip: 'Pour une photo plus nette, prenez-la avec l’appli photo de votre téléphone (2x, près d’une fenêtre), puis importez-la ici.',
+    cameraTip: 'Vous préférez votre appli photo\u00a0? Réglez-la sur 2x, activez le flash, puis importez la photo ici.',
     // the live camera of ?cam=1 (src/try/livecam): the hint inside the view, the torch button, the shutter's label for a screen reader
     liveHint: 'Gardez l’œil dans le cercle',
     liveLight: 'Lumière',
@@ -99,7 +101,7 @@ export const fr: TryCopy = {
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
     liveStep: 'Caméra arrière, à environ 10-15\u00a0cm de l’œil',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
-    liveDark: 'Trop sombre. Allez près d’une fenêtre ou allumez la lumière.',
+    liveDark: 'Trop sombre. Allumez la lampe.',
     liveCount: 'Appuyez, puis tournez le téléphone vers l’œil\u00a0: vous avez 3\u00a0secondes.',
     liveCancel: 'Annuler',
     liveAuto: 'Tournez le téléphone vers l’œil, à environ 10-15\u00a0cm. Quand l’iris est net, le téléphone bipe et prend les photos tout seul. Ne bougez pas.',
@@ -140,7 +142,7 @@ export const fr: TryCopy = {
         title: 'Photo trop floue pour restaurer votre iris',
         reason: 'Le motif de votre propre iris ne se voit pas assez pour être restauré. Cette photo n’est donc pas utilisée.',
         error: BACK + ' ' + 'Cette photo est trop floue pour restaurer votre propre iris. Reprenez-la en suivant les étapes ci-dessous.',
-        retakeLine: BACK + ' ' + 'Cette prise est trop floue pour restaurer votre propre iris. Reprenez-la en 2x, avec une lumière de côté (fenêtre en plein jour ou lampe de poche)\u00a0: touchez l’iris pour faire la mise au point et tenez le téléphone sans bouger.',
+        retakeLine: BACK + ' ' + 'Cette prise est trop floue pour restaurer votre propre iris. Reprenez-la en 2x, lampe du téléphone allumée\u00a0: touchez l’iris pour faire la mise au point et tenez le téléphone sans bouger.',
         thumb: 'floue',
         steps: [BACK_STEP, LIGHT, FOCUS, STEADY],
       },
@@ -148,7 +150,7 @@ export const fr: TryCopy = {
         title: 'Photo trop sombre pour voir le motif de votre iris',
         reason: 'Votre iris est foncé et la lumière était trop faible pour voir son motif. Cette photo n’est donc pas utilisée.',
         error: 'Cette photo est trop sombre pour voir le motif de votre iris. Reprenez-la en suivant les étapes ci-dessous.',
-        retakeLine: 'Cette prise est trop sombre pour voir le motif de votre iris. Reprenez-la en plein jour, tout près d’une fenêtre placée sur le côté, ou avec une lampe de poche tenue sur le côté. Pas de lampe d’intérieur, pas de flash.',
+        retakeLine: 'Cette prise est trop sombre pour voir le motif de votre iris. Reprenez-la avec la lampe du téléphone (le flash), ou éclairez l’œil de côté avec un autre téléphone. Pas de lampe d’intérieur.',
         thumb: 'sombre',
         steps: [DARK_LIGHT, CAMERA, FOCUS, STEADY],
       },
@@ -156,11 +158,11 @@ export const fr: TryCopy = {
         title: 'Pupille trop dilatée pour restaurer votre iris',
         reason: 'Votre pupille est si dilatée que l’on voit trop peu votre iris. Cette photo n’est donc pas utilisée.',
         error: 'Votre pupille est trop dilatée pour restaurer votre iris. Reprenez la photo en suivant les étapes ci-dessous.',
-        retakeLine: 'Votre pupille est trop dilatée sur cette prise. Plus de lumière la resserre\u00a0: reprenez la photo en plein jour, tout près d’une fenêtre, ou avec une lampe de poche tenue sur le côté, sans flash.',
+        retakeLine: 'Votre pupille est trop dilatée sur cette prise. Plus de lumière la resserre\u00a0: reprenez la photo avec la lampe du téléphone allumée.',
         thumb: 'pupille',
         steps: [
-          'Plus de lumière resserre la pupille\u00a0: en plein jour, mettez-vous tout près d’une fenêtre, la fenêtre sur le côté (pas de soleil direct), ou demandez à quelqu’un de tenir une lampe de poche sur le côté. Pas de flash.',
-          'Restez une minute dans cette lumière avant la photo, le temps que la pupille se resserre. Le soir, allumez tous les plafonniers et demandez à quelqu’un de tenir une lampe de poche sur le côté.',
+          'Plus de lumière resserre la pupille\u00a0: allumez la lampe du téléphone (dans l’appli photo\u00a0: le flash), ou demandez à quelqu’un d’éclairer l’œil de côté avec un autre téléphone.',
+          'Allumez aussi la lumière de la pièce et attendez quelques secondes avant la photo, le temps que la pupille se resserre.',
           CAMERA,
           FOCUS_STEADY,
         ],
@@ -265,9 +267,10 @@ export const fr: TryCopy = {
     // src/shared/aiMaterial.ts AI_MATERIAL_PAGE.fr, word for word as the landing's FAQ answer (src/landing/copy/fr.json)
     aiMaterial: 'Dans certains styles, la poudre, le liquide, la flamme ou la poussière autour de votre iris sont une matière créée par IA, issue d’une bibliothèque commune\u00a0: l’œuvre d’un autre client peut donc contenir le même élément. Votre iris garde les couleurs, le motif et la disposition de votre photo\u00a0; les fibres les plus fines sont restaurées par IA, comme indiqué plus haut.',
     sampleNote: 'Cet œil est l’exemple généré par IA, pas une vraie photo. Pour votre œil, les couleurs viennent de votre photo.',
-    colourOff: 'Les couleurs peuvent différer un peu de votre œil. Les plus fidèles s’obtiennent à la lumière du jour ou avec une lampe de poche, de côté, sans flash. Si le résultat vous plaît, continuez.',
+    colourOff: 'Les couleurs peuvent différer un peu de votre œil. Les plus fidèles s’obtiennent avec la lampe du téléphone ou à la lumière du jour. Si le résultat vous plaît, continuez.',
     pupilWide: 'Plus de lumière resserre la pupille et dévoile davantage votre iris.',
-    pupilLarge: 'Votre pupille est grande\u00a0: près d’une fenêtre, elle se resserre et le motif de votre iris se voit mieux.',
+    pupilLarge: 'Votre pupille est grande\u00a0: avec la lampe du téléphone, elle se resserre et le motif de votre iris se voit mieux.',
+    weakPhoto: 'On voit peu le motif de votre iris sur cette photo, nous en avons donc reconstitué une partie. Avec la lampe du téléphone allumée, l’œuvre ressemblera davantage à votre œil.',
     how: 'Comment ça marche',
     did: {
       title: 'Ce que nous avons fait',

@@ -8,7 +8,7 @@ language and market: nothing of this exists there (submit() answers on: false).
 THE ROUTE. POST /api/checkout {lead: {do, ...}, lang, market, camp} (api/checkout.py: a branch, Vercel Hobby allows no new function), behind the same Origin
 and JSON gates (iris.run):
   {do: "start", kind: "result" | "later", email, visit}    stores the e-mail: {ok, id, t} (t opens nothing, it only lets this page add its eyes). kind later (a
-                                                            refused photo: "try again in daylight") sends its one letter at once. 400 bad_email, 429 too_many
+                                                            refused photo: "photograph your eye again") sends its one letter at once. 400 bad_email, 429 too_many
   {do: "eye", id, t, eye: 1-8, sealed, crop, pad}           one eye of that visit: the sealed preview exactly as /api/enhance gave it and the crop an order needs
   {do: "art", id, t, style, layout, eyes: n}                the artwork is on the visitor's screen: letter 1 goes
   {do: "open", id, s, eye: i}                               the way back by a letter's link: eye i with FRESH seals (below), and the choices
@@ -507,9 +507,9 @@ WORDS = {"fr": lead_fr.WORDS, "lt": {
                "Antrą akį galėsite pridėti atvėrę savo paveikslą."], BTN),
         "4": ("Jūsų akies paveikslas dar iki Kalėdų",
               ["Jei dar ieškote kalėdinės dovanos, Jūsų akies paveikslas laukia. Failą paprastai gausite per kelias minutes, tad spėsite iki švenčių.", "PIC"], BTN),
-        "later": ("Pabandykite dar kartą dienos šviesoje",
+        "later": ("Nufotografuokite akį dar kartą",
                   ["Štai nuoroda, kai turėsite minutę. Trys dalykai, kurie padeda:",
-                   "1. Dienos šviesa prie lango.\n2. Galinė telefono kamera, maždaug 10-15 cm nuo akies.\n3. Akis ir telefonas nejuda."], "Fotografuoti akį"),
+                   "1. Įjungta telefono lemputė. Žiūrėkite į kamerą, ne į ją.\n2. Galinė telefono kamera, maždaug 10-15 cm nuo akies.\n3. Akis ir telefonas nejuda."], "Fotografuoti akį"),
     },
     "too_many": "Per daug bandymų. Pabandykite vėliau.",
     "bad_link": "Ši nuoroda nebegalioja.",

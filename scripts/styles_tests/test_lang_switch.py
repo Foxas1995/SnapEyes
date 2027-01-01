@@ -381,6 +381,36 @@ check("the rule itself: only a locked circle nothing refused yet, from OCCL_BLOC
       A.vision_lid_blocked(True, False, 20.0) and not A.vision_lid_blocked(True, False, 19.9) and not A.vision_lid_blocked(False, False, 50)
       and not A.vision_lid_blocked(True, True, 50) and not A.vision_lid_blocked(True, False, None))
 
+# an eye cut by the photo's edge (2027-01-01, api/analyze.py FRAME_CUT): what lies outside is black on the crop, the studio painted it violet
+def moved_left(px):
+    """The sample photo moved px to the left: the right side is filled with its own last column."""
+    im_ = Image.open(io.BytesIO(base64.b64decode(PHOTO))).convert("RGB")
+    out_ = im_.crop((im_.width - 1, 0, im_.width, im_.height)).resize(im_.size)
+    out_.paste(im_.crop((px, 0, im_.width, im_.height)), (0, 0))
+    b = io.BytesIO(); out_.save(b, "JPEG", quality=93)
+    return base64.b64encode(b.getvalue()).decode()
+
+
+def cut_answer(px):
+    d = px / 1024 * 1000
+    return analyze_photo(moved_left(px), "lt", box=[226, max(0, 225 - d), 786, 785 - d], pupil=[425, 424 - d, 587, 586 - d])
+
+
+CUT_PX = next((q_ for q_ in (355, 348, 342, 336) if (setattr(A, "FRAME_CUT", 9.0), cut_answer(q_)[1].get("ticket"), setattr(A, "FRAME_CUT", 0.30))[1]), 336)      # the circle still locks there
+check("frame_cut: 0 inside the photo, then the part over each edge in radii, added up",
+      A.frame_cut(500, 500, 100, 1000, 1000) == 0 and abs(A.frame_cut(60, 500, 100, 1000, 1000) - 0.4) < 1e-9 and abs(A.frame_cut(60, 980, 100, 1000, 1000) - 1.2) < 1e-9 and A.FRAME_CUT == 0.30)
+c_in, inside_ = cut_answer(215)
+c_cut, cut_ = cut_answer(CUT_PX)
+A.FRAME_CUT, _fc = 9.0, A.FRAME_CUT
+try:
+    c_was, was_ = cut_answer(CUT_PX)
+finally:
+    A.FRAME_CUT = _fc
+check("an eye with more than a third of a radius outside its photo is asked again (unlocked, no ticket); without the rule the very photo was accepted; an eye near the edge still is",
+      c_in == c_cut == c_was == 200 and cut_["quality"].get("locked") is False and not cut_.get("ticket")
+      and bool(was_.get("ticket")) and bool(inside_.get("ticket")),
+      (CUT_PX, [(q["quality"].get("locked"), q["quality"].get("block_reason"), bool(q.get("ticket"))) for q in (inside_, cut_, was_)]))
+
 ok = sum(RESULTS)
 print(f"\n{ok} of {len(RESULTS)} passed")
 sys.exit(0 if ok == len(RESULTS) else 1)

@@ -329,6 +329,28 @@ check("a thin sliver of lower lid in the outermost few percent, on the masked cr
 big, _, _ = painted(eye0, lambda r, t: (soft(r - 0.45) * soft(t - 215.0, 4.0) * soft(325.0 - t, 4.0), (198, 160, 150)))
 wb, pb = L.lid_cap_mask(big)
 check("a deep lid (to 0.45 iris radii, 110 degrees: no thin lid, analyze refuses such a lid) is left as it is", wb is None and L.lid_recolour(big, big) is big, round(pb, 1))
+# the fourth round (2027-01-01, a real visitor's eye: an orange patch under the upper lid): thick dark lashes over a shaded lid, darker than the iris
+LASH_Y = -0.74          # the lid's lower edge, straight across (iris radii)
+lid_y = lambda r, t: r * np.sin(np.radians(t))
+lash_w = lambda r, t: (np.cos(np.radians(t) * 90.0) > 0.35).astype(np.float32)          # lashes: dark strokes every 4 degrees, about two fifths of the lid
+lid_part, _, _ = painted(eye0, lambda r, t: (soft(LASH_Y - lid_y(r, t)), (92, 62, 48)))
+lashed_im, _, _ = painted(lid_part, lambda r, t: (soft(LASH_Y - lid_y(r, t)) * lash_w(r, t), (14, 12, 14)))
+lashed_im = L.mask_disk(lashed_im, 1.12)
+# what a model may draw there: iris fibres, with the lid's colour put back by the chroma lock
+la_out = L.chroma_lock(eye0, lashed_im)
+w_la, p_la = L.lid_cap_mask(lashed_im)
+la_fix = L.lid_recolour(la_out, lashed_im)
+LA, LB = ycc(la_out), ycc(la_fix)
+la_zone = (rho < 0.97) & (rho * np.sin(np.radians(th)) < LASH_Y - 0.05)
+la0, la1 = (float(np.median(np.hypot(*(a_[la_zone][:, 1:] - ref).T))) for a_ in (LA, LB))
+check("a lid in shadow under thick dark lashes is found over its whole width, and the fibres drawn over it lose its orange (the distance to the iris falls to a third or less)",
+      w_la is not None and 6.0 <= p_la <= L.LIDC_MAX_PCT and la1 <= la0 / 3.0, (round(p_la, 1), round(la0, 1), round(la1, 1)))
+check("...the colour away from it does not move", float(np.abs(LB[(th > 20) & (th < 160) & (rho < 1.0)] - LA[(th > 20) & (th < 160) & (rho < 1.0)]).max()) == 0.0)
+only_dark, _, _ = painted(eye0, lambda r, t: (soft(LASH_Y - lid_y(r, t)) * lash_w(r, t), (14, 12, 14)))
+brown_dark, _, _ = painted(painted(eye0, lambda r, t: (soft(r - 0.32) * soft(t - 250.0, 4.0) * soft(290.0 - t, 4.0) * 0.85, (110, 72, 44)))[0],
+                           lambda r, t: (soft(r - 0.32) * soft(t - 250.0, 4.0) * soft(290.0 - t, 4.0) * lash_w(r, t) * 0.8, (20, 16, 16)))
+check("dark strokes alone, and a brown sector with dark strokes that runs from the pupil to the rim, are no lid", L.lid_cap_mask(only_dark)[0] is None and L.lid_cap_mask(brown_dark)[0] is None,
+      (L.lid_cap_mask(only_dark)[1], L.lid_cap_mask(brown_dark)[1]))
 was = L.LIDC_ON
 L.LIDC_ON = False
 try:

@@ -19,25 +19,11 @@ tuvinājums" and "no mazāka attāluma", never "zoom" or "tuvāk", so none of th
 
 TEXT_LV = {
     "no_eye": "Šajā fotogrāfijā neatradām aci. Lai viena atvērta acs aizpilda kadru, un mēģiniet vēlreiz.",
-    "lamp": "Lampas gaisma maina jūsu acu krāsu. Dienasgaisma no loga vai lukturītis no sāniem dod patiesāku krāsu.",
-    "dark_iris": "Jūsu varavīksnene ir tumša, tāpēc tās šķiedras ir vāji redzamas. Dienā nostājieties tuvu gaišam logam "
-                 "(ne tiešos saules staros) tā, lai logs būtu sānos, vai palūdziet kādam turēt lukturīti no sāniem, un "
-                 "fotografējiet vēlreiz: vairāk gaismas tās izcels. Silta galda lampa maina jūsu acu krāsu.",
-    "too_blurry": "Izmantojiet aizmugurējo kameru, nevis priekšējo (selfiju). Šī fotogrāfija ir pārāk izplūdusi, lai mēs atjaunotu jūsu pašu varavīksneni, tāpēc to neizmantojām: "
-                  "studijai rakstu nāktos izdomāt. Lūdzu, nofotografējiet vēlreiz dienasgaismā no loga vai ar "
-                  "lukturīti, no sāniem, ar 2x tuvinājumu, pieskarieties varavīksnenei ekrānā, "
-                  "lai iefokusētu, un turiet telefonu nekustīgi.",
-    "too_dark": "Jūsu varavīksnene ir tumša, un šajā fotogrāfijā bija par maz gaismas, lai redzētu tās pašas rakstu, "
-                "tāpēc to neizmantojām: studijai rakstu nāktos izdomāt. Lūdzu, nofotografējiet vēlreiz dienasgaismā "
-                "tuvu gaišam logam tā, lai logs būtu sānos (ne tiešos saules staros, bez istabas lampas un bez "
-                "zibspuldzes), vai ar lukturīti, ko kāds tur no sāniem, ar aizmugurējo kameru un 2x tuvinājumu, "
-                "pieskarieties varavīksnenei ekrānā, lai iefokusētu, un turiet telefonu nekustīgi.",
-    "pupil_too_large": "Šajā fotogrāfijā jūsu zīlīte ir ļoti plata, tāpēc redzams tikai šaurs varavīksnenes gredzens: "
-                       "tas ir par maz jūsu mākslas darbam. Vairāk gaismas samazina zīlīti: dienasgaismā minūti "
-                       "pastāviet tuvu gaišam logam (ne tiešos saules staros) un pēc tam fotografējiet vēlreiz tā, lai "
-                       "logs būtu sānos. Kad ir tumšs, ieslēdziet visas griestu lampas, vispirms minūti pagaidiet un "
-                       "palūdziet kādam turēt lukturīti no sāniem. Ja zīlītes acu pārbaudē paplašinātas ar pilieniem, "
-                       "pagaidiet, līdz to iedarbība beigsies.",
+    "lamp": "Lampas gaisma maina jūsu acu krāsu. Telefona lukturītis vai dienasgaisma dod patiesāku krāsu.",
+    "dark_iris": "Jūsu varavīksnene ir tumša, tāpēc tās šķiedras ir vāji redzamas. Ieslēdziet telefona lukturīti vai palūdziet kādam apgaismot aci no sāniem ar otru telefonu, un fotografējiet vēlreiz: vairāk gaismas tās izcels. Silta galda lampa maina jūsu acu krāsu.",
+    "too_blurry": "Izmantojiet aizmugurējo kameru, nevis priekšējo (selfiju). Šī fotogrāfija ir pārāk izplūdusi, lai mēs atjaunotu jūsu pašu varavīksneni, tāpēc to neizmantojām: studijai rakstu nāktos izdomāt. Lūdzu, nofotografējiet vēlreiz ar ieslēgtu telefona lukturīti un 2x tuvinājumu, pieskarieties varavīksnenei ekrānā, lai iefokusētu, un turiet telefonu nekustīgi.",
+    "too_dark": "Jūsu varavīksnene ir tumša, un šajā fotogrāfijā bija par maz gaismas, lai redzētu tās pašas rakstu, tāpēc to neizmantojām: studijai rakstu nāktos izdomāt. Lūdzu, nofotografējiet vēlreiz ar ieslēgtu telefona lukturīti (zibspuldzi) vai apgaismojiet aci no sāniem ar otru telefonu, nevis istabas lampu. Ar aizmugurējo kameru un 2x tuvinājumu pieskarieties varavīksnenei ekrānā, lai iefokusētu, un turiet telefonu nekustīgi.",
+    "pupil_too_large": "Šajā fotogrāfijā jūsu zīlīte ir ļoti plata, tāpēc redzams tikai šaurs varavīksnenes gredzens: tas ir par maz jūsu mākslas darbam. Vairāk gaismas samazina zīlīti: ieslēdziet telefona lukturīti un istabas gaismu, pagaidiet dažas sekundes un fotografējiet vēlreiz. Ja zīlītes acu pārbaudē paplašinātas ar pilieniem, pagaidiet, līdz to iedarbība beigsies.",
     "too_small": "Šajā fotogrāfijā jūsu varavīksnene ir pārāk maza, tāpēc redzams pārāk maz tās pašas raksta: studijai "
                  "to nāktos izdomāt. Turiet telefonu apmēram 10 cm no acs, ar aizmugurējo kameru un 2x tuvinājumu, lai "
                  "varavīksnene aizņem apmēram trešdaļu kadra, pieskarieties varavīksnenei, lai iefokusētu, un "
@@ -53,8 +39,7 @@ TEXT_LV = {
     "open": "Plaši atveriet aci: skatieties taisni uz priekšu un ar pirksta galu saudzīgi paceliet augšējo plakstiņu, "
             "lai plakstiņš un skropstas neaizsedz varavīksneni. Skropstas pār varavīksneni mākslas darbā izskatās kā "
             "tumšas svītras.",
-    "on_pupil": "Atspīdums ir uz jūsu zīlītes. Nolieciet galvu vai pavirziet gaismu uz sāniem, citādi zīlīti nāksies "
-                "atveidot kā vienkāršu tumsu.",
+    "on_pupil": "Atspīdums uz zīlītes netraucē: zīlīti mēs atveidojam kā tīru tumsu.",
     "reflection": "Atradām atspīdumu; to noņemsim automātiski.",
     "glare": "Atspīdums aizsedz daļu varavīksnenes šķiedru, un aizsegto nākas rekonstruēt. Pagriezieties tā, lai logs "
              "vai lampa būtu sānos, nevis tieši jums priekšā.",

@@ -23,7 +23,7 @@ import { dec1Et, etForm, fotod, margid, silmaGen, silmad, tahed, votted, vottedE
 const jaList = (xs: number[]) => (xs.length < 2 ? String(xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} ja ${xs[xs.length - 1]}`);
 
 // the capture guide's steps, word for word the same on the capture screen and in the retake cards (src/try/copy.ts)
-const LIGHT = 'Päevavalgus aknast või taskulamp, küljelt. Ilma toalambi ja välguta.';
+const LIGHT = 'Telefoni taskulamp sees (kaamerarakenduses: välk sees). Olete kahekesi? Valgusta silma küljelt teise telefoniga. Mitte toalambiga.';
 const CAMERA = 'Tagakaamera 2x suurendusega, umbes 10 cm kaugusel silmast.';
 const FOCUS = 'Puuduta ekraanil iirist, et kaamera sellele teravustaks.';
 const STEADY = 'Hoia telefoni paigal (toeta küünarnukid millelegi) ja tee 3-5 võtet.';
@@ -31,7 +31,7 @@ const STEADY = 'Hoia telefoni paigal (toeta küünarnukid millelegi) ja tee 3-5 
 const BACK = 'Kasuta tagakaamerat, mitte esikaamerat (selfie).';
 const BACK_STEP = `${BACK} 2x suurendusega, umbes 10 cm kaugusel silmast.`;
 // the first retake step for a dark iris: the same light, only closer to the window
-const DARK_LIGHT = 'Rohkem valgust toob tumeda iirise esile: seisa päevavalguses heleda akna lähedal, nii et aken jääb küljele (mitte otsese päikese käes), või palu kellelgi hoida taskulampi küljelt. Ilma toalambi ja välguta.';
+const DARK_LIGHT = 'Rohkem valgust toob tumeda iirise esile: lülita telefoni taskulamp sisse (kaamerarakenduses: välk) või palu kellelgi silma küljelt teise telefoniga valgustada. Mitte toalambiga.';
 // the two steps the pupil and the eyelid cards share
 const FOCUS_STEADY = 'Puuduta teravustamiseks ekraanil iirist, hoia telefoni paigal ja tee 3-5 võtet.';
 // src/shared/aiMaterial.ts AI_MATERIAL_PAGE.et, word for word as the landing's FAQ answer (src/landing/copy/et.json)
@@ -77,19 +77,21 @@ export const et: TryCopy = {
     back: (n: number) => `Tagasi sinu kunstiteose juurde (${silmad(n)})`,
     pairPhoto: 'Telefonifoto',
     pairArt: 'Kunstiteos',
-    easyTip: 'Kõige lihtsam, kui pildistab keegi teine',
+    easyTip: 'Lülita telefoni taskulamp (välk) sisse. Kõige lihtsam kahekesi.',
+    easyTipLive: 'Telefoni taskulamp süttib ise. Kõige lihtsam kahekesi.',
+    lightCare: 'Vaata kaamerasse, mitte valgusesse. Väikest last pildistades lülita see välja.',
     sampleButton: 'Näidissilm',
     sampleLoadFailed: 'Näidissilma ei õnnestunud laadida.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
     videoPlay: 'Esita juhendvideo',
     videoPause: 'Peata juhendvideo',
-    steps: ['Üksi? Peeglist näed ekraani', 'Tagakaamera, 2x suurendus, 10 cm silmast', 'Akna- või taskulambivalgus, küljelt', 'Puuduta teravustamiseks iirist, hoia paigal'],
+    steps: ['Üksi? Peeglist näed ekraani', 'Tagakaamera, 2x suurendus, 10 cm silmast', 'Telefoni taskulamp sees, ka päeval', 'Puuduta teravustamiseks iirist, hoia paigal'],
     moreTips: 'Veel nõuandeid',
     stepsOpen: 'Silm pärani lahti. ',
     stepsOpenMore: 'Vaata otse ette ja tõsta ülemist laugu õrnalt sõrmeotsaga, et laug ega ripsmed ei ulatuks iirise peale.',
     stepsShots: 'Tee 3-5 võtet ja saada kõik.',
     stepsShotsMore: ' Pööra end võtete vahel veidi. Mõõdame iga võtet ja kasutame kõige teravamat; päris katses oli parimal võttel 3,7 korda rohkem detaile kui kõige nõrgemal.',
-    cameraTip: 'Kõige teravam foto tuleb telefoni kaameraga (2x, akna juures): pildista ja laadi see siia üles.',
+    cameraTip: 'Eelistad oma kaamerarakendust? Vali 2x, lülita välk sisse ja laadi foto siia üles.',
     // the live camera of ?cam=1 (src/try/livecam): the hint inside the view, the torch button, the shutter's label for a screen reader
     liveHint: 'Hoia silm ringi sees',
     liveLight: 'Valgus',
@@ -101,7 +103,7 @@ export const et: TryCopy = {
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
     liveStep: 'Tagakaamera, umbes 10-15 cm silmast',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
-    liveDark: 'Liiga pime. Mine akna juurde või lülita valgus sisse.',
+    liveDark: 'Liiga pime. Lülita valgus sisse.',
     liveCount: 'Pärast vajutust on sul 3 sekundit, et telefon silma poole pöörata.',
     liveCancel: 'Tühista',
     liveAuto: 'Pööra telefon silma poole, umbes 10-15 cm. Kui iiris on terav, telefon piiksub ja pildistab ise. Ära liiguta.',
@@ -142,7 +144,7 @@ export const et: TryCopy = {
         title: 'Liiga udune, et sinu enda iirist taastada',
         reason: 'Me ei näinud sellel fotol sinu enda iirise mustrit piisavalt, et seda taastada, seega me seda ei kasuta.',
         error: BACK + ' ' + 'See foto on liiga udune, et sinu enda iirist taastada. Palun pildista uuesti allolevate sammude järgi.',
-        retakeLine: BACK + ' ' + 'See võte on liiga udune, et sinu enda iirist taastada. Pildista uuesti akna päevavalguses või taskulambiga, küljelt, 2x suurendusega: puuduta teravustamiseks iirist ja hoia telefoni paigal.',
+        retakeLine: BACK + ' ' + 'See võte on liiga udune, et sinu enda iirist taastada. Pildista uuesti nii, et telefoni taskulamp on sees, 2x suurendusega: puuduta teravustamiseks iirist ja hoia telefoni paigal.',
         thumb: 'udune',
         steps: [BACK_STEP, LIGHT, FOCUS, STEADY],
       },
@@ -150,7 +152,7 @@ export const et: TryCopy = {
         title: 'Liiga tume, et sinu enda iirise mustrit näha',
         reason: 'Sinu iiris on tume ja valgust oli liiga vähe, et selle mustrit näha, seega me seda fotot ei kasuta.',
         error: 'See foto on liiga tume, et sinu enda iirise mustrit näha. Palun pildista uuesti allolevate sammude järgi.',
-        retakeLine: 'See võte on liiga tume, et sinu enda iirise mustrit näha. Pildista uuesti päevavalguses heleda akna lähedal, nii et aken jääb küljele, või taskulambiga küljelt. Ilma toalambi ja välguta.',
+        retakeLine: 'See võte on liiga tume, et sinu enda iirise mustrit näha. Pildista uuesti nii, et telefoni taskulamp (välk) on sees, või valgusta silma küljelt teise telefoniga. Mitte toalambiga.',
         thumb: 'tume',
         steps: [DARK_LIGHT, CAMERA, FOCUS, STEADY],
       },
@@ -158,11 +160,11 @@ export const et: TryCopy = {
         title: 'Pupill on liiga lai, et sinu iirist taastada',
         reason: 'Sinu pupill on sellel fotol nii laialt lahti, et selle ümber on näha liiga vähe iirist, seega me seda ei kasuta.',
         error: 'Sinu pupill on sellel fotol liiga lai, et sinu enda iirist taastada. Palun pildista uuesti allolevate sammude järgi.',
-        retakeLine: 'Sinu pupill on sellel võttel liiga lai. Rohkem valgust teeb selle väiksemaks: pildista uuesti päevavalguses heleda akna lähedal või taskulambiga küljelt, mitte välguga.',
+        retakeLine: 'Sinu pupill on sellel võttel liiga lai. Rohkem valgust teeb selle väiksemaks: pildista uuesti nii, et telefoni taskulamp on sees.',
         thumb: 'pupill',
         steps: [
-          'Rohkem valgust teeb pupilli väiksemaks: seisa päevavalguses heleda akna lähedal, nii et aken jääb küljele (mitte otsese päikese käes), või palu kellelgi hoida taskulampi küljelt. Ilma välguta.',
-          'Anna silmale enne pildistamist minut aega selles valguses olla, et pupill jõuaks aheneda. Pimedal ajal pane põlema kõik laelambid ja palu kellelgi hoida taskulampi küljelt.',
+          'Rohkem valgust teeb pupilli väiksemaks: lülita telefoni taskulamp sisse (kaamerarakenduses: välk) või palu kellelgi silma küljelt teise telefoniga valgustada.',
+          'Pane põlema ka toavalgus ja oota enne pildistamist paar sekundit, et pupill jõuaks aheneda.',
           CAMERA,
           FOCUS_STEADY,
         ],
@@ -270,9 +272,10 @@ export const et: TryCopy = {
     aiMaterial: AI_MATERIAL_ET,
     sampleNote: 'See silm on tehisintellekti loodud näidis, mitte päris foto. Sinu enda foto puhul tuleb värv sinu fotolt.',
     // new sentences of 2026-10-20 (colourOff, pupilWide, how, did)
-    colourOff: 'Värvid võivad sinu silmast veidi erineda. Kõige tõetruum on päevavalgus või taskulamp küljelt, ilma välguta; kui tulemus sulle meeldib, jätka julgelt.',
+    colourOff: 'Värvid võivad sinu silmast veidi erineda. Kõige tõetruumad on need telefoni taskulambiga või päevavalguses; kui tulemus sulle meeldib, jätka julgelt.',
     pupilWide: 'Rohkem valgust teeb pupilli väiksemaks ja näitab sinu iirisest rohkem.',
-    pupilLarge: 'Su pupill on suur: akna juures see aheneb ja iirise mustrit paistab rohkem.',
+    pupilLarge: 'Su pupill on suur: telefoni taskulambiga see aheneb ja iirise mustrit paistab rohkem.',
+    weakPhoto: 'Sellel fotol on sinu iirise mustrit vähe näha, seega taastasime osa sellest ise. Kui telefoni taskulamp on sees, tuleb teos sinu silmaga sarnasem.',
     how: 'Kuidas see käib',
     did: {
       title: 'Mida me tegime',

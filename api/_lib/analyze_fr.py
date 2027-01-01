@@ -20,27 +20,11 @@ plus près", never "zoom" or "rapprochez", so none of the page's patterns catche
 
 TEXT_FR = {
     "no_eye": "Nous n’avons pas trouvé d’œil sur cette photo. Remplissez l’image avec un œil ouvert et réessayez.",
-    "lamp": "La lampe change la couleur de vos yeux. La lumière du jour, près d’une fenêtre, ou une lampe de poche sur "
-            "le côté donne des couleurs plus fidèles.",
-    "dark_iris": "Votre iris est foncé\u00a0: ses fibres se voient peu. En plein jour, mettez-vous tout près d’une fenêtre, "
-                 "la fenêtre sur le côté (pas de soleil direct), ou demandez à quelqu’un de tenir une lampe de poche sur "
-                 "le côté, puis reprenez la photo\u00a0: plus de lumière les fait ressortir. Une lampe de bureau à lumière "
-                 "chaude change la couleur de vos yeux.",
-    "too_blurry": "Utilisez la caméra arrière, pas la caméra avant (selfie). Cette photo est trop floue pour restaurer "
-                  "votre propre iris. Nous ne l’avons donc pas utilisée\u00a0: le studio devrait inventer le motif. "
-                  "Reprenez-la en 2x, avec une lumière de côté (fenêtre en plein jour ou lampe de poche)\u00a0: touchez "
-                  "l’iris à l’écran pour faire la mise au point et tenez le téléphone sans bouger.",
-    "too_dark": "Votre iris est foncé et la lumière était trop faible pour voir son motif. Nous n’avons donc pas utilisé "
-                "cette photo\u00a0: le studio devrait inventer le motif. Reprenez-la en plein jour, tout près d’une fenêtre "
-                "placée sur le côté (pas de soleil direct, pas de lampe d’intérieur, pas de flash), ou avec une lampe de "
-                "poche tenue sur le côté. Caméra arrière en 2x\u00a0: touchez l’iris à l’écran pour faire la mise au point "
-                "et tenez le téléphone sans bouger.",
-    "pupil_too_large": "Votre pupille est très dilatée sur cette photo\u00a0: on ne voit qu’un mince anneau de votre iris, "
-                       "trop peu pour créer votre œuvre. Plus de lumière resserre la pupille\u00a0: en plein jour, restez "
-                       "une minute tout près d’une fenêtre (pas de soleil direct), puis reprenez la photo avec la fenêtre "
-                       "sur le côté. Le soir, allumez tous les plafonniers, attendez une minute et demandez à quelqu’un de "
-                       "tenir une lampe de poche sur le côté. Si des gouttes ont dilaté vos pupilles lors d’un examen des "
-                       "yeux, attendez que leur effet passe.",
+    "lamp": "La lampe change la couleur de vos yeux. La lampe du téléphone ou la lumière du jour donne des couleurs plus fidèles.",
+    "dark_iris": "Votre iris est foncé\u00a0: ses fibres se voient peu. Allumez la lampe du téléphone, ou demandez à quelqu’un d’éclairer l’œil de côté avec un autre téléphone, puis reprenez la photo\u00a0: plus de lumière les fait ressortir. Une lampe de bureau à lumière chaude change la couleur de vos yeux.",
+    "too_blurry": "Utilisez la caméra arrière, pas la caméra avant (selfie). Cette photo est trop floue pour restaurer votre propre iris. Nous ne l’avons donc pas utilisée\u00a0: le studio devrait inventer le motif. Reprenez-la en 2x, lampe du téléphone allumée\u00a0: touchez l’iris à l’écran pour faire la mise au point et tenez le téléphone sans bouger.",
+    "too_dark": "Votre iris est foncé et la lumière était trop faible pour voir son motif. Nous n’avons donc pas utilisé cette photo\u00a0: le studio devrait inventer le motif. Reprenez-la avec la lampe du téléphone (le flash), ou éclairez l’œil de côté avec un autre téléphone, pas avec une lampe d’intérieur. Caméra arrière en 2x\u00a0: touchez l’iris à l’écran pour faire la mise au point et tenez le téléphone sans bouger.",
+    "pupil_too_large": "Votre pupille est très dilatée sur cette photo\u00a0: on ne voit qu’un mince anneau de votre iris, trop peu pour créer votre œuvre. Plus de lumière resserre la pupille\u00a0: allumez la lampe du téléphone et la lumière de la pièce, attendez quelques secondes, puis reprenez la photo. Si des gouttes ont dilaté vos pupilles lors d’un examen des yeux, attendez que leur effet passe.",
     "too_small": "Votre iris est trop petit sur cette photo\u00a0: son motif se voit trop peu et le studio devrait "
                  "l’inventer. Tenez le téléphone à environ 10\u00a0cm de l’œil, caméra arrière, zoom 2x, pour que l’iris "
                  "occupe environ un tiers de l’image. Touchez l’iris pour faire la mise au point et reprenez la photo.",
@@ -55,8 +39,7 @@ TEXT_FR = {
     "open": "Ouvrez grand l’œil\u00a0: regardez droit devant et soulevez doucement la paupière du haut du bout du doigt, "
             "pour que ni paupière ni cils ne couvrent l’iris. Des cils sur l’iris donnent des traits sombres dans "
             "l’œuvre.",
-    "on_pupil": "Le reflet est sur votre pupille. Penchez la tête ou déplacez la lumière sur le côté, sinon nous devrons "
-                "refaire la pupille en noir uni.",
+    "on_pupil": "Un reflet sur la pupille ne gêne pas\u00a0: nous la refaisons en noir pur.",
     "reflection": "Nous avons trouvé un reflet\u00a0; nous le supprimerons automatiquement.",
     "glare": "Un reflet couvre une partie des fibres de l’iris, et ce qu’il cache doit être reconstitué. Tournez-vous pour "
              "que la fenêtre ou la lampe soit sur le côté, pas juste en face de vous.",

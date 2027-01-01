@@ -3659,6 +3659,14 @@ LIDC_TAIL_SHIFT = (-60.0, 90.0)  # ...its step from the ring (degrees of atan2(d
 LIDC_TAIL_SHARE = 0.30           # ...in at least this share of the rim band's cells at an angle (one of its three rows at LIDC_SIDE: the thinnest tail)
 LIDC_TAIL_GAP = 2                # the tail goes on over at most this many 2-degree angles without it (a stretch of clean rim longer than that ends it)...
 LIDC_TAIL_MAX = 60.0             # ...and at most this many degrees past the cap's end
+# the fourth round (2027-01-01, a real visitor's blue-grey eye of December with the phone's light: an orange patch under the upper lid): thick dark
+# lashes and their shadow lie over most of such a lid, so its skin is darker than the iris and no angle on its own shows enough of it. Read over
+# neighbouring angles together: dark lashes and, between them, a colour warmer than the iris, filling the outer band. Dark alone is never a lid (a
+# dark sector, a shadow), and plain iris further in is asked as of every cap.
+LIDC_LASH_WIN = 5                # angles each side that are read together (2 degrees each)
+LIDC_LASH_WARM = (3.0, 6.0)      # between the lashes: redder (a*) than the iris at its radius by the first, warmer (a* + b*) by the second
+LIDC_LASH = (0.15, 0.40, 0.75)   # the outer band there: lashes at least the first share, warm at least the second, both together the third
+LIDC_LASH_END = 0.30             # such a lid goes on round the rim while this share is warm (as LIDC_ENDS)
 
 
 def lid_cap_mask(src, r_frac=None, debug=None):
@@ -3707,8 +3715,14 @@ def lid_cap_mask(src, r_frac=None, debug=None):
     along = (i_sh * o_sh).sum(-1) / o_len
     plain_in = (inner <= LIDC_IN_MAX) & (along < LIDC_IN_SAME * o_len)
     cap = (((outer >= LIDC_OUT_MIN) & (outer_skin >= LIDC_OUT_SKIN)) | ((rim >= LIDC_OUT_MIN) & (rim_skin >= LIDC_OUT_SKIN))) & plain_in & axis
+    about = lambda a: np.mean([np.roll(a, q) for q in range(-LIDC_LASH_WIN, LIDC_LASH_WIN + 1)], 0)
+    dark = dL <= -LIDC_DARK_DL
+    warm = ~dark & (da >= LIDC_LASH_WARM[0]) & (da + (P[..., 2] - med[..., 2]) >= LIDC_LASH_WARM[1])
+    dark_o, warm_o = (about(a[band(LIDC_OUTER)].astype(np.float32).mean(0)) for a in (dark, warm))
+    lashed = (dark_o >= LIDC_LASH[0]) & (warm_o >= LIDC_LASH[1]) & (dark_o + warm_o >= LIDC_LASH[2]) & plain_in & axis
+    cap = cap | lashed
     if debug is not None:
-        debug.update(outer=outer, outer_skin=outer_skin, inner=inner, deg=deg, P=P, med=med, rim=rim, rim_skin=rim_skin, plain_in=plain_in, along=along, o_len=o_len)
+        debug.update(lashed=lashed, outer=outer, outer_skin=outer_skin, inner=inner, deg=deg, P=P, med=med, rim=rim, rim_skin=rim_skin, plain_in=plain_in, along=along, o_len=o_len)
     cap = cap | (np.roll(cap, 1) & np.roll(cap, -1))                        # a single missing angle inside a run is closed
     step = 360.0 / LIDC_BINS
     keep = np.zeros_like(cap)
@@ -3731,6 +3745,8 @@ def lid_cap_mask(src, r_frac=None, debug=None):
         return None, 0.0
     # the cap's real ends: each run goes on round the rim while the lid does (skin in the outer or rim band, plain iris further in), then fades out
     loose = (((outer_skin >= LIDC_ENDS[0]) | (rim_skin >= LIDC_ENDS[0])) & plain_in & axis)
+    if (lashed & keep).any():
+        loose = loose | ((warm_o >= LIDC_LASH_END) & plain_in & axis)
     core = keep.copy()
     reach = int(round(LIDC_ENDS[1] / step))
     for a in np.nonzero(core & ~np.roll(core, 1))[0]:                      # the first angle of each run: go back

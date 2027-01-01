@@ -396,7 +396,7 @@ n0 = len(H.Fake.emails)
 c, j = start("veliau@example.com", kind="later")
 ml = H.Fake.emails[-1][0]
 check("a refused photo: one letter at once with the link and the three tips, no picture", c == 200 and j.get("sent") is True and len(H.Fake.emails) == n0 + 1
-      and ml["subject"] == "Pabandykite dar kartą dienos šviesoje" and "Dienos šviesa prie lango" in ml["text"] and "10-15 cm" in ml["text"] and "nejuda" in ml["text"]
+      and ml["subject"] == "Nufotografuokite akį dar kartą" and "Įjungta telefono lemputė" in ml["text"] and "10-15 cm" in ml["text"] and "nejuda" in ml["text"]
       and "https://snapeyes.com/try?lang=lt&utm_source=email&utm_medium=letter&utm_campaign=lead&utm_content=later" in ml["text"] and "attachments" not in ml and "&r=" not in ml["text"], (c, j, ml.get("text")))
 for _ in range(2):
     LD._CLIENTS.clear()

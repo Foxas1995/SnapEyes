@@ -14,27 +14,11 @@ The capture screen recognises three tips by their words (src/try/shots.ts visibl
 
 TEXT_LT = {
     "no_eye": "Šioje nuotraukoje neradome akies. Užpildykite kadrą viena atmerkta akimi ir bandykite dar kartą.",
-    "lamp": "Lempos šviesa iškraipo Jūsų akių spalvą. Dienos šviesa pro langą arba žibintuvėlis iš šono perteikia "
-            "tikresnę spalvą.",
-    "dark_iris": "Jūsų rainelė tamsi, todėl jos skaidulos vos matomos. Dieną atsistokite arti šviesaus lango (ne "
-                 "tiesioginiuose saulės spinduliuose), kad langas būtų iš šono, arba paprašykite, kad kas nors palaikytų "
-                 "žibintuvėlį iš šono, ir fotografuokite dar kartą: daugiau šviesos jas išryškins. Šilta stalinė lempa "
-                 "pakeičia Jūsų akių spalvą.",
-    "too_blurry": "Naudokite galinę kamerą, ne priekinę (asmenukių). Ši nuotrauka per neryški, kad atkurtume Jūsų rainelę, todėl jos nepanaudojome: studijai tektų raštą "
-                  "išgalvoti. Fotografuokite iš naujo dienos šviesoje prie lango arba su žibintuvėliu, iš šono, su 2x "
-                  "priartinimu, bakstelėkite rainelę ekrane, kad kamera ją sufokusuotų, ir laikykite "
-                  "telefoną stabiliai.",
-    "too_dark": "Jūsų rainelė tamsi, o šioje nuotraukoje buvo per mažai šviesos, kad būtų matomas jos raštas, todėl jos "
-                "nepanaudojome: studijai tektų raštą išgalvoti. Fotografuokite iš naujo arti šviesaus lango dienos "
-                "šviesoje, kad langas būtų iš šono (ne tiesioginiai saulės spinduliai, ne lempa ir ne blykstė), arba su "
-                "žibintuvėliu iš šono, galine kamera su 2x priartinimu, bakstelėkite rainelę ekrane, kad kamera ją sufokusuotų, ir laikykite "
-                "telefoną stabiliai.",
-    "pupil_too_large": "Šioje nuotraukoje Jūsų vyzdys labai išsiplėtęs, todėl matomas tik siauras rainelės žiedas: per "
-                       "mažai kūriniui sukurti. Daugiau šviesos vyzdį sumažina: minutę pastovėkite arti šviesaus lango "
-                       "dienos šviesoje (ne tiesioginiuose saulės spinduliuose), tada fotografuokite dar kartą, kad "
-                       "langas būtų iš šono. Sutemus įjunkite visas lubų lempas, pirmiausia palaukite minutę ir paprašykite, "
-                       "kad kas nors palaikytų žibintuvėlį iš šono. Jei akių tyrimo metu vyzdžiai buvo išplėsti lašais, "
-                       "palaukite, kol jų poveikis praeis.",
+    "lamp": "Lempos šviesa iškraipo Jūsų akių spalvą. Telefono lemputė arba dienos šviesa perteikia tikresnę spalvą.",
+    "dark_iris": "Jūsų rainelė tamsi, todėl jos skaidulos vos matomos. Įjunkite telefono lemputę arba paprašykite, kad kas nors pašviestų į akį iš šono kitu telefonu, ir fotografuokite dar kartą: daugiau šviesos jas išryškins. Šilta stalinė lempa pakeičia Jūsų akių spalvą.",
+    "too_blurry": "Naudokite galinę kamerą, ne priekinę (asmenukių). Ši nuotrauka per neryški, kad atkurtume Jūsų rainelę, todėl jos nepanaudojome: studijai tektų raštą išgalvoti. Fotografuokite iš naujo su įjungta telefono lempute ir 2x priartinimu, bakstelėkite rainelę ekrane, kad kamera ją sufokusuotų, ir laikykite telefoną stabiliai.",
+    "too_dark": "Jūsų rainelė tamsi, o šioje nuotraukoje buvo per mažai šviesos, kad būtų matomas jos raštas, todėl jos nepanaudojome: studijai tektų raštą išgalvoti. Fotografuokite iš naujo su įjungta telefono lempute (blykste) arba pašvieskite į akį iš šono kitu telefonu, ne kambario lempa. Galine kamera su 2x priartinimu bakstelėkite rainelę ekrane, kad kamera ją sufokusuotų, ir laikykite telefoną stabiliai.",
+    "pupil_too_large": "Šioje nuotraukoje Jūsų vyzdys labai išsiplėtęs, todėl matomas tik siauras rainelės žiedas: per mažai kūriniui sukurti. Daugiau šviesos vyzdį sumažina: įjunkite telefono lemputę ir kambario šviesą, palaukite kelias sekundes ir fotografuokite dar kartą. Jei akių tyrimo metu vyzdžiai buvo išplėsti lašais, palaukite, kol jų poveikis praeis.",
     "too_small": "Šioje nuotraukoje Jūsų rainelė per maža, todėl matyti per mažai jos rašto: studijai tektų jį "
                  "išgalvoti. Laikykite telefoną maždaug 10 cm nuo akies, galine kamera su 2x priartinimu, kad rainelė "
                  "užpildytų maždaug trečdalį kadro, bakstelėkite rainelę, kad kamera ją sufokusuotų, ir fotografuokite "
@@ -51,8 +35,7 @@ TEXT_LT = {
     "open": "Plačiai atmerkite akį: žiūrėkite tiesiai į priekį ir piršto galiuku švelniai pakelkite viršutinį voką, kad "
             "nei vokas, nei blakstienos nedengtų rainelės. Blakstienos virš rainelės kūrinyje atrodo kaip tamsūs "
             "dryžiai.",
-    "on_pupil": "Atspindys yra ant Jūsų vyzdžio. Pakreipkite galvą arba patraukite šviesą į šoną, kitaip vyzdį "
-                "atkursime kaip vientisą tamsą.",
+    "on_pupil": "Atspindys vyzdyje netrukdo: vyzdį atkuriame kaip švarią tamsą.",
     "reflection": "Radome atspindį, jį pašalinsime automatiškai.",
     "glare": "Atspindys dengia dalį rainelės skaidulų, o tai, ką jis dengia, tenka atkurti. Pasisukite taip, kad langas "
              "ar lempa būtų iš šono, o ne tiesiai priešais Jus.",

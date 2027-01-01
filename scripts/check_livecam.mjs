@@ -11,6 +11,8 @@
 //   inapp     in Messenger's browser the hint and the close button keep 72 px below the view's top, the shutter 100 px above its bottom
 //   still     where the camera offers photo sizes the page asks the largest up to 4096 px and 12 MP
 //   dark      a fake camera filming black: the second line says it is too dark, the shutter stays usable
+//   light     (2027-01-01) a camera with a light: it comes on by itself when the view opens and its button shows it; the pictures are frames of the video with
+//             the code lit; switched off it stays off when the view is opened again, and a camera that never answers does not hold the shutter
 //   off       on a computer, and on an Android or an iPhone with ?cam=0, the gold button opens the capture input as before and the camera's chunk is never loaded
 //   default   (2026-12-02) an Android and an iPhone without ?cam=1 get the camera view by itself, with no facts line; a refusal opens the capture input with
 //             no grey line. The iPhone runs without ImageCapture, as a real one does: its four pictures are frames of the video
@@ -37,7 +39,19 @@ const ok = (c, cond, m) => { n++; if (!cond) { problems.push(`${c}: ${m}`); cons
 
 // what the page sends and opens, recorded before any of its scripts runs: the analyze bodies, the beacons, the inputs it clicks (not opened: a
 // headless browser has no file chooser) and every camera stream it gets
-const SPY = (gum, noStills = false) => `(() => {
+// light: 'yes' gives the fake camera a light (Chrome's has none) that does as asked; 'mute' one that never answers
+const SPY = (gum, noStills = false, light = '') => `(() => {
+  ${light ? `window.__light = []; window.__lit = false;
+  const mp = MediaStreamTrack.prototype, caps0 = mp.getCapabilities, set0 = mp.getSettings, app0 = mp.applyConstraints;
+  mp.getCapabilities = function () { return { ...caps0.call(this), torch: true }; };
+  mp.getSettings = function () { return { ...set0.call(this), torch: window.__lit }; };
+  mp.applyConstraints = function (c) {
+    const s = ((c && c.advanced) || []).find((x) => 'torch' in x);
+    if (!s) return app0.apply(this, arguments);
+    window.__light.push(s.torch);
+    if (${light === 'mute'}) return new Promise(() => {});
+    window.__lit = s.torch; return Promise.resolve();
+  };` : ''}
   ${noStills ? "try { delete window.ImageCapture; } catch (e) {} if (window.ImageCapture) { try { Object.defineProperty(window, 'ImageCapture', { value: undefined, configurable: true }); } catch (e) {} }" : ''}
   window.__sent = []; window.__beacons = []; window.__clicks = []; window.__streams = [];
   const f = window.fetch;
@@ -67,10 +81,10 @@ const AND_UA = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KH
 const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const IOS_FB_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/21F90 [FBAN/FBIOS;FBAV/470.0.0.30.109;FBDV/iPhone15,2;]';
 const FB_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 [FB_IAB/MESSENGER;FBAV/480.0.0.0;]';
-async function open(url, gum = 'fake', ua = null, size = [390, 844], noStills = false) {
+async function open(url, gum = 'fake', ua = null, size = [390, 844], noStills = false, light = '') {
   const page = await chrome.page({ width: size[0], height: size[1], mobile: true });
   if (ua) await page.send('Network.setUserAgentOverride', { userAgent: ua });
-  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: SPY(gum, noStills) });
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: SPY(gum, noStills, light) });
   await page.goto(origin + url);
   await page.loaded();
   await waitFor(page, "!!document.querySelector('[data-testid=camera-direct]')", 20000);
@@ -243,7 +257,7 @@ try {
       await tap(page, 'camera-direct');
       const warned = await waitFor(page, "!!document.querySelector('[data-testid=live-dark]')", 10000);
       const st = await j(page, "({ line: (document.querySelector('[data-testid=live-dark]') || {}).textContent || '', shutter: !!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled, burst: !!document.querySelector('[data-testid=live-burst]') })");
-      ok('dark', warned && st.line === 'Per tamsu. Prieikite prie lango arba įjunkite šviesą.' && st.shutter && !st.burst,
+      ok('dark', warned && st.line === 'Per tamsu, prieikite prie lango' && st.shutter && !st.burst,
         `a black picture: the second line says it is too dark, the shutter stays usable (${JSON.stringify(st)})`);
       await page.close();
     } finally {
@@ -379,6 +393,43 @@ try {
     } finally {
       try { rmSync(dir, { recursive: true, force: true }); } catch { /* the temp folder is cleaned by the OS */ }
     }
+  }
+
+  // ---- light (2027-01-01, the owner: "the phone's flashlight is a must ... they can switch it off")
+  {
+    const LIGHT = "[...document.querySelectorAll('[data-testid=live-camera] button[aria-pressed]')][0]";
+    const SHUT = "!!document.querySelector('[data-testid=live-shutter]') && !document.querySelector('[data-testid=live-shutter]').disabled";
+    const page = await open('/try?lang=lt&auto=0', 'fake', AND_UA, [390, 844], false, 'yes');
+    await tap(page, 'camera-direct');
+    const ready = await waitFor(page, SHUT, 10000);
+    const st = await j(page, `({ asked: window.__light, lit: window.__lit, pressed: (${LIGHT} || { getAttribute: () => null }).getAttribute('aria-pressed') })`);
+    ok('light', ready && st.lit === true && st.asked[0] === true && st.pressed === 'true', `the light comes on by itself when the view opens, and its button shows it (${JSON.stringify(st)})`);
+    await page.eval(`${LIGHT}.click()`);
+    await waitFor(page, SHUT, 5000);
+    const off = await j(page, `({ lit: window.__lit, pressed: ${LIGHT}.getAttribute('aria-pressed') })`);
+    await page.eval("document.querySelector('[data-testid=live-close]').click()");
+    await sleep(500);
+    const n0 = await page.eval('window.__light.length');
+    await tap(page, 'camera-direct');
+    await waitFor(page, SHUT, 10000);
+    await sleep(900);
+    const again = await j(page, `({ lit: window.__lit, more: window.__light.length - ${n0}, pressed: ${LIGHT}.getAttribute('aria-pressed') })`);
+    ok('light', off.lit === false && off.pressed === 'false' && again.lit === false && again.more === 0 && again.pressed === 'false',
+      `its button switches it off, and it stays off when the view is opened again (${JSON.stringify({ off, again })})`);
+    await page.eval(`${LIGHT}.click()`);
+    await waitFor(page, `${SHUT} && ${LIGHT}.getAttribute('aria-pressed') === 'true'`, 5000);
+    await tap(page, 'live-shutter');
+    const sent = await waitFor(page, "window.__sent.filter((b) => b.device && b.device.source === 'live').length >= 4", 30000);
+    const caps = await j(page, 'window.__sent.map((b) => b.device && b.device.cap)');
+    ok('light', sent && caps.length === 4 && caps.every((c) => c && c.torch === 'yes' && c.lit === 'yes' && c.lm === 'frame'), `with the light on the pictures are frames of the video and say so (${JSON.stringify(caps[0])})`);
+    await page.close();
+    const mute = await open('/try?lang=lt&auto=0', 'fake', AND_UA, [390, 844], false, 'mute');
+    await tap(mute, 'camera-direct');
+    const t0 = Date.now();
+    const usable = await waitFor(mute, SHUT, 12000);
+    const m = await j(mute, `({ asked: window.__light.length, pressed: ${LIGHT}.getAttribute('aria-pressed') })`);
+    ok('light', usable && m.asked === 2 && m.pressed === 'false', `a camera that never answers: asked twice, then the shutter is free without the light (${Date.now() - t0} ms, ${JSON.stringify(m)})`);
+    await mute.close();
   }
 
   // ---- fallback

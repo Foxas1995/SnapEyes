@@ -419,7 +419,7 @@
     "steps": [
       {
         "t": "Fotózd le a szemed",
-        "b": "Hátsó kamera, oldalról érkező fény."
+        "b": "Hátsó kamera, bekapcsolt telefonlámpa."
       },
       {
         "t": "Nézd meg az előnézetet",
@@ -583,12 +583,12 @@
       {
         "id": "phone",
         "q": "Milyen telefont és kamerát használjak?",
-        "a": "Bármilyen újabb okostelefon megfelel, amelynek jó a hátsó kamerája. A hátsó kamerát használd 2x-es vagy 3x-os zoommal, ne a szelfikamerát. Használj ablakból érkező nappali fényt vagy zseblámpát, oldalról, ne szobalámpát vagy vakut. Tartsd a telefont kb. 10 cm-re a szemedtől, koppints az íriszre az élességállításhoz, tartsd tágra nyitva a szemedet, hogy se a szemhéj, se a szempillák ne takarják az íriszt, vedd le a szemüvegedet, és készíts három-öt felvételt. Mindegyik felvételt kielemezzük, és a legélesebbet használjuk."
+        "a": "Bármilyen újabb okostelefon megfelel, amelynek jó a hátsó kamerája. A hátsó kamerát használd 2x-es vagy 3x-os zoommal, ne a szelfikamerát. Kapcsold be a telefon lámpáját (a kameraalkalmazásban: a vakut), nappal is; a szobalámpa megváltoztatja a színt. Tartsd a telefont kb. 10\u00a0cm-re a szemedtől, koppints az íriszre az élességállításhoz, tartsd tágra nyitva a szemedet, hogy se a szemhéj, se a szempillák ne takarják az íriszt, vedd le a szemüvegedet, és készíts három-öt felvételt. Mindegyik felvételt kielemezzük, és a legélesebbet használjuk."
       },
       {
         "id": "colour",
         "q": "Egyezik a szín a szemem színével?",
-        "a": "A szín a fotódból származik, a telefon pedig másként rögzíti a színeket szobalámpa fényében, vakuval vagy árnyékban. Az íriszt soha nem színezzük át, ezért ha egy fotón színeltolódás látszik, fotózd újra ablakból érkező nappali fényben vagy oldalról tartott zseblámpával."
+        "a": "A szín a fotódból származik, a telefon pedig másként rögzíti a színeket szobalámpa fényében vagy árnyékban. Az íriszt soha nem színezzük át, ezért ha egy fotón színeltolódás látszik, fotózd újra bekapcsolt telefonlámpával vagy ablakból érkező nappali fényben."
       },
       {
         "id": "other",

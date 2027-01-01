@@ -419,7 +419,7 @@
     "steps": [
       {
         "t": "Nufotografuokite akį",
-        "b": "Galinė kamera, šviesa iš šono."
+        "b": "Galinė kamera, įjungta telefono lemputė."
       },
       {
         "t": "Pamatykite peržiūrą",
@@ -583,12 +583,12 @@
       {
         "id": "phone",
         "q": "Kokį telefoną ir kamerą naudoti?",
-        "a": "Tinka bet kuris naujesnis išmanusis telefonas su gera galine kamera. Naudokite galinę kamerą su 2x arba 3x priartinimu, ne priekinę kamerą. Fotografuokite dienos šviesoje pro langą arba su žibintuvėliu, iš šono, ne su lempa ir ne su blykste. Laikykite telefoną maždaug 10 cm nuo akies, bakstelėkite rainelę, kad kamera ją sufokusuotų, plačiai atmerkite akį, kad nei vokas, nei blakstienos nedengtų rainelės, nusiimkite akinius ir padarykite nuo trijų iki penkių kadrų. Kiekvieną kadrą įvertiname ir panaudojame ryškiausią."
+        "a": "Tinka bet kuris naujesnis išmanusis telefonas su gera galine kamera. Naudokite galinę kamerą su 2x arba 3x priartinimu, ne priekinę kamerą. Įjunkite telefono lemputę (kameros programėlėje: blykstę), net ir dieną; kambario lempa pakeičia spalvą. Laikykite telefoną maždaug 10\u00a0cm nuo akies, bakstelėkite rainelę, kad kamera ją sufokusuotų, plačiai atmerkite akį, kad nei vokas, nei blakstienos nedengtų rainelės, nusiimkite akinius ir padarykite nuo trijų iki penkių kadrų. Kiekvieną kadrą įvertiname ir panaudojame ryškiausią."
       },
       {
         "id": "colour",
         "q": "Ar spalva atitiks mano akį?",
-        "a": "Spalva paimta iš Jūsų nuotraukos, o telefonas spalvas užfiksuoja skirtingai, kai fotografuojama su lempa, su blykste ar pavėsyje. Mes niekada nekeičiame rainelės spalvos, todėl jei nuotrauka atrodo nuspalvinta, nufotografuokite iš naujo dienos šviesoje pro langą arba su žibintuvėliu iš šono."
+        "a": "Spalva paimta iš Jūsų nuotraukos, o telefonas spalvas užfiksuoja skirtingai, kai fotografuojama su kambario lempa ar pavėsyje. Mes niekada nekeičiame rainelės spalvos, todėl jei nuotrauka atrodo nuspalvinta, nufotografuokite iš naujo su įjungta telefono lempute arba dienos šviesoje prie lango."
       },
       {
         "id": "other",

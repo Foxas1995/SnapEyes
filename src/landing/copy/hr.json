@@ -419,7 +419,7 @@
     "steps": [
       {
         "t": "Fotografirajte svoje oko",
-        "b": "Stražnja kamera, svjetlo sa strane."
+        "b": "Stražnja kamera, svjetlo mobitela uključeno."
       },
       {
         "t": "Pogledajte pregled",
@@ -583,12 +583,12 @@
       {
         "id": "phone",
         "q": "Koji mobitel i koju kameru upotrijebiti?",
-        "a": "Bilo koji noviji pametni telefon s dobrom stražnjom kamerom. Upotrijebite stražnju kameru sa zumom 2x ili 3x, a ne prednju kameru. Upotrijebite dnevno svjetlo s prozora ili svjetiljku, sa strane, a ne sobnu lampu ili bljeskalicu. Držite mobitel otprilike 10 cm od oka, dodirnite šarenicu da je izoštrite, držite oko širom otvoreno tako da ni kapak ni trepavice ne prelaze preko šarenice, skinite naočale i snimite tri do pet fotografija. Svaku snimku mjerimo i upotrebljavamo najoštriju."
+        "a": "Bilo koji noviji pametni telefon s dobrom stražnjom kamerom. Upotrijebite stražnju kameru sa zumom 2x ili 3x, a ne prednju kameru. Uključite svjetlo mobitela (u aplikaciji kamere: bljeskalicu), i danju; sobna lampa mijenja boju. Držite mobitel otprilike 10\u00a0cm od oka, dodirnite šarenicu da je izoštrite, držite oko širom otvoreno tako da ni kapak ni trepavice ne prelaze preko šarenice, skinite naočale i snimite tri do pet fotografija. Svaku snimku mjerimo i upotrebljavamo najoštriju."
       },
       {
         "id": "colour",
         "q": "Hoće li boja odgovarati boji mog oka?",
-        "a": "Boja dolazi s vaše fotografije, a mobitel boju bilježi drukčije pod sobnom lampom, uz bljeskalicu ili u sjeni. Šarenicu nikad ne bojimo iznova, pa ako fotografija ima neprirodan ton, snimite je ponovno uz dnevno svjetlo s prozora ili sa svjetiljkom sa strane."
+        "a": "Boja dolazi s vaše fotografije, a mobitel boju bilježi drukčije pod sobnom lampom ili u sjeni. Šarenicu nikad ne bojimo iznova, pa ako fotografija ima neprirodan ton, snimite je ponovno s uključenim svjetlom mobitela ili uz dnevno svjetlo s prozora."
       },
       {
         "id": "other",

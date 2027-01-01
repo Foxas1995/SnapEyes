@@ -845,11 +845,11 @@ async function checkGuide() {
     const asked = JSON.parse(await page.eval(`JSON.stringify(${mp4s})`));
     const here = [];
     if (early.length) here.push(`a video was asked for before its step came near: ${early.join()}`);
-    if (!playing || playing.paused || playing.src !== `/assets/howto/howto-11-${lang}.mp4`) here.push(`near its step it does not play the ${lang} file: ${JSON.stringify(playing)}`);
+    if (!playing || playing.paused || playing.src !== `/assets/howto/howto-13-${lang}.mp4`) here.push(`near its step it does not play the ${lang} file: ${JSON.stringify(playing)}`);
     if (playing && (playing.label !== c.how.videoPause || playing.state !== 'auto')) here.push(`its button while it plays: ${playing && playing.label}`);
     if (playing && Math.abs(playing.boxH - playing.vis) > 2) here.push(`the poster does not hold the square box: ${playing.boxH} of ${playing.vis} px`);
     if (!away || !away.paused) here.push('it still plays once its step has left the screen');
-    if (asked.some((n) => n !== `howto-11-${lang}.mp4`)) here.push(`another file was asked for: ${asked.join()}`);
+    if (asked.some((n) => n !== `howto-13-${lang}.mp4`)) here.push(`another file was asked for: ${asked.join()}`);
     if (here.length) fail('guide', `${lang} 412px: ${here.join('; ')}`);
     else pass('guide', `${lang} 412px: no video while the first screens are read, the ${lang} square plays when its step is near (${playing.boxW} px), it stops when the step leaves`);
     await page.close();

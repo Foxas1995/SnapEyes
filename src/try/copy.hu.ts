@@ -47,14 +47,14 @@ const ordList = (xs: number[]) => {
 };
 
 // the capture guide's steps, word for word the same on the capture screen and in the retake cards (src/try/copy.ts)
-const LIGHT = 'Nappali fény egy ablakból vagy zseblámpa, oldalról. Se szobalámpa, se vaku.';
+const LIGHT = 'A telefon lámpája bekapcsolva (a kameraalkalmazásban: vaku be). Ketten vagytok? Világíts a szemre oldalról egy másik telefonnal. Szobalámpa ne.';
 const CAMERA = 'Hátsó kamera 2x-es zoommal, kb. 10 cm-re a szemtől.';
 const FOCUS = 'Koppints az íriszre a képernyőn, hogy a kamera arra állítsa az élességet.';
 const STEADY = 'Tartsd stabilan a telefont (támaszd meg a könyöködet), és készíts 3-5 felvételt.';
 // the blur refusal says the camera first (the owner, 2026-11-26: a paid visitor shot ten close-ups with the front camera)
 const BACK = 'A hátsó kamerát használd, ne az elülsőt (szelfi).';
 const BACK_STEP = `${BACK} 2x-es zoommal, kb. 10 cm-re a szemtől.`;
-const DARK_LIGHT = 'Több fénynél a sötét írisz mintázata is előtűnik: nappal állj közel egy világos ablakhoz, úgy, hogy az ablak oldalt legyen (ne közvetlen napfényben), vagy kérd meg, hogy valaki oldalról tartson egy zseblámpát. Se szobalámpa, se vaku.';
+const DARK_LIGHT = 'Több fénynél a sötét írisz mintázata is előtűnik: kapcsold be a telefon lámpáját (a kameraalkalmazásban: vaku be), vagy kérj meg valakit, hogy oldalról világítson a szemedre egy másik telefonnal. Szobalámpa ne.';
 const HU_DECIMAL = new Intl.NumberFormat('hu-HU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export const hu: TryCopy = {
@@ -94,18 +94,20 @@ export const hu: TryCopy = {
     back: (n: number) => `Vissza az alkotásodhoz (${n} szem)`,
     pairPhoto: 'Telefonos fotó',
     pairArt: 'Alkotás',
-    easyTip: 'Legkönnyebb, ha valaki más készíti a fotót',
+    easyTip: 'Kapcsold be a telefon lámpáját (vakuját). Ketten a legkönnyebb.',
+    easyTipLive: 'A telefon lámpája magától bekapcsol. Ketten a legkönnyebb.',
+    lightCare: 'A kamerába nézz, ne a fénybe. Kisgyereknél kapcsold ki.',
     sampleButton: 'Mintaszem',
     sampleLoadFailed: 'A mintaszemet nem sikerült betölteni.',
     videoPlay: 'Útmutató videó lejátszása',
     videoPause: 'Útmutató videó szüneteltetése',
-    steps: ['Egyedül? A tükörben látod a kijelzőt', 'Hátsó kamera, 2x zoom, kb. 10 cm-re', 'Ablakfény vagy zseblámpa oldalról', 'Koppints az íriszre, ne mozdulj'],
+    steps: ['Egyedül? A tükörben látod a kijelzőt', 'Hátsó kamera, 2x zoom, kb. 10 cm-re', 'A telefon lámpája be, nappal is', 'Koppints az íriszre, ne mozdulj'],
     moreTips: 'További tippek',
     stepsOpen: 'Tágra nyitott szem. ',
     stepsOpenMore: 'Nézz egyenesen előre, és egy ujjheggyel óvatosan emeld meg a felső szemhéjadat, hogy se a szemhéj, se a szempillák ne takarják az íriszt.',
     stepsShots: 'Készíts 3-5 felvételt, és küldd el mindet.',
     stepsShotsMore: ' A felvételek között fordulj egy kicsit. Mindegyiket megmérjük, és a legélesebbet használjuk; egy valódi teszten a legjobb felvételen 3,7-szer annyi részlet volt, mint a leggyengébben.',
-    cameraTip: 'A legélesebb fotót a telefonod kamerája adja (2x, ablak mellett): fotózz vele, és töltsd fel ide.',
+    cameraTip: 'Inkább a saját kameraalkalmazásoddal? Állítsd 2x-re, kapcsold be a vakut, és töltsd fel ide a fotót.',
     // the live camera of ?cam=1 (src/try/livecam): the hint inside the view, the torch button, the shutter's label for a screen reader
     liveHint: 'Tartsd a szemed a körben',
     liveLight: 'Fény',
@@ -117,7 +119,7 @@ export const hu: TryCopy = {
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
     liveStep: 'Hátsó kamera, kb. 10-15 cm-re a szemtől',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
-    liveDark: 'Túl sötét. Menj ablakhoz, vagy kapcsolj fényt.',
+    liveDark: 'Túl sötét. Kapcsold be a fényt.',
     liveCount: 'Koppintás után 3 másodperced van a telefont a szemed felé fordítani.',
     liveCancel: 'Mégse',
     liveAuto: 'Fordítsd a telefont a szemed felé, kb. 10-15 cm-re. Ha az írisz éles, sípol és magától fényképez. Ne mozdulj.',
@@ -158,7 +160,7 @@ export const hu: TryCopy = {
         title: 'Túl elmosódott ahhoz, hogy a saját íriszedet helyreállítsuk',
         reason: 'Ezen a fotón nem látszik eléggé a saját íriszmintázatod ahhoz, hogy helyreállítsuk, ezért nem használjuk.',
         error: BACK + ' ' + 'Ez a fotó túl elmosódott ahhoz, hogy a saját íriszedet helyreállítsuk. Kérjük, fotózd újra az alábbi lépések szerint.',
-        retakeLine: BACK + ' ' + 'Ez a felvétel túl elmosódott ahhoz, hogy a saját íriszedet helyreállítsuk. Fotózd újra nappali fénynél, oldalt lévő ablaknál vagy oldalról tartott zseblámpával, 2x-es zoommal: koppints az íriszre az élességállításhoz, és tartsd stabilan a telefont.',
+        retakeLine: BACK + ' ' + 'Ez a felvétel túl elmosódott ahhoz, hogy a saját íriszedet helyreállítsuk. Fotózd újra bekapcsolt telefonlámpával, 2x-es zoommal: koppints az íriszre az élességállításhoz, és tartsd stabilan a telefont.',
         thumb: 'elmosódott',
         steps: [BACK_STEP, LIGHT, FOCUS, STEADY],
       },
@@ -166,7 +168,7 @@ export const hu: TryCopy = {
         title: 'Túl sötét ahhoz, hogy látsszon a saját íriszmintázatod',
         reason: 'Az íriszed sötét, és túl kevés volt a fény ahhoz, hogy a saját mintázata látsszon, ezért ezt a fotót nem használjuk.',
         error: 'Ez a fotó túl sötét ahhoz, hogy látsszon a saját íriszmintázatod. Kérjük, fotózd újra az alábbi lépések szerint.',
-        retakeLine: 'Ez a felvétel túl sötét ahhoz, hogy látsszon a saját íriszmintázatod. Fotózd újra nappal, egy világos ablak közelében, úgy, hogy az ablak oldalt legyen, vagy oldalról tartott zseblámpával. Se szobalámpa, se vaku.',
+        retakeLine: 'Ez a felvétel túl sötét ahhoz, hogy látsszon a saját íriszmintázatod. Fotózd újra bekapcsolt telefonlámpával (vakuval), vagy világíts a szemre oldalról egy másik telefonnal. Szobalámpa ne.',
         thumb: 'sötét',
         steps: [DARK_LIGHT, CAMERA, FOCUS, STEADY],
       },
@@ -174,11 +176,11 @@ export const hu: TryCopy = {
         title: 'A pupillád túl tág ahhoz, hogy az íriszedet helyreállítsuk',
         reason: 'Ezen a fotón annyira tág a pupillád, hogy túl kevés látszik körülötte az íriszedből, ezért nem használjuk.',
         error: 'Ezen a fotón túl tág a pupillád ahhoz, hogy a saját íriszedet helyreállítsuk. Kérjük, fotózd újra az alábbi lépések szerint.',
-        retakeLine: 'Ezen a felvételen túl tág a pupillád. Több fénynél kisebb lesz: fotózd újra nappal, egy világos ablak közelében, vagy oldalról tartott zseblámpával, ne vakuval.',
+        retakeLine: 'Ezen a felvételen túl tág a pupillád. Több fénynél kisebb lesz: fotózd újra bekapcsolt telefonlámpával.',
         thumb: 'pupilla',
         steps: [
-          'Több fénynél kisebb lesz a pupillád: nappal állj közel egy világos ablakhoz, úgy, hogy az ablak oldalt legyen (ne közvetlen napfényben), vagy kérd meg, hogy valaki oldalról tartson egy zseblámpát. Vakut ne használj.',
-          'Fotózás előtt hagyj a szemednek egy percet ebben a fényben, hogy a pupilla összeszűkülhessen. Sötétedés után kapcsold fel az összes mennyezeti lámpát, és kérd meg, hogy valaki oldalról tartson egy zseblámpát.',
+          'Több fénynél kisebb lesz a pupillád: kapcsold be a telefon lámpáját (a kameraalkalmazásban: vaku be), vagy kérj meg valakit, hogy oldalról világítson a szemedre egy másik telefonnal.',
+          'Kapcsold fel a szobában is a villanyt, és fotózás előtt várj pár másodpercet, hogy a pupilla összeszűkülhessen.',
           CAMERA,
           'Koppints az íriszre a képernyőn az élességállításhoz, tartsd stabilan a telefont, és készíts 3-5 felvételt.',
         ],
@@ -276,9 +278,10 @@ export const hu: TryCopy = {
     aiMaterial: 'Egyes stílusoknál az íriszedet körülvevő púder, folyadék, láng vagy por egy közös könyvtárból származó, mesterséges intelligencia által készített anyag, ezért egy másik vásárló alkotásában ugyanaz a darab is szerepelhet. Az íriszednek megmaradnak a fotód színei, mintázata és elrendezése; a legfinomabb rostokat, a fent leírtak szerint, a mesterséges intelligencia állítja helyre.',
     sampleNote: 'Ez a szem az MI által generált minta, nem valódi fotó. A saját fotóddal a szín a te fotódból származik.',
     // new sentences of 2026-10-20 (colourOff, pupilWide, how, did): written without a native reader
-    colourOff: 'A színek kissé eltérhetnek a szemedétől. Nappali fényben vagy oldalról érkező zseblámpafénnyel, vaku nélkül a leghűbbek; ha tetszik, folytasd nyugodtan.',
+    colourOff: 'A színek kissé eltérhetnek a szemedétől. Telefonlámpával vagy nappali fényben a leghűbbek; ha tetszik, folytasd nyugodtan.',
     pupilWide: 'Több fénynél kisebb a pupilla, és több látszik az íriszedből.',
-    pupilLarge: 'Nagy a pupillád: ablak mellett összeszűkül, és több látszik az íriszed mintázatából.',
+    pupilLarge: 'Nagy a pupillád: telefonlámpával összeszűkül, és több látszik az íriszed mintázatából.',
+    weakPhoto: 'Ezen a fotón kevés látszik az íriszed mintázatából, ezért egy részét mi építettük újra. Bekapcsolt telefonlámpával az alkotás jobban hasonlít majd a szemedre.',
     how: 'Hogyan működik?',
     did: {
       title: 'Mit csináltunk',

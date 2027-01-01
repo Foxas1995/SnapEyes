@@ -419,7 +419,7 @@
     "steps": [
       {
         "t": "Kuvaa silmäsi",
-        "b": "Takakamera, valo sivulta."
+        "b": "Takakamera, puhelimen valo päällä."
       },
       {
         "t": "Katso esikatselusi",
@@ -583,12 +583,12 @@
       {
         "id": "phone",
         "q": "Mitä puhelinta ja kameraa kannattaa käyttää?",
-        "a": "Mitä tahansa melko uutta älypuhelinta, jossa on hyvä takakamera. Käytä takakameraa 2x- tai 3x-zoomilla, älä etukameraa. Käytä päivänvaloa ikkunasta tai taskulamppua, sivulta, älä huoneen lamppua tai salamaa. Pidä puhelinta noin 10 cm:n päässä silmästäsi, tarkenna napauttamalla iiristä, pidä silmä aivan auki, jotta luomi tai ripset eivät peitä iiristä, ota silmälasit pois ja ota kolmesta viiteen otosta. Mittaamme jokaisen otoksen ja käytämme terävintä."
+        "a": "Mitä tahansa melko uutta älypuhelinta, jossa on hyvä takakamera. Käytä takakameraa 2x- tai 3x-zoomilla, älä etukameraa. Kytke puhelimen valo päälle (kamerasovelluksessa: salama), myös päivällä; huoneen lamppu muuttaa väriä. Pidä puhelinta noin 10\u00a0cm:n päässä silmästäsi, tarkenna napauttamalla iiristä, pidä silmä aivan auki, jotta luomi tai ripset eivät peitä iiristä, ota silmälasit pois ja ota kolmesta viiteen otosta. Mittaamme jokaisen otoksen ja käytämme terävintä."
       },
       {
         "id": "colour",
         "q": "Vastaako väri silmääni?",
-        "a": "Väri tulee valokuvastasi, ja puhelin tallentaa värin eri tavalla huoneen lampun valossa, salaman kanssa tai varjossa. Emme koskaan väritä iiristä uudelleen, joten jos kuva näyttää sävyttyneeltä, ota se uudelleen ikkunan päivänvalossa tai taskulampun kanssa sivulta."
+        "a": "Väri tulee valokuvastasi, ja puhelin tallentaa värin eri tavalla huoneen lampun valossa tai varjossa. Emme koskaan väritä iiristä uudelleen, joten jos kuva näyttää sävyttyneeltä, ota se uudelleen puhelimen valo päällä tai ikkunan päivänvalossa."
       },
       {
         "id": "other",

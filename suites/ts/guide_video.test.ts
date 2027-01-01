@@ -7,7 +7,9 @@
 // check:landing (guide).
 // 2026-12-10, the owner ("redo the video as you think best"): /try shows a short cut, howto-12 (about 11 s, cut from howto-11 of the same language: the two people
 // by the window, about 10 cm, no lamp and no flash, the restored iris; the back camera and 2x scenes left out), to everybody, also where the live camera is on;
-// the landing keeps howto-11. Both sets are in public/assets/howto.
+// the landing kept howto-11.
+// 2027-01-01, the owner ("the phone's flashlight is a must ... make the video clearer ... redo it absolutely"): a new film, howto-13 (16 s), on both pages: the phone's
+// light first, the same eye without it and with it, 10-15 cm, hold still, the restored iris. One file per language, cached for both.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { LANGS } from '../../src/shared/lang';
 import { COPY } from '../../src/try/copy';
@@ -51,10 +53,9 @@ function jpegSize(buf: Buffer): [number, number] | null {
 
 // the cut as the pages declare it (src/try/TryApp.tsx, src/landing/HowItWorks.tsx): the poster's width and height, and the most bytes a file may weigh
 // (version 5 of 2026-10-22 is 42 s with camera moves instead of 28.7 s, version 6 of 2026-11-03 is 43.5 s with a 3D phone and photographs, version 7 of 2026-11-10 is 49.8 s at CRF 34: the owner's limit is about 0.8 MB)
-const CUT = { w: 720, h: 720, max: 800_000 };
-// the short cut of /try (2026-12-10): the same square, at most 400 kB (it is 270 to 280 kB at CRF 31)
-const SHORT = { name: 'howto-12', max: 400_000 };
-const FILMS = ['howto-11', SHORT.name];
+const CUT = { w: 720, h: 720, max: 450_000 };      // version 8: 395 to 404 kB at CRF 31
+const FILM = 'howto-13';
+const FILMS = [FILM];
 
 export async function run(): Promise<Row[]> {
   const out: Row[] = [];
@@ -63,9 +64,9 @@ export async function run(): Promise<Row[]> {
   const rows = FILMS.flatMap((f) => LANGS.map((l) => {
     const v = readFileSync(`public/assets/howto/${f}-${l}.mp4`), p = readFileSync(`public/assets/howto/${f}-${l}.jpg`);
     const types = boxes(v).map((x) => x[0]);
-    return { l: `${f}-${l}`, max: f === SHORT.name ? SHORT.max : CUT.max, bytes: v.length, ftyp: types[0] === 'ftyp', fast: types.indexOf('moov') >= 0 && types.indexOf('moov') < types.indexOf('mdat'), tracks: handlers(v), poster: jpegSize(p), posterBytes: statSync(`public/assets/howto/${f}-${l}.jpg`).size };
+    return { l: `${f}-${l}`, max: CUT.max, bytes: v.length, ftyp: types[0] === 'ftyp', fast: types.indexOf('moov') >= 0 && types.indexOf('moov') < types.indexOf('mdat'), tracks: handlers(v), poster: jpegSize(p), posterBytes: statSync(`public/assets/howto/${f}-${l}.jpg`).size };
   }));
-  check(`a video file of each cut for every language of the site, an MP4 whose moov box comes before its media data (a browser can start at once), at most ${CUT.max} bytes (the short cut ${SHORT.max})`,
+  check(`a video file for every language of the site, an MP4 whose moov box comes before its media data (a browser can start at once), at most ${CUT.max} bytes`,
     rows.every((r) => r.ftyp && r.fast && r.bytes > 50_000 && r.bytes <= r.max), JSON.stringify(rows.map((r) => [r.l, r.bytes, r.fast])));
   check('a picture track and no sound track (it plays muted; no music, no voice)', rows.every((r) => r.tracks.includes('vide') && !r.tracks.includes('soun')), JSON.stringify(rows.map((r) => [r.l, r.tracks])));
   check(`a poster beside each file at the size the pages declare (${CUT.w} x ${CUT.h}: the box is held before it loads), under 80 kB`,
@@ -75,11 +76,11 @@ export async function run(): Promise<Row[]> {
 
   // both pages ask for the page language's file, with the size of the poster
   const tryApp = read('src/try/TryApp.tsx'), how = read('src/landing/HowItWorks.tsx');
-  const call = (head: string, film = 'howto-11') => new RegExp(`<GuideVideo ${head}src=\\{\`/assets/howto/${film}-\\$\\{lang\\}\\.mp4\`\\} poster=\\{\`/assets/howto/${film}-\\$\\{lang\\}\\.jpg\`\\} w=\\{720\\} h=\\{720\\}`);
-  check('/try: the capture screen shows the short guide (howto-12) in the page\'s language above the steps, at most 40 percent of the window tall, under the buttons since 2026-12-02 (the picture pair leads), and since 2026-12-10 to everybody, also where the live camera is on',
-    call('key=\\{lang\\} ', SHORT.name).test(tryApp) && tryApp.indexOf('<GuideVideo') < tryApp.indexOf('data-testid="capture-guide"') && tryApp.includes("width: 'min(100%, 40vh)'") && tryApp.indexOf('data-testid="camera-direct"') < tryApp.indexOf('<GuideVideo')
-      && !/camHere && <GuideVideo/.test(tryApp) && !tryApp.includes('/assets/howto/howto-11') && !/CaptureDiagram/.test(tryApp));
-  check('the landing: the first step of "How it works" shows the guide in the page\'s language instead of the camera phone (the owner: it showed the eye far too close); it keeps the long cut, howto-11',
+  const call = (head: string, film = FILM) => new RegExp(`<GuideVideo ${head}src=\\{\`/assets/howto/${film}-\\$\\{lang\\}\\.mp4\`\\} poster=\\{\`/assets/howto/${film}-\\$\\{lang\\}\\.jpg\`\\} w=\\{720\\} h=\\{720\\}`);
+  check('/try: the capture screen shows the guide in the page\'s language above the steps, at most 40 percent of the window tall, under the buttons since 2026-12-02 (the picture pair leads), and since 2026-12-10 to everybody, also where the live camera is on',
+    call('key=\\{lang\\} ').test(tryApp) && tryApp.indexOf('<GuideVideo') < tryApp.indexOf('data-testid="capture-guide"') && tryApp.includes("width: 'min(100%, 40vh)'") && tryApp.indexOf('data-testid="camera-direct"') < tryApp.indexOf('<GuideVideo')
+      && !/camHere && <GuideVideo/.test(tryApp) && !/howto-1[12]-/.test(tryApp + how) && !/CaptureDiagram/.test(tryApp));
+  check('the landing: the first step of "How it works" shows the guide in the page\'s language instead of the camera phone (the owner: it showed the eye far too close), the same file as /try',
     call('').test(how) && !/kind="camera"/.test(how) && !/lp-cam/.test(read('src/landing/css/how.css')));
 
   // the one button says what it does, in every language, on both pages

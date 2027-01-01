@@ -27,7 +27,7 @@ const ordList = (xs: number[]) => {
 };
 
 // the capture guide's steps, word for word the same on the capture screen and in the retake cards (src/try/copy.ts)
-const LIGHT = 'Dienasgaisma no loga vai lukturītis, no sāniem. Bez istabas lampas un bez zibspuldzes.';
+const LIGHT = 'Ieslēgts telefona lukturītis (kameras lietotnē: zibspuldze). Esat divatā? Apgaismojiet aci no sāniem ar otru telefonu. Bez istabas lampas.';
 const CAMERA = 'Aizmugurējā kamera ar 2x tuvinājumu, apmēram 10 cm no acs.';
 const FOCUS = 'Pieskarieties varavīksnenei ekrānā, lai kamera to iefokusē.';
 const STEADY = 'Turiet telefonu nekustīgi (atbalstiet elkoņus pret kaut ko) un uzņemiet 3-5 kadrus.';
@@ -35,7 +35,7 @@ const STEADY = 'Turiet telefonu nekustīgi (atbalstiet elkoņus pret kaut ko) un
 const BACK = 'Izmantojiet aizmugurējo kameru, nevis priekšējo (selfiju).';
 const BACK_STEP = `${BACK} Ar 2x tuvinājumu, apmēram 10 cm no acs.`;
 // the first retake step for a dark iris: the same light, only closer to the window
-const DARK_LIGHT = 'Vairāk gaismas izceļ tumšas varavīksnenes rakstu: dienā nostājieties tuvu gaišam logam tā, lai logs būtu sānos (ne tiešos saules staros), vai palūdziet kādam turēt lukturīti no sāniem. Bez istabas lampas un bez zibspuldzes.';
+const DARK_LIGHT = 'Vairāk gaismas izceļ tumšas varavīksnenes rakstu: ieslēdziet telefona lukturīti (kameras lietotnē: zibspuldzi) vai palūdziet kādam apgaismot aci no sāniem ar otru telefonu. Bez istabas lampas.';
 
 export const lv: TryCopy = {
   lang: 'lv',
@@ -76,19 +76,21 @@ export const lv: TryCopy = {
     back: (n: number) => `Atpakaļ pie jūsu mākslas darba (${acis(n)})`,
     pairPhoto: 'Telefona foto',
     pairArt: 'Mākslas darbs',
-    easyTip: 'Visvieglāk, ja fotografē kāds cits',
+    easyTip: 'Ieslēdziet telefona lukturīti (zibspuldzi). Visvieglāk divatā.',
+    easyTipLive: 'Telefona lukturītis ieslēgsies pats. Visvieglāk divatā.',
+    lightCare: 'Skatieties kamerā, nevis gaismā. Fotografējot mazu bērnu, izslēdziet to.',
     sampleButton: 'Parauga acs',
     sampleLoadFailed: 'Parauga aci neizdevās ielādēt.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
     videoPlay: 'Atskaņot pamācības video',
     videoPause: 'Apturēt pamācības video',
-    steps: ['Viens? Spogulī redzēsiet ekrānu', 'Aizmugurējā kamera, 2x, 10 cm no acs', 'Gaisma no loga vai lukturīša, no sāniem', 'Pieskarieties varavīksnenei un nekustieties'],
+    steps: ['Viens? Spogulī redzēsiet ekrānu', 'Aizmugurējā kamera, 2x, 10 cm no acs', 'Telefona lukturītis ieslēgts, arī dienā', 'Pieskarieties varavīksnenei un nekustieties'],
     moreTips: 'Vairāk padomu',
     stepsOpen: 'Plaši atvērta acs. ',
     stepsOpenMore: 'Skatieties taisni uz priekšu un ar pirksta galu saudzīgi paceliet augšējo plakstiņu, lai plakstiņš un skropstas neaizsedz varavīksneni.',
     stepsShots: 'Uzņemiet 3-5 kadrus un nosūtiet visus.',
     stepsShotsMore: ' Starp kadriem nedaudz pagriezieties. Mēs izmērām katru un izmantojam asāko; īstā testā labākajā kadrā bija 3,7 reizes vairāk detaļu nekā sliktākajā.',
-    cameraTip: 'Visasākā fotogrāfija sanāk ar telefona kameru (2x, pie loga): nofotografējiet un augšupielādējiet to šeit.',
+    cameraTip: 'Labāk ar savu kameras lietotni? Iestatiet 2x, ieslēdziet zibspuldzi un augšupielādējiet fotogrāfiju šeit.',
     // the live camera of ?cam=1 (src/try/livecam): the hint inside the view, the torch button, the shutter's label for a screen reader
     liveHint: 'Turiet aci aplī',
     liveLight: 'Gaisma',
@@ -100,7 +102,7 @@ export const lv: TryCopy = {
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
     liveStep: 'Aizmugurējā kamera, apmēram 10-15 cm no acs',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
-    liveDark: 'Par tumšu. Pieejiet pie loga vai ieslēdziet gaismu.',
+    liveDark: 'Par tumšu. Ieslēdziet gaismu.',
     liveCount: 'Pēc pieskāriena būs 3 sekundes, lai pagrieztu tālruni pret aci.',
     liveCancel: 'Atcelt',
     liveAuto: 'Pagrieziet tālruni pret aci, apmēram 10-15 cm. Kad varavīksnene būs asa, tas iepīkstēsies un nofotografēs pats. Nekustieties.',
@@ -141,7 +143,7 @@ export const lv: TryCopy = {
         title: 'Pārāk izplūdis, lai atjaunotu jūsu varavīksneni',
         reason: 'Šajā fotogrāfijā nav redzams pietiekami daudz jūsu varavīksnenes raksta, lai to atjaunotu, tāpēc to neizmantojam.',
         error: BACK + ' ' + 'Šī fotogrāfija ir pārāk izplūdusi, lai atjaunotu jūsu varavīksneni. Nofotografējiet vēlreiz, sekojot tālāk norādītajiem soļiem.',
-        retakeLine: BACK + ' ' + 'Šis kadrs ir pārāk izplūdis, lai atjaunotu jūsu varavīksneni. Uzņemiet to vēlreiz dienasgaismā no loga vai ar lukturīti, no sāniem, ar 2x tuvinājumu: pieskarieties varavīksnenei, lai iefokusētu, un turiet telefonu nekustīgi.',
+        retakeLine: BACK + ' ' + 'Šis kadrs ir pārāk izplūdis, lai atjaunotu jūsu varavīksneni. Uzņemiet to vēlreiz ar ieslēgtu telefona lukturīti un 2x tuvinājumu: pieskarieties varavīksnenei, lai iefokusētu, un turiet telefonu nekustīgi.',
         thumb: 'izplūdis',
         steps: [BACK_STEP, LIGHT, FOCUS, STEADY],
       },
@@ -149,7 +151,7 @@ export const lv: TryCopy = {
         title: 'Pārāk tumšs, lai redzētu jūsu varavīksnenes rakstu',
         reason: 'Jūsu varavīksnene ir tumša, un gaismas bija par maz, lai redzētu tās rakstu, tāpēc šo fotogrāfiju neizmantojam.',
         error: 'Šī fotogrāfija ir pārāk tumša, lai redzētu jūsu varavīksnenes rakstu. Nofotografējiet vēlreiz, sekojot tālāk norādītajiem soļiem.',
-        retakeLine: 'Šis kadrs ir pārāk tumšs, lai redzētu jūsu varavīksnenes rakstu. Uzņemiet to vēlreiz dienasgaismā tuvu gaišam logam tā, lai logs būtu sānos, vai ar lukturīti no sāniem. Bez istabas lampas un bez zibspuldzes.',
+        retakeLine: 'Šis kadrs ir pārāk tumšs, lai redzētu jūsu varavīksnenes rakstu. Uzņemiet to vēlreiz ar ieslēgtu telefona lukturīti (zibspuldzi) vai apgaismojiet aci no sāniem ar otru telefonu. Bez istabas lampas.',
         thumb: 'tumšs',
         steps: [DARK_LIGHT, CAMERA, FOCUS, STEADY],
       },
@@ -157,11 +159,11 @@ export const lv: TryCopy = {
         title: 'Zīlīte ir pārāk plata, lai atjaunotu jūsu varavīksneni',
         reason: 'Šajā fotogrāfijā jūsu zīlīte ir tik plata, ka ap to redzams pārāk maz varavīksnenes, tāpēc to neizmantojam.',
         error: 'Šajā fotogrāfijā jūsu zīlīte ir pārāk plata, lai atjaunotu jūsu varavīksneni. Nofotografējiet vēlreiz, sekojot tālāk norādītajiem soļiem.',
-        retakeLine: 'Šajā kadrā jūsu zīlīte ir pārāk plata. Vairāk gaismas to samazina: uzņemiet vēlreiz dienasgaismā tuvu gaišam logam vai ar lukturīti no sāniem, nevis ar zibspuldzi.',
+        retakeLine: 'Šajā kadrā jūsu zīlīte ir pārāk plata. Vairāk gaismas to samazina: uzņemiet vēlreiz ar ieslēgtu telefona lukturīti.',
         thumb: 'zīlīte',
         steps: [
-          'Vairāk gaismas samazina zīlīti: dienā nostājieties tuvu gaišam logam tā, lai logs būtu sānos (ne tiešos saules staros), vai palūdziet kādam turēt lukturīti no sāniem. Bez zibspuldzes.',
-          'Pirms fotografēšanas ļaujiet acij minūti pabūt šajā gaismā, lai zīlīte paspēj sašaurināties. Kad ir tumšs, ieslēdziet visas griestu lampas un palūdziet kādam turēt lukturīti no sāniem.',
+          'Vairāk gaismas samazina zīlīti: ieslēdziet telefona lukturīti (kameras lietotnē: zibspuldzi) vai palūdziet kādam apgaismot aci no sāniem ar otru telefonu.',
+          'Ieslēdziet arī istabas gaismu un pirms fotografēšanas pagaidiet dažas sekundes, lai zīlīte paspētu sašaurināties.',
           CAMERA,
           'Pieskarieties varavīksnenei ekrānā, lai iefokusētu, turiet telefonu nekustīgi un uzņemiet 3-5 kadrus.',
         ],
@@ -267,9 +269,10 @@ export const lv: TryCopy = {
     aiMaterial: 'Dažos stilos pulveris, šķidrums, liesma vai putekļi ap jūsu varavīksneni ir mākslīgā intelekta radīts materiāls no kopīgas bibliotēkas, tāpēc cita klienta mākslas darbā var būt tas pats elements. Jūsu varavīksnene saglabā jūsu fotogrāfijas krāsas, rakstu un izvietojumu; vissmalkākās šķiedras, kā aprakstīts iepriekš, atjauno mākslīgais intelekts.',
     sampleNote: 'Šī acs ir mākslīgā intelekta radīts paraugs, nevis īsta fotogrāfija. Ja izmantosiet savu fotogrāfiju, krāsa nāks no tās.',
     // new sentences of 2026-10-20 (colourOff, pupilWide, how, did)
-    colourOff: 'Krāsas var nedaudz atšķirties no jūsu acs. Visprecīzākās tās ir dienasgaismā vai ar lukturīti no sāniem, bez zibspuldzes; ja jums patīk, turpiniet.',
+    colourOff: 'Krāsas var nedaudz atšķirties no jūsu acs. Visprecīzākās tās ir ar telefona lukturīti vai dienasgaismā; ja jums patīk, turpiniet.',
     pupilWide: 'Vairāk gaismas samazina zīlīti un parāda vairāk jūsu varavīksnenes.',
-    pupilLarge: 'Zīlīte ir liela: pie loga tā sašaurināsies, un būs redzams vairāk varavīksnenes raksta.',
+    pupilLarge: 'Zīlīte ir liela: ar telefona lukturīti tā sašaurināsies, un būs redzams vairāk varavīksnenes raksta.',
+    weakPhoto: 'Šajā fotogrāfijā maz redzams jūsu varavīksnenes raksts, tāpēc daļu no tā atveidojām paši. Ar ieslēgtu telefona lukturīti darbs būs līdzīgāks jūsu acij.',
     how: 'Kā tas notiek',
     did: {
       title: 'Ko mēs izdarījām',

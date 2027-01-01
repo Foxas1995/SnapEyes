@@ -18,6 +18,8 @@
 // the middle and takes 6 pictures, of which the 4 sharpest go (measured on the phone the same way). Waiting, it says the main reason after about 3 s and
 // offers the shutter after about 12 s; the shutter is there all the time and runs the countdown as before. On for everybody since 2026-12-31; the same day the
 // detector learned to look past the light's own reflection in the pupil (see.ts withoutLamp), and a switched light restarts the wait.
+// 2027-01-01, the owner ("the phone's flashlight is a must ... they can switch it off"): the light comes on by itself as soon as the video plays (logic.ts
+// lightSets), the button switches it off and that is remembered (lightOff); a frame is the sharpest of three quick ones (logic.ts LUCKY_LOOKS).
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Check, X, Flashlight } from 'lucide-react';
 import {
@@ -25,9 +27,9 @@ import {
   grayOf, pickSharpest, pictureScore, seeCrop, seeEye, watchStart, watchStep,
 } from './see';
 import {
-  MAX_TAKES, BURST, BURST_GAP_MS, COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, DARK_EVERY_MS, DARK_SIDE, DONE_BUZZ, DONE_TONES, FRAME_WAIT_MS, GRANT_WAIT_MS, SETTLE_MS, TICK_TONE, TONE_GAIN, type Cap, type Facts, type LiveFail,
+  MAX_TAKES, BURST, BURST_GAP_MS, COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, DARK_EVERY_MS, DARK_SIDE, DONE_BUZZ, DONE_TONES, FRAME_WAIT_MS, GRANT_WAIT_MS, LUCKY_GAP_MS, LUCKY_LOOKS, SETTLE_MS, TICK_TONE, TONE_GAIN, TORCH_RETRY_MS, TORCH_WAIT_MS, type Cap, type Facts, type LiveFail,
   type LiveMethod, type ZoomMode,
-  burstMethod, centreCrop, chooseStill, chooseZoom, circleCentre, debugLine, failClass, inApp, liveCap, meanLuma, photoSettings, takeBurst, tooDark, viewInsets,
+  burstMethod, centreCrop, chooseStill, chooseZoom, circleCentre, darkHelp, debugLine, failClass, inApp, lightSets, liveCap, meanLuma, photoSettings, takeBurst, tooDark, viewInsets,
 } from './logic';
 import { openAudio } from './sound';
 
@@ -107,6 +109,43 @@ async function cropped(src: CanvasImageSource, w: number, h: number, factor: num
   const blob = await toBlob(c);
   c.width = 0; c.height = 0;
   return blob ? { blob, w: r.sw, h: r.sh } : null;
+}
+
+/** The visitor switched the light off: it stays off in every camera view until the page is loaded again. */
+let lightOff = false;
+
+/** Asks the track for the light (lightSets, one after the other until one works); true when it is as asked. A browser that does not say counts as yes. */
+async function askLight(t: MediaStreamTrack, on: boolean, zoom: { mode: ZoomMode; value: number }): Promise<boolean> {
+  const sets = lightSets(on, zoom);
+  for (let i = 0; i < sets.length; i++) {
+    if (i) await sleep(TORCH_RETRY_MS);
+    try {
+      // a camera that never answers must not hold the shutter: after TORCH_WAIT_MS the next set is tried
+      await Promise.race([t.applyConstraints({ advanced: [sets[i] as MediaTrackConstraintSet] }), sleep(TORCH_WAIT_MS).then(() => { throw new Error('torch'); })]);
+      if ((t.getSettings?.() as { torch?: boolean } | undefined)?.torch !== !on) return true;
+    } catch { /* the next set */ }
+  }
+  return false;
+}
+
+/** The sharpest of LUCKY_LOOKS frames of the video, cropped for the CSS zoom, as a JPEG with its two measures; the canvases are released at once. */
+async function sharpestFrame(v: HTMLVideoElement, factor: number, lumaOf: (c: HTMLCanvasElement) => number, scoreOf: (c: HTMLCanvasElement) => number) {
+  const r = centreCrop(v.videoWidth, v.videoHeight, factor);
+  let best = document.createElement('canvas'), next = document.createElement('canvas');
+  let score = -1;
+  for (let i = 0; i < LUCKY_LOOKS; i++) {
+    if (i) await sleep(LUCKY_GAP_MS);
+    next.width = r.sw; next.height = r.sh;
+    const g = next.getContext('2d');
+    if (!g) break;
+    g.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, r.sw, r.sh);
+    const s = scoreOf(next);
+    if (s > score) { score = s; [best, next] = [next, best]; }
+  }
+  const luma = score < 0 ? 0 : lumaOf(best);
+  const blob = score < 0 ? null : await toBlob(best);
+  for (const c of [best, next]) { c.width = 0; c.height = 0; }
+  return blob ? { blob, w: r.sw, h: r.sh, luma, score } : null;
 }
 
 /** What the browser says of the visible area: visualViewport (its height and its top in the layout viewport), innerHeight where it has none. */
@@ -190,8 +229,10 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
         capsRef.current = caps;
         // the still that will be taken (its pixels decide whether our crop may be 3x: 1.3 MP or more must remain), then the zoom: the track's own up to 3x,
         // otherwise our crop of 2x or 3x; the preview is scaled the same, so the circle shows what will be kept
+        // (with the light on the pictures are frames of the video, which are smaller than a still: our crop stays 2x)
         let stillPx = 0;
-        if (window.ImageCapture) {
+        const light = caps.torch === true && !lightOff;
+        if (window.ImageCapture && !light) {
           try { const sz = chooseStill(await new window.ImageCapture(t).getPhotoCapabilities?.()); stillPx = sz ? sz.w * sz.h : 0; } catch { stillPx = 0; }
         }
         const z = chooseZoom(caps, stillPx);
@@ -221,8 +262,15 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
         ]);
         if (!alive) return;
         setShot((s) => ({ ...s, video: { w: v.videoWidth, h: v.videoHeight } }));
+        if (light) setSettling(true);       // the picture shows at once; the shutter and the detector wait for the light and its exposure
         setReady(true);
         onReady?.();
+        if (light) {
+          const on = await askLight(t, true, z);
+          if (!alive) return;
+          setTorch({ has: true, on });
+          window.setTimeout(() => { if (alive) setSettling(false); }, SETTLE_MS);
+        }
       } catch (e) {
         if (alive) fail(e);
       }
@@ -258,8 +306,9 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
     const t = track();
     if (!t || !torch.has) return;
     const on = !torch.on;
+    lightOff = !on;                       // the visitor's own choice is kept: a retake opens the view the same way
     setSettling(true);
-    t.applyConstraints({ advanced: [{ torch: on } as unknown as MediaTrackConstraintSet] }).then(() => setTorch({ has: true, on })).catch(() => undefined)
+    askLight(t, on, zoom).then((done) => { if (done) setTorch({ has: true, on }); })
       .finally(() => { window.setTimeout(() => setSettling(false), SETTLE_MS); });
   };
 
@@ -370,19 +419,20 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
       const meter = document.createElement('canvas');
       meter.width = DARK_SIDE; meter.height = DARK_SIDE;
       const mg = meter.getContext('2d', { willReadFrequently: true });
-      const lumaOf = (src: CanvasImageSource, w: number, h: number): number => {
+      const lumaOf = (src: CanvasImageSource, w: number, h: number, f = crop): number => {
         if (!mg) return 128;
-        const r = centreCrop(w, h, crop * 2);
+        const r = centreCrop(w, h, f * 2);
         mg.drawImage(src, r.sx, r.sy, r.sw, r.sh, 0, 0, DARK_SIDE, DARK_SIDE);
         return meanLuma(mg.getImageData(0, 0, DARK_SIDE, DARK_SIDE).data);
       };
-      // automatic: each picture's middle is scored the way the detector looks (see.ts pictureScore), so the sharpest AUTO_KEEP of the burst go
-      const see = auto ? document.createElement('canvas') : null;
-      if (see) { see.width = SEE_SIDE; see.height = SEE_SIDE; }
-      const sg = see?.getContext('2d', { willReadFrequently: true }) ?? null;
-      const scoreOf = (src: CanvasImageSource, w: number, h: number): number => {
+      // each picture's middle is scored the way the detector looks (see.ts pictureScore): the sharpest of the quick frames is a picture of the burst, and
+      // automatic sends the sharpest AUTO_KEEP of them
+      const see = document.createElement('canvas');
+      see.width = SEE_SIDE; see.height = SEE_SIDE;
+      const sg = see.getContext('2d', { willReadFrequently: true });
+      const scoreOf = (src: CanvasImageSource, w: number, h: number, f = crop): number => {
         if (!sg) return 0;
-        const r = seeCrop(w, h, crop);
+        const r = seeCrop(w, h, f);
         sg.drawImage(src, r.sx, r.sy, r.sw, r.sh, 0, 0, SEE_SIDE, SEE_SIDE);
         return pictureScore(grayOf(sg.getImageData(0, 0, SEE_SIDE, SEE_SIDE).data), SEE_SIDE);
       };
@@ -408,17 +458,13 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
             method = 'frame';       // a browser whose stills fail: the video's frames for the rest of the burst (and the codes say so)
           }
         }
-        if (!pic) {
-          const luma = lumaOf(v, v.videoWidth, v.videoHeight), score = scoreOf(v, v.videoWidth, v.videoHeight);
-          const c = await cropped(v, v.videoWidth, v.videoHeight, crop);
-          if (c) pic = { ...c, luma, score };
-        }
+        if (!pic) pic = await sharpestFrame(v, crop, (c) => lumaOf(c, c.width, c.height, 1), (c) => scoreOf(c, c.width, c.height, 1));
         if (pic) { got = { w: pic.w, h: pic.h }; tone(audio, TICK_TONE.hz, TICK_TONE.ms); }      // a picture is in: one tick
         setShot((s) => ({ ...s, method, asked: method === 'still' ? size : null, got }));
         return pic;
       }, (k) => setTaken(k), want, auto ? AUTO_MAX_TAKES : MAX_TAKES);
       meter.width = 0; meter.height = 0;
-      if (see) { see.width = 0; see.height = 0; }
+      see.width = 0; see.height = 0;
       setTakes({ n: res.takes, burnt: res.burnt, black: res.black });
       const kept = auto ? pickSharpest(res.kept, AUTO_KEEP) : res.kept;
       const files = kept.map((p, i) => new File([p.blob], `live-${i + 1}.jpg`, { type: 'image/jpeg' }));
@@ -432,13 +478,16 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
       DONE_TONES.forEach((t) => tone(audio, t.hz, t.ms, t.at + 120));
       buzz([...DONE_BUZZ]);
       closeAudio(audio, 1500);
-      onFrames(files, liveCap(method, size0.w, size0.h, zoom.mode, torch.has, darkAtTap, zoom.value));
+      onFrames(files, liveCap(method, size0.w, size0.h, zoom.mode, torch.has, darkAtTap, zoom.value, torch.on));
     } catch (e) {
       closeAudio(audio, 0);
       fail(e);
     }
   };
 
+  // too dark: switch the light on, or come closer when it is on already, or find light where the phone gives us none
+  const help = darkHelp(torch);
+  const darkText = help === 'light' ? darkLine : whyLines?.[help === 'closer' ? 'far' : 'dark'] ?? darkLine;
   const shut = () => { if (doneRef.current) return; doneRef.current = true; stop(); onClose(); };
 
   // the view is the visible area itself (visualViewport), not the layout viewport; the controls keep inside the part that is surely seen
@@ -469,7 +518,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
           <>
             <p className="text-base font-semibold">{hint}</p>
             {!count && <p data-testid="live-autoline" className="text-sm font-semibold">{autoLine}</p>}
-            {!count && why && whyLines && <p data-testid="live-why" className="text-sm font-semibold text-amber-200">{whyLines[why]}</p>}
+            {!count && why && whyLines && <p data-testid="live-why" className="text-sm font-semibold text-amber-200">{why === 'dark' ? darkText : whyLines[why]}</p>}
             {!count && offer && <p data-testid="live-ortap" className="text-sm font-semibold">{orTap}</p>}
           </>
         ) : (
@@ -477,7 +526,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
             <p className="text-base font-semibold">{hint}</p>
             {!count && <p data-testid="live-countline" className="text-sm font-semibold">{countLine}</p>}
             {dark
-              ? <p data-testid="live-dark" className="text-sm font-semibold text-amber-200">{darkLine}</p>
+              ? <p data-testid="live-dark" className="text-sm font-semibold text-amber-200">{darkText}</p>
               : <p data-testid="live-burst" className="text-sm text-zinc-200">{burstLine}</p>}
           </>
         )}

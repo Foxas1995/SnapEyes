@@ -24,7 +24,7 @@ import { dec1Fi, fiForm, kirjaimet, kuvatAcc, merkit, otoksetAcc, silmat } from 
 const andList = (xs: number[]) => (xs.length < 2 ? String(xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} ja ${xs[xs.length - 1]}`);
 
 // the capture guide's steps, word for word the same on the capture screen and in the retake cards (src/try/copy.ts)
-const LIGHT = 'Päivänvalo ikkunasta tai taskulamppu, sivulta. Ei huoneen lamppua, ei salamaa.';
+const LIGHT = 'Puhelimen valo päälle (kamerasovelluksessa: salama). Kaksi ihmistä? Valaise silmää sivulta toisella puhelimella. Ei huoneen lamppua.';
 const CAMERA = 'Takakamera ja 2x-zoomi, noin 10 cm silmästä.';
 const FOCUS = 'Napauta iiristä näytöllä, niin kamera tarkentaa siihen.';
 const STEADY = 'Pidä puhelin vakaana (tue kyynärpäät johonkin) ja ota 3-5 otosta.';
@@ -32,7 +32,7 @@ const STEADY = 'Pidä puhelin vakaana (tue kyynärpäät johonkin) ja ota 3-5 ot
 const BACK = 'Käytä takakameraa, älä etukameraa (selfie).';
 const BACK_STEP = `${BACK} 2x-zoomi, noin 10 cm silmästä.`;
 // the first retake step for a dark iris: the same light, only closer to the window
-const DARK_LIGHT = 'Lisävalo tuo tumman iiriksen kuvion esiin: seiso päivänvalossa lähellä valoisaa ikkunaa niin, että ikkuna on sivullasi (ei suorassa auringossa), tai pyydä jotakuta pitämään taskulamppua sivulla. Ei huoneen lamppua eikä salamaa.';
+const DARK_LIGHT = 'Lisävalo tuo tumman iiriksen kuvion esiin: kytke puhelimen valo päälle (kamerasovelluksessa: salama) tai pyydä jotakuta valaisemaan silmääsi sivulta toisella puhelimella. Ei huoneen lamppua.';
 
 export const fi: TryCopy = {
   lang: 'fi',
@@ -73,19 +73,21 @@ export const fi: TryCopy = {
     back: (n: number) => `Takaisin taideteokseesi (${silmat(n)})`,
     pairPhoto: 'Puhelinkuva',
     pairArt: 'Taideteos',
-    easyTip: 'Helpointa, kun joku toinen ottaa kuvan',
+    easyTip: 'Kytke puhelimen valo (salama) päälle. Helpointa kahdestaan.',
+    easyTipLive: 'Puhelimen valo syttyy itsestään. Helpointa kahdestaan.',
+    lightCare: 'Katso kameraan, älä valoon. Sammuta valo, kun kuvaat pientä lasta.',
     sampleButton: 'Näytesilmä',
     sampleLoadFailed: 'Näytesilmää ei voitu ladata.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
     videoPlay: 'Toista ohjevideo',
     videoPause: 'Keskeytä ohjevideo',
-    steps: ['Yksin? Peilistä näet näytön', 'Takakamera, 2x-zoomi, noin 10 cm silmästä', 'Ikkunan tai taskulampun valo, sivulta', 'Tarkenna napauttamalla iiristä, pysy paikallasi'],
+    steps: ['Yksin? Peilistä näet näytön', 'Takakamera, 2x-zoomi, noin 10 cm silmästä', 'Puhelimen valo päällä, myös päivällä', 'Tarkenna napauttamalla iiristä, pysy paikallasi'],
     moreTips: 'Lisää vinkkejä',
     stepsOpen: 'Silmä aivan auki. ',
     stepsOpenMore: 'Katso suoraan eteenpäin ja nosta yläluomea varovasti sormenpäällä, jotta luomi tai ripset eivät peitä iiristä.',
     stepsShots: 'Ota 3-5 otosta ja lähetä ne kaikki.',
     stepsShotsMore: ' Käänny hieman otosten välillä. Mittaamme jokaisen ja käytämme terävintä; oikeassa testissä parhaassa otoksessa oli 3,7 kertaa niin paljon yksityiskohtia kuin heikoimmassa.',
-    cameraTip: 'Terävin kuva syntyy puhelimen omalla kameralla (2x, ikkunan ääressä): ota kuva ja lataa se tähän.',
+    cameraTip: 'Mieluummin omalla kamerasovelluksella? Valitse 2x, kytke salama päälle ja lataa kuva tähän.',
     // the live camera of ?cam=1 (src/try/livecam): the hint inside the view, the torch button, the shutter's label for a screen reader
     liveHint: 'Pidä silmä ympyrässä',
     liveLight: 'Valo',
@@ -97,7 +99,7 @@ export const fi: TryCopy = {
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
     liveStep: 'Takakamera, noin 10-15 cm silmästä',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
-    liveDark: 'Liian pimeää. Mene ikkunan luo tai sytytä valo.',
+    liveDark: 'Liian pimeää. Kytke valo päälle.',
     liveCount: 'Napautuksen jälkeen sinulla on 3 sekuntia aikaa kääntää puhelin silmää kohti.',
     liveCancel: 'Peruuta',
     liveAuto: 'Käännä puhelin silmää kohti, noin 10-15 cm. Kun iiris on tarkka, puhelin piippaa ja kuvaa itse. Pysy paikallasi.',
@@ -138,7 +140,7 @@ export const fi: TryCopy = {
         title: 'Liian epätarkka oman iiriksesi entisöintiin',
         reason: 'Tässä kuvassa ei näy tarpeeksi oman iiriksesi kuviota, jotta voisimme entisöidä sen, joten emme käytä kuvaa.',
         error: BACK + ' ' + 'Tämä kuva on liian epätarkka oman iiriksesi entisöintiin. Ota se uudelleen alla olevien vaiheiden mukaan.',
-        retakeLine: BACK + ' ' + 'Tämä otos on liian epätarkka oman iiriksesi entisöintiin. Ota se uudelleen päivänvalossa ikkunan luona tai taskulampun kanssa, valo sivulta, 2x-zoomilla: tarkenna napauttamalla iiristä ja pidä puhelin vakaana.',
+        retakeLine: BACK + ' ' + 'Tämä otos on liian epätarkka oman iiriksesi entisöintiin. Ota se uudelleen puhelimen valo päällä ja 2x-zoomilla: tarkenna napauttamalla iiristä ja pidä puhelin vakaana.',
         thumb: 'epätarkka',
         steps: [BACK_STEP, LIGHT, FOCUS, STEADY],
       },
@@ -146,7 +148,7 @@ export const fi: TryCopy = {
         title: 'Liian tumma, jotta iiriksesi oma kuvio näkyisi',
         reason: 'Iiriksesi on tumma, ja valoa oli liian vähän sen oman kuvion näkemiseen, joten emme käytä tätä kuvaa.',
         error: 'Tämä kuva on liian tumma, jotta iiriksesi oma kuvio näkyisi. Ota se uudelleen alla olevien vaiheiden mukaan.',
-        retakeLine: 'Tämä otos on liian tumma, jotta iiriksesi oma kuvio näkyisi. Ota se uudelleen päivänvalossa lähellä valoisaa ikkunaa niin, että ikkuna on sivullasi, tai taskulampun kanssa sivulta. Ei huoneen lamppua eikä salamaa.',
+        retakeLine: 'Tämä otos on liian tumma, jotta iiriksesi oma kuvio näkyisi. Ota se uudelleen puhelimen valo (salama) päällä tai valaise silmää sivulta toisella puhelimella. Ei huoneen lamppua.',
         thumb: 'tumma',
         steps: [DARK_LIGHT, CAMERA, FOCUS, STEADY],
       },
@@ -154,11 +156,11 @@ export const fi: TryCopy = {
         title: 'Pupillisi on liian laaja iiriksesi entisöintiin',
         reason: 'Pupillisi on tässä kuvassa niin laaja, että iiristä näkyy sen ympärillä liian vähän, joten emme käytä kuvaa.',
         error: 'Pupillisi on tässä kuvassa liian laaja oman iiriksesi entisöintiin. Ota kuva uudelleen alla olevien vaiheiden mukaan.',
-        retakeLine: 'Pupillisi on tässä otoksessa liian laaja. Lisävalo pienentää sitä: ota kuva uudelleen päivänvalossa lähellä valoisaa ikkunaa tai taskulampun kanssa sivulta, älä salamalla.',
+        retakeLine: 'Pupillisi on tässä otoksessa liian laaja. Lisävalo pienentää sitä: ota kuva uudelleen puhelimen valo päällä.',
         thumb: 'pupilli',
         steps: [
-          'Lisävalo pienentää pupillia: seiso päivänvalossa lähellä valoisaa ikkunaa niin, että ikkuna on sivullasi (ei suorassa auringossa), tai pyydä jotakuta pitämään taskulamppua sivulla. Ei salamaa.',
-          'Anna silmäsi olla siinä valossa minuutti ennen kuvaamista, jotta pupilli ehtii supistua. Pimeän tultua sytytä kaikki kattovalot ja pyydä jotakuta pitämään taskulamppua sivulla.',
+          'Lisävalo pienentää pupillia: kytke puhelimen valo päälle (kamerasovelluksessa: salama) tai pyydä jotakuta valaisemaan silmääsi sivulta toisella puhelimella.',
+          'Sytytä myös huoneen valot ja odota muutama sekunti ennen kuvaamista, jotta pupilli ehtii supistua.',
           CAMERA,
           'Tarkenna napauttamalla iiristä näytöllä, pidä puhelin vakaana ja ota 3-5 otosta.',
         ],
@@ -263,9 +265,10 @@ export const fi: TryCopy = {
     // src/shared/aiMaterial.ts AI_MATERIAL_PAGE.fi (the page's "sinä" wording), word for word as the landing's FAQ answer (src/landing/copy/fi.json)
     aiMaterial: 'Joissakin tyyleissä iiristäsi ympäröivä jauhe, neste, liekki tai pöly on tekoälyn tekemää materiaalia yhteisestä kirjastosta, joten toisen asiakkaan taideteoksessa voi olla sama pala. Iiriksesi säilyttää valokuvasi värit, kuvion ja asettelun; hienoimmat säikeet entisöidään tekoälyllä, kuten edellä on kuvattu.',
     sampleNote: 'Tämä silmä on tekoälyn luoma näyte, ei oikea valokuva. Kun käytät omaa kuvaasi, väri tulee siitä.',
-    colourOff: 'Värit voivat poiketa hieman silmästäsi. Aidoimman värin antaa päivänvalo tai taskulamppu sivulta, ilman salamaa; jos pidät tuloksesta, jatka vain.',
+    colourOff: 'Värit voivat poiketa hieman silmästäsi. Aidoimman värin antaa puhelimen valo tai päivänvalo; jos pidät tuloksesta, jatka vain.',
     pupilWide: 'Lisävalo pienentää pupillia ja näyttää enemmän iiristäsi.',
-    pupilLarge: 'Pupillisi on suuri: ikkunan ääressä se supistuu ja iiriksen kuviota näkyy enemmän.',
+    pupilLarge: 'Pupillisi on suuri: puhelimen valossa se supistuu ja iiriksen kuviota näkyy enemmän.',
+    weakPhoto: 'Tässä kuvassa iiriksesi kuviota näkyy vähän, joten täydensimme osan siitä. Puhelimen valo päällä teoksesta tulee enemmän oman silmäsi näköinen.',
     how: 'Näin se toimii',
     did: {
       title: 'Mitä teimme',

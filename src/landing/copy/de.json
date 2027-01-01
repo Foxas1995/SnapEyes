@@ -419,7 +419,7 @@
     "steps": [
       {
         "t": "Ihr Auge fotografieren",
-        "b": "Rückkamera, Licht von der Seite."
+        "b": "Rückkamera, Handylicht an."
       },
       {
         "t": "Vorschau ansehen",
@@ -583,12 +583,12 @@
       {
         "id": "phone",
         "q": "Welches Smartphone und welche Kamera brauche ich?",
-        "a": "Jedes aktuelle Smartphone mit guter Rückkamera. Nutzen Sie die Rückkamera mit 2- oder 3-fachem Zoom, nicht die Selfie-Kamera. Nutzen Sie Tageslicht vom Fenster oder eine Taschenlampe, seitlich von Ihnen, keine Zimmerlampe und keinen Blitz. Halten Sie das Smartphone etwa 10\u00a0cm vor Ihr Auge, tippen Sie zum Scharfstellen auf die Iris, halten Sie das Auge weit offen, damit kein Lid und keine Wimper die Iris verdeckt, nehmen Sie die Brille ab und machen Sie drei bis fünf Aufnahmen. Wir prüfen jede davon und verwenden die schärfste."
+        "a": "Jedes aktuelle Smartphone mit guter Rückkamera. Nutzen Sie die Rückkamera mit 2- oder 3-fachem Zoom, nicht die Selfie-Kamera. Schalten Sie das Handylicht ein (in der Kamera-App: den Blitz), auch am Tag; eine Zimmerlampe verändert die Farbe. Halten Sie das Smartphone etwa 10\u00a0cm vor Ihr Auge, tippen Sie zum Scharfstellen auf die Iris, halten Sie das Auge weit offen, damit kein Lid und keine Wimper die Iris verdeckt, nehmen Sie die Brille ab und machen Sie drei bis fünf Aufnahmen. Wir prüfen jede davon und verwenden die schärfste."
       },
       {
         "id": "colour",
         "q": "Passt die Farbe zu meinem Auge?",
-        "a": "Die Farbe stammt aus Ihrem Foto, und ein Smartphone nimmt Farben unter einer Zimmerlampe, mit Blitz oder im Schatten unterschiedlich auf. Wir färben eine Iris nie um. Wirkt ein Foto farbstichig, nehmen Sie es bei Fensterlicht oder mit einer Taschenlampe von der Seite neu auf."
+        "a": "Die Farbe stammt aus Ihrem Foto, und ein Smartphone nimmt Farben unter einer Zimmerlampe oder im Schatten unterschiedlich auf. Wir färben eine Iris nie um. Wirkt ein Foto farbstichig, nehmen Sie es mit eingeschaltetem Handylicht oder bei Fensterlicht neu auf."
       },
       {
         "id": "other",

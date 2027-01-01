@@ -26,7 +26,7 @@ const ordList = (xs: number[]) => {
 };
 
 // the capture guide's steps, word for word the same on the capture screen and in the retake cards (src/try/copy.ts)
-const LIGHT = 'Dnevno svjetlo s prozora ili svjetiljka, sa strane. Bez sobne lampe i bez bljeskalice.';
+const LIGHT = 'Svjetlo mobitela uključeno (u aplikaciji kamere: bljeskalica). U dvoje ste? Osvijetlite oko sa strane drugim mobitelom. Bez sobne lampe.';
 const CAMERA = 'Stražnja kamera sa zumom 2x, otprilike 10 cm od oka.';
 const FOCUS = 'Dodirnite šarenicu na zaslonu kako bi je kamera izoštrila.';
 const STEADY = 'Držite mobitel mirno (oslonite laktove na nešto) i napravite 3-5 snimaka.';
@@ -34,7 +34,7 @@ const STEADY = 'Držite mobitel mirno (oslonite laktove na nešto) i napravite 3
 const BACK = 'Koristite stražnju kameru, ne prednju (selfie).';
 const BACK_STEP = `${BACK} Sa zumom 2x, otprilike 10 cm od oka.`;
 // the first retake step for a dark iris: the same light, only closer to the window
-const DARK_LIGHT = 'Više svjetla otkriva uzorak tamne šarenice: danju stanite blizu svijetlog prozora, tako da je prozor sa strane (ne na izravnom suncu), ili zamolite nekoga da drži svjetiljku sa strane. Bez sobne lampe i bez bljeskalice.';
+const DARK_LIGHT = 'Više svjetla otkriva uzorak tamne šarenice: uključite svjetlo mobitela (u aplikaciji kamere: bljeskalicu) ili zamolite nekoga da vam oko osvijetli sa strane drugim mobitelom. Bez sobne lampe.';
 
 export const hr: TryCopy = {
   lang: 'hr',
@@ -75,19 +75,21 @@ export const hr: TryCopy = {
     back: (n: number) => `Natrag na vaše umjetničko djelo (${oci(n)})`,
     pairPhoto: 'Fotografija mobitelom',
     pairArt: 'Umjetničko djelo',
-    easyTip: 'Najlakše je kad fotografira netko drugi',
+    easyTip: 'Uključite svjetlo mobitela (bljeskalicu). Najlakše je udvoje.',
+    easyTipLive: 'Svjetlo mobitela uključit će se samo. Najlakše je udvoje.',
+    lightCare: 'Gledajte u kameru, ne u svjetlo. Za malu djecu ga isključite.',
     sampleButton: 'Uzorak oka',
     sampleLoadFailed: 'Uzorak oka nije se mogao učitati.',
     // the guide video's button and the four steps under it, one line each (copy.ts says why)
     videoPlay: 'Pokrenite video s uputama',
     videoPause: 'Pauzirajte video s uputama',
-    steps: ['Sami? U ogledalu vidite zaslon', 'Kamera straga, 2x, 10 cm od oka', 'Svjetlo s prozora ili svjetiljka, sa strane', 'Dodirnite šarenicu i ne mičite se'],
+    steps: ['Sami? U ogledalu vidite zaslon', 'Kamera straga, 2x, 10 cm od oka', 'Svjetlo mobitela uključeno, i danju', 'Dodirnite šarenicu i ne mičite se'],
     moreTips: 'Više savjeta',
     stepsOpen: 'Širom otvoreno oko. ',
     stepsOpenMore: 'Gledajte ravno naprijed i vrhom prsta nježno podignite gornji kapak, tako da ni kapak ni trepavice ne prelaze preko šarenice.',
     stepsShots: 'Napravite 3-5 snimaka i pošaljite sve.',
     stepsShotsMore: ' Između snimaka se malo okrenite. Mjerimo svaku i koristimo najoštriju; u pravom testu najbolja je snimka imala 3,7 puta više detalja od najslabije.',
-    cameraTip: 'Najoštrija fotografija nastaje kamerom mobitela (2x, uz prozor): snimite je i učitajte ovdje.',
+    cameraTip: 'Radije vlastitom aplikacijom kamere? Postavite 2x, uključite bljeskalicu i učitajte fotografiju ovdje.',
     // the live camera of ?cam=1 (src/try/livecam): the hint inside the view, the torch button, the shutter's label for a screen reader
     liveHint: 'Držite oko u krugu',
     liveLight: 'Svjetlo',
@@ -99,7 +101,7 @@ export const hr: TryCopy = {
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
     liveStep: 'Stražnja kamera, oko 10-15 cm od oka',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
-    liveDark: 'Premračno. Priđite prozoru ili upalite svjetlo.',
+    liveDark: 'Premračno. Uključite svjetlo.',
     liveCount: 'Nakon dodira imate 3 sekunde da okrenete mobitel prema oku.',
     liveCancel: 'Odustani',
     liveAuto: 'Okrenite mobitel prema oku, oko 10-15 cm. Kad šarenica bude oštra, zapištat će i sam fotografirati. Ne mičite se.',
@@ -140,7 +142,7 @@ export const hr: TryCopy = {
         title: 'Premutno da bismo obnovili vašu šarenicu',
         reason: 'Na ovoj se fotografiji ne vidi dovoljno uzorka vaše šarenice da bismo ga obnovili, pa je ne koristimo.',
         error: BACK + ' ' + 'Ova je fotografija premutna da bismo obnovili vašu šarenicu. Snimite je ponovno prema koracima u nastavku.',
-        retakeLine: BACK + ' ' + 'Ova je snimka premutna da bismo obnovili vašu šarenicu. Snimite je ponovno uz dnevno svjetlo s prozora ili uz svjetiljku, sa strane, sa zumom 2x: dodirnite šarenicu za izoštravanje i držite mobitel mirno.',
+        retakeLine: BACK + ' ' + 'Ova je snimka premutna da bismo obnovili vašu šarenicu. Snimite je ponovno s uključenim svjetlom mobitela i zumom 2x: dodirnite šarenicu za izoštravanje i držite mobitel mirno.',
         thumb: 'mutno',
         steps: [BACK_STEP, LIGHT, FOCUS, STEADY],
       },
@@ -148,7 +150,7 @@ export const hr: TryCopy = {
         title: 'Pretamno da bi se vidio uzorak vaše šarenice',
         reason: 'Vaša je šarenica tamna, a svjetla je bilo premalo da bi se vidio njezin uzorak, pa ovu fotografiju ne koristimo.',
         error: 'Ova je fotografija pretamna da bi se vidio uzorak vaše šarenice. Snimite je ponovno prema koracima u nastavku.',
-        retakeLine: 'Ova je snimka pretamna da bi se vidio uzorak vaše šarenice. Snimite je ponovno blizu svijetlog prozora uz dnevno svjetlo, s prozorom sa strane, ili uz svjetiljku sa strane. Bez sobne lampe i bez bljeskalice.',
+        retakeLine: 'Ova je snimka pretamna da bi se vidio uzorak vaše šarenice. Snimite je ponovno s uključenim svjetlom mobitela (bljeskalicom) ili oko osvijetlite sa strane drugim mobitelom. Bez sobne lampe.',
         thumb: 'tamno',
         steps: [DARK_LIGHT, CAMERA, FOCUS, STEADY],
       },
@@ -156,11 +158,11 @@ export const hr: TryCopy = {
         title: 'Zjenica je preširoka da bismo obnovili vašu šarenicu',
         reason: 'Na ovoj je fotografiji vaša zjenica toliko raširena da se oko nje vidi premalo šarenice, pa je ne koristimo.',
         error: 'Na ovoj je fotografiji vaša zjenica preširoka da bismo obnovili vašu šarenicu. Snimite je ponovno prema koracima u nastavku.',
-        retakeLine: 'Na ovoj je snimci vaša zjenica preširoka. Više svjetla je smanjuje: snimite ponovno blizu svijetlog prozora uz dnevno svjetlo ili uz svjetiljku sa strane, ne s bljeskalicom.',
+        retakeLine: 'Na ovoj je snimci vaša zjenica preširoka. Više svjetla je smanjuje: snimite ponovno s uključenim svjetlom mobitela.',
         thumb: 'zjenica',
         steps: [
-          'Više svjetla smanjuje zjenicu: danju stanite blizu svijetlog prozora, tako da je prozor sa strane (ne na izravnom suncu), ili zamolite nekoga da drži svjetiljku sa strane. Bez bljeskalice.',
-          'Prije snimanja dajte svom oku minutu na tom svjetlu, kako bi se zjenica stigla suziti. Kad padne mrak, upalite sva stropna svjetla i zamolite nekoga da drži svjetiljku sa strane.',
+          'Više svjetla smanjuje zjenicu: uključite svjetlo mobitela (u aplikaciji kamere: bljeskalicu) ili zamolite nekoga da vam oko osvijetli sa strane drugim mobitelom.',
+          'Uključite i svjetlo u sobi te prije snimanja pričekajte nekoliko sekundi da se zjenica stigne suziti.',
           CAMERA,
           'Dodirnite šarenicu na zaslonu za izoštravanje, držite mobitel mirno i napravite 3-5 snimaka.',
         ],
@@ -266,9 +268,10 @@ export const hr: TryCopy = {
     aiMaterial: 'U nekim stilovima prah, tekućina, plamen ili prašina oko vaše šarenice materijal je koji je izradila umjetna inteligencija, iz zajedničke biblioteke, pa slika drugog kupca može sadržavati isti komad. Vaša šarenica zadržava boje, uzorak i raspored s vaše fotografije; najfinija vlakna obnavlja umjetna inteligencija, kako je gore opisano.',
     sampleNote: 'Ovo je oko uzorak koji je izradila umjetna inteligencija, a ne prava fotografija. Kad koristite vlastitu fotografiju, boja dolazi iz nje.',
     // new sentences of 2026-10-20 (colourOff, pupilWide, how, did)
-    colourOff: 'Boje se mogu malo razlikovati od vašeg oka. Najvjernije su uz dnevno svjetlo ili svjetiljku sa strane, bez bljeskalice; ako vam se sviđa, slobodno nastavite.',
+    colourOff: 'Boje se mogu malo razlikovati od vašeg oka. Najvjernije su uz svjetlo mobitela ili dnevno svjetlo; ako vam se sviđa, slobodno nastavite.',
     pupilWide: 'Uz više svjetla zjenica je manja i vidi se više vaše šarenice.',
-    pupilLarge: 'Zjenica vam je velika: uz prozor će se suziti i vidjet će se više uzorka šarenice.',
+    pupilLarge: 'Zjenica vam je velika: uz svjetlo mobitela suzit će se i vidjet će se više uzorka šarenice.',
+    weakPhoto: 'Na ovoj se fotografiji malo vidi uzorak vaše šarenice, pa smo dio obnovili sami. S uključenim svjetlom mobitela djelo će biti sličnije vašem oku.',
     how: 'Kako to funkcionira',
     did: {
       title: 'Što smo napravili',

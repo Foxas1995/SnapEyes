@@ -34,6 +34,8 @@ export interface Eye {
   lidPct?: number;      // the share of the iris an eyelid covered that /api/deglare filled from the iris itself (its lid_pct; api/_lib/lidcap.py): the result says so
   pupil?: number;       // the pupil's radius on the photo, in iris radii (/api/analyze quality.pupil_size): a wide one gets the one line that more light helps (pupilWide)
   diameterPx?: number;
+  detail?: number;      // how much of the iris's own pattern the photo shows, 0 to 100 (/api/analyze quality.detail)...
+  fidelity?: number;    // ...and how much of it the restoration kept, 0 to 1 (/api/enhance fidelity): together they say that part of the pattern is ours (weakPhoto)
   sample: boolean;      // the site's AI-generated demo eye, never a customer's
   wm?: Lang;            // the language the preview watermark of `image` is drawn in (the request's): when the page speaks another one, TryApp asks for the display copy again in it (api/enhance.py redisplay)
   colourOff: boolean;   // the engine's own colour check measured this restoration as off from the photo
@@ -48,6 +50,15 @@ export interface Eye {
   // is then built again from `before`, the tight frame of the client crop.
   reveal?: RevealParams;
   wide?: WideFrame;
+}
+
+/** The restoration had to rebuild part of the pattern (2027-01-01). Of the 37 real eyes of December looked at side by side, those whose artwork showed a pattern the
+ *  photo did not have read a fidelity under 0.5 (0.23 to 0.49), or a little more with almost no detail in the photo (under 16); the true ones, nearly all taken with
+ *  the phone's light, read 0.52 and up. The result says so and offers the photo again with the light on; advice only, never for the sample. */
+export const FIDELITY_WEAK = 0.5, FIDELITY_SOFT = 0.7, DETAIL_SOFT = 16;
+export function weakPhoto(e: Pick<Eye, 'fidelity' | 'detail' | 'sample'>): boolean {
+  if (e.sample || typeof e.fidelity !== 'number') return false;
+  return e.fidelity < FIDELITY_WEAK || (typeof e.detail === 'number' && e.detail < DETAIL_SOFT && e.fidelity < FIDELITY_SOFT);
 }
 
 /** An eye as it is saved for the way back from the payment page (TryApp.keepForReturn): its draft (the work ticket, spent by then) and the Reveal's frame

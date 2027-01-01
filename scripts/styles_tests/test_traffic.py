@@ -220,7 +220,8 @@ for d in range(3):
         for i in range(6):
             n += 1
             put_event(ev("analyze", days_ago=d, secs=n, ok=True, verdict="good" if i < 4 else "weak", blocked=i == 5, block_reason="too_blurry" if i == 5 else None, res="mp_8_16" if codes is FB else "mp_1_3",
-                         ori="portrait", irs="d_420_600", source="camera", locked=True, ms=2000 + 400 * i, **codes))
+                         ori="portrait", irs="d_420_600", source="camera", locked=True, ms=2000 + 400 * i, **codes,
+                         **(E.capture_codes({"how": "live", "lit": "yes" if i < 4 else "no", "label": "Rear camera 2"}) if codes is FB else {})))
             put_event(ev("enhance", days_ago=d, secs=n, mode="faithful", gate="ok" if i < 4 else "lid", reason="none" if i < 4 else "lid_colour_wedge", cls="grey", pupil="round",
                          retry="kept2" if i == 4 else None, retry_ms=9000 if i == 4 else None, qa_ok=True, ms=14000 + 1000 * i, **codes))
             put_event(ev("compose", days_ago=d, secs=n, style="solo.clean_iris", eyes=1, tiles=0, gate="ok" if i < 5 else "lid", retake=0 if i < 4 else 1, **codes))
@@ -240,6 +241,9 @@ check("server times: p50 and p95 of the analysis, the restoration and the style 
 ph = act("photos", days=7)
 check("photos by campaign: the resolution classes of the two campaigns, the colour class, the pupil, the gate and the set size, as counts", ph["by"] == "cmp" and ph["fx"]["an_res"]["mp_8_16"]["fb / se-p0-test"] == 18 and ph["fx"]["an_res"]["mp_1_3"]["ig / se-p0-test"] == 18
       and ph["fx"]["en_cls"]["grey"]["all"] == 36 and ph["fx"]["en_pupil"]["round"]["all"] == 36 and ph["fx"]["set_eyes"]["1"]["all"] == 36 and "sv_style" not in ph["fx"], ph["fx"]["an_res"])
+check("the phone's light of our camera (2027-01-01): on and off are counted by campaign, a photo without the code is in neither, an unknown value or key is dropped",
+      ph["fx"]["an_lit"]["yes"]["fb / se-p0-test"] == 12 and ph["fx"]["an_lit"]["no"]["fb / se-p0-test"] == 6 and "ig / se-p0-test" not in ph["fx"]["an_lit"]["yes"]
+      and E.capture_codes({"lit": "yes", "label": "Rear camera 2"}) == {"lit": "yes"} and E.capture_codes({"lit": "on"}) == {} and E.capture_codes({"lit": True}) == {}, ph["fx"].get("an_lit"))
 check("and it carries no request count or error (those belong to the other page)", "req" not in ph["fx"] and "err_ep" not in ph["fx"])
 check("the metrics the pages ask for are the ones the tables hold (nothing asked is silently empty)", set(TR.PHOTO_METRICS) | set(TR.WHY_METRICS) >= {m for m in ("an_verdict", "an_res", "en_gate", "set_retake", "req", "err_ep")})
 

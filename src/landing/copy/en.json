@@ -419,7 +419,7 @@
     "steps": [
       {
         "t": "Photograph your eye",
-        "b": "Back camera, light from the side."
+        "b": "Back camera, phone light on."
       },
       {
         "t": "See your preview",
@@ -583,12 +583,12 @@
       {
         "id": "phone",
         "q": "Which phone and camera should I use?",
-        "a": "Any recent smartphone with a good back camera. Use the back camera at 2x or 3x zoom, not the selfie camera. Use daylight from a window or a torch, off to one side, not a room lamp or the flash. Hold the phone about 10\u00a0cm from your eye, tap the iris to focus, keep the eye wide open so no lid or lashes cross the iris, take glasses off and take three to five shots. We measure every shot and use the sharpest."
+        "a": "Any recent smartphone with a good back camera. Use the back camera at 2x or 3x zoom, not the selfie camera. Turn the phone light on (in the camera app: the flash), in the daytime too; a room lamp changes the colour. Hold the phone about 10\u00a0cm from your eye, tap the iris to focus, keep the eye wide open so no lid or lashes cross the iris, take glasses off and take three to five shots. We measure every shot and use the sharpest."
       },
       {
         "id": "colour",
         "q": "Will the colour match my eye?",
-        "a": "The colour comes from your photo, and a phone records colour differently under a room lamp, a flash or in shade. We never recolour an iris, so if a photo looks tinted, retake it in window daylight or with a torch from the side."
+        "a": "The colour comes from your photo, and a phone records colour differently under a room lamp or in shade. We never recolour an iris, so if a photo looks tinted, retake it with the phone light on or in window daylight."
       },
       {
         "id": "other",

@@ -69,7 +69,7 @@ export async function run(): Promise<Row[]> {
       card.includes(MAIL.title) && card.includes(MAIL.line) && card.includes(MAIL.show) && /<input[^>]*type="email"/.test(card) && /autoComplete="email"|autocomplete="email"/.test(card)
       && /inputMode="email"|inputmode="email"/.test(card) && /aria-label="El. pašto adresas"/.test(card) && /class="[^"]*\btext-base\b/.test(card) && !/checkbox/.test(card) && (card.match(/<p /g) ?? []).length === 1, card);
     check('the words are the owner\'s: under the field "Atsiųsime ir į el. paštą."', MAIL.title === 'Kur atsiųsti Jūsų paveikslą?' && MAIL.line === 'Atsiųsime ir į el. paštą.' && MAIL.show === 'Rodyti mano paveikslą'
-      && MAIL.later === 'Neišeina dabar? Atsiųsime nuorodą, pabandysite dienos šviesoje.');
+      && MAIL.later === 'Neišeina dabar? Atsiųsime nuorodą, pabandysite vėliau.');
     const dash = new RegExp('[' + [0x2012, 0x2013, 0x2014, 0x2015].map((c) => String.fromCharCode(c)).join('') + ']');
     check('no dash and no price in the words of either language', Object.values(MAILS).flatMap((m) => Object.values(m)).every((s) => s.length > 2 && !dash.test(s) && !/€|eur|nuolaid/i.test(s)));
     const gate = html(h(GatedResult, { eye: eye('a'), enter: false, onGive: async () => true }));

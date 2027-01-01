@@ -39,7 +39,7 @@ const andList = (xs: number[], and: string) => (xs.length < 2 ? String(xs[0] ?? 
 // side: straight-on light washes over the iris (04 in the test set), and a warm room lamp tints it (api/analyze.py
 // LAMP_MESSAGE). A torch held from the side is as good as a window (the owner, 2026-10-22: his 2021 studio lit irises that way),
 // so the light lines offer both and refuse only the room lamp and the flash.
-const LIGHT = 'Daylight from a window or a torch, from one side. No room lamp, no flash.';
+const LIGHT = 'Phone light on (in the camera app: flash on). Two people? Light the eye from the side with a second phone. No room lamp.';
 const CAMERA = 'Back camera at 2x zoom, about 10 cm from the eye.';
 const FOCUS = 'Tap the iris on the screen so the camera focuses on it.';
 const STEADY = 'Hold the phone steady (rest your elbows on something) and take 3-5 shots.';
@@ -48,7 +48,7 @@ const BACK = 'Use the back camera, not the front (selfie) one.';
 const BACK_STEP = `${BACK} At 2x zoom, about 10 cm from the eye.`;
 // the first retake step for a dark iris: the same light as LIGHT, only closer to the window, since more light is
 // what brings a dark iris's pattern out (api/analyze.py DARK_IRIS_TIP)
-const DARK_LIGHT = 'More light brings out a dark iris: stand close to a bright window in daylight, with the window off to one side (not direct sun), or have someone hold a torch to the side. Not a room lamp or the flash.';
+const DARK_LIGHT = 'More light brings out a dark iris: turn the phone light on (in the camera app: flash on), or have someone light the eye from the side with a second phone. No room lamp.';
 
 const en = {
   lang: 'en' as Lang,
@@ -92,7 +92,9 @@ const en = {
     pairPhoto: 'Phone photo',
     pairArt: 'Artwork',
     // the one big tip above the gold button, for everybody, beside a still of the guide video's two people (2026-12-10)
-    easyTip: 'Easiest when someone else takes the photo',
+    easyTip: 'Turn the phone light (flash) on. Easiest with two people.',
+    easyTipLive: 'The phone light comes on by itself. Easiest with two people.',
+    lightCare: 'Look at the camera, not into the light. Switch it off for small children.',
     sampleButton: 'Sample eye',
     sampleLoadFailed: 'The sample eye could not be loaded.',
     // the two words of the guide video's one button (src/shared/GuideVideo.tsx): the video itself is decorative, the steps below say the same
@@ -100,7 +102,7 @@ const en = {
     videoPause: 'Pause the guide video',
     // the capture guide under the video: four steps, one line each, numbered by the list (2026-10-22: the video shows them; the retake guide keeps the
     // full sentences, LIGHT, CAMERA, FOCUS and STEADY, and says nothing these lines contradict)
-    steps: ['Alone? A mirror shows you the screen', 'Back camera, 2x zoom, 10 cm away', 'Window or torch light, from the side', 'Tap the iris to focus, hold still'],
+    steps: ['Alone? A mirror shows you the screen', 'Back camera, 2x zoom, 10 cm away', 'Phone light on, in the daytime too', 'Tap the iris to focus, hold still'],
     // the summary of the closed disclosure under the four steps that holds the three lines below (the open eye, the 3-5 shots, the pair): the first screen shows
     // the four steps and the buttons, the rest is one tap away
     moreTips: 'More tips',
@@ -112,7 +114,7 @@ const en = {
     stepsShotsMore: ' Turn a little between shots. We measure every one and use the sharpest; on a real test the best shot had 3.7x the detail of the worst.',
     // the capture screen's first way (the owner's decision of 2026-11-25): the phone's own camera app, then the picker; the page's camera button (capture="environment",
     // the phone's reduced capture mode, visibly softer in his test) is the second, quieter choice
-    cameraTip: 'The sharpest photo comes from your phone camera (2x, by a window): take it there and upload it here.',
+    cameraTip: 'Prefer your own camera app? Set 2x and turn the flash on, then upload the photo here.',
     // the live camera of ?cam=1 (src/try/livecam): the hint inside the view, the torch button, the shutter's label for a screen reader
     liveHint: 'Keep your eye in the circle',
     liveLight: 'Light',
@@ -124,7 +126,7 @@ const en = {
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
     liveStep: 'Back camera, about 10-15 cm from the eye',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
-    liveDark: 'Too dark. Go to a window or turn on a light.',
+    liveDark: 'Too dark. Turn the light on.',
     // the countdown before the burst (2026-12-10, livecam/logic.ts COUNT_FROM): under the hint before the tap, and the shutter's label while it runs (a tap cancels)
     liveCount: 'After the tap you have 3 seconds to turn the phone to your eye.',
     liveCancel: 'Cancel',
@@ -172,7 +174,7 @@ const en = {
         title: 'Too blurry to restore your own iris',
         reason: 'We could not see enough of your own iris pattern in this photo to restore it, so it is not used.',
         error: BACK + ' ' + 'This photo is too blurry to restore your own iris. Please retake it following the steps below.',
-        retakeLine: BACK + ' ' + 'This shot is too blurry to restore your own iris. Retake it in daylight from a window or with a torch, off to one side, at 2x: tap the iris to focus and hold the phone steady.',
+        retakeLine: BACK + ' ' + 'This shot is too blurry to restore your own iris. Retake it with the phone light on, at 2x: tap the iris to focus and hold the phone steady.',
         thumb: 'blurry',
         steps: [BACK_STEP, LIGHT, FOCUS, STEADY],
       },
@@ -181,7 +183,7 @@ const en = {
         title: 'Too dark to see your own iris pattern',
         reason: 'Your iris is dark and there was too little light to see its own pattern, so this photo is not used.',
         error: 'This photo is too dark to see your own iris pattern. Please retake it following the steps below.',
-        retakeLine: 'This shot is too dark to see your own iris pattern. Retake it close to a bright window in daylight, with the window off to one side, or with a torch held to the side. Not a room lamp or the flash.',
+        retakeLine: 'This shot is too dark to see your own iris pattern. Retake it with the phone light (flash) on, or with a second phone lighting the eye from the side. No room lamp.',
         thumb: 'dark',
         steps: [DARK_LIGHT, CAMERA, FOCUS, STEADY],
       },
@@ -191,11 +193,11 @@ const en = {
         title: 'Your pupil is too wide to restore your iris',
         reason: 'Your pupil is open so wide in this photo that too little of your iris shows around it, so it is not used.',
         error: 'Your pupil is too wide in this photo to restore your own iris. Please retake it following the steps below.',
-        retakeLine: 'Your pupil is too wide in this shot. More light makes it smaller: retake it close to a bright window in daylight, or with a torch held to the side, not with the flash.',
+        retakeLine: 'Your pupil is too wide in this shot. More light makes it smaller: retake it with the phone light on.',
         thumb: 'pupil',
         steps: [
-          'More light makes your pupil smaller: stand close to a bright window in daylight, with the window off to one side (not direct sun), or have someone hold a torch to the side. Not the flash.',
-          'Give your eye a minute in that light before you shoot, so the pupil has time to narrow. After dark, switch on all the ceiling lights and have someone hold a torch to the side.',
+          'More light makes your pupil smaller: turn the phone light on (in the camera app: flash on), or have someone light the eye from the side with a second phone.',
+          'Switch the room lights on as well and give your eye a few seconds before you shoot, so the pupil has time to narrow.',
           CAMERA,
           'Tap the iris on the screen to focus, hold the phone steady and take 3-5 shots.',
         ],
@@ -303,10 +305,11 @@ const en = {
     sampleNote: 'This eye is the AI-generated sample, not a real photo. With your own photo, the colour comes from your photo.',
     // the engine's colour check (api/enhance qa) failed for this eye: say so, what helps (the owner, 2026-10-20: people light the eye with a torch from the side, so
     // "soft daylight" alone said too little) and that a result the visitor likes is fine to keep
-    colourOff: 'Colours may differ slightly from your eye. Daylight or a torch from the side is truest, without the flash; if you like it, carry on.',
+    colourOff: 'Colours may differ slightly from your eye. They are truest with the phone light on or in daylight; if you like it, carry on.',
     // one line under the before/after, only when the pupil measured on the photo is wide (./multi.ts pupilWide): the engine keeps the photo's pupil, so more light is what helps
     pupilWide: 'More light makes the pupil smaller and shows more of your iris.',
-    pupilLarge: 'Your pupil is large: by a window it will narrow and more of your iris pattern will show.',
+    pupilLarge: 'Your pupil is large: with the phone light on it narrows and more of your iris pattern shows.',
+    weakPhoto: 'This photo shows little of your iris pattern, so we rebuilt part of it. With the phone light on, the artwork will be truer to your eye.',
     // the summary of the one closed disclosure under the before/after (./ResultView.tsx HowItWorks): the sentence that says where the colour comes from and what the AI
     // restores (transparency), the promise or "nothing painted on top", the shared library (aiMaterial), the camera's quality (did.quality) and the small-photo notes.
     // Folded, never deleted: every sentence counsel may need is still on the page, one tap away
@@ -634,13 +637,13 @@ const augen = (n: number) => `${n} ${n === 1 ? 'Auge' : 'Augen'}`;
 
 // the capture guide's steps in German: the same rule as above, word for word on the capture screen and in the
 // retake cards
-const LIGHT_DE = 'Tageslicht vom Fenster oder eine Taschenlampe, von der Seite. Keine Zimmerlampe, kein Blitz.';
+const LIGHT_DE = 'Handylicht an (in der Kamera-App: Blitz an). Zu zweit? Das Auge mit einem zweiten Handy von der Seite beleuchten. Keine Zimmerlampe.';
 const CAMERA_DE = 'Rückkamera mit 2-fachem Zoom, etwa 10 cm vor dem Auge.';
 const FOCUS_DE = 'Tippen Sie auf dem Bildschirm auf die Iris, damit die Kamera darauf scharfstellt.';
 const STEADY_DE = 'Halten Sie das Smartphone ruhig (stützen Sie die Ellbogen auf) und machen Sie 3-5 Aufnahmen.';
 const BACK_DE = 'Nutzen Sie die Rückkamera, nicht die Frontkamera (Selfie).';
 const BACK_STEP_DE = `${BACK_DE} Mit 2-fachem Zoom, etwa 10 cm vor dem Auge.`;
-const DARK_LIGHT_DE = 'Mehr Licht bringt eine dunkle Iris zur Geltung: Stellen Sie sich bei Tageslicht nah an ein helles Fenster, das Fenster seitlich (keine direkte Sonne), oder lassen Sie jemanden eine Taschenlampe seitlich halten. Keine Zimmerlampe, kein Blitz.';
+const DARK_LIGHT_DE = 'Mehr Licht bringt eine dunkle Iris zur Geltung: Schalten Sie das Handylicht ein (in der Kamera-App: Blitz an) oder lassen Sie jemanden das Auge mit einem zweiten Handy von der Seite beleuchten. Keine Zimmerlampe.';
 const DE_DECIMAL = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const de: TryCopy = {
@@ -680,18 +683,20 @@ const de: TryCopy = {
     back: (n: number) => `Zurück zu Ihrem Kunstwerk (${augen(n)})`,
     pairPhoto: 'Handyfoto',
     pairArt: 'Kunstwerk',
-    easyTip: 'Am einfachsten, wenn jemand anderes das Foto macht',
+    easyTip: 'Schalten Sie das Handylicht (Blitz) ein. Am einfachsten zu zweit.',
+    easyTipLive: 'Das Handylicht geht von selbst an. Am einfachsten zu zweit.',
+    lightCare: 'Schauen Sie in die Kamera, nicht ins Licht. Bei kleinen Kindern bitte ausschalten.',
     sampleButton: 'Beispielauge',
     sampleLoadFailed: 'Das Beispielauge konnte nicht geladen werden.',
     videoPlay: 'Anleitungsvideo abspielen',
     videoPause: 'Anleitungsvideo anhalten',
-    steps: ['Allein? Im Spiegel sehen Sie den Bildschirm', 'Rückkamera, 2-fach Zoom, 10 cm Abstand', 'Fensterlicht oder Taschenlampe, seitlich', 'Auf die Iris tippen, still halten'],
+    steps: ['Allein? Im Spiegel sehen Sie den Bildschirm', 'Rückkamera, 2-fach Zoom, 10 cm Abstand', 'Handylicht an, auch am Tag', 'Auf die Iris tippen, still halten'],
     moreTips: 'Weitere Tipps',
     stepsOpen: 'Auge weit geöffnet. ',
     stepsOpenMore: 'Schauen Sie geradeaus und heben Sie das Oberlid sanft mit einer Fingerspitze an, damit weder Lid noch Wimpern über der Iris liegen.',
     stepsShots: 'Machen Sie 3-5 Aufnahmen und senden Sie alle.',
     stepsShotsMore: ' Drehen Sie sich zwischen den Aufnahmen ein wenig. Wir messen jede und verwenden die schärfste; in einem echten Test hatte die beste Aufnahme 3,7-mal so viele Details wie die schlechteste.',
-    cameraTip: 'Am schärfsten wird das Foto mit der Kamera-App Ihres Handys (2x, am Fenster): aufnehmen und hier hochladen.',
+    cameraTip: 'Lieber mit Ihrer Kamera-App? 2x einstellen, Blitz einschalten und das Foto hier hochladen.',
     // the live camera of ?cam=1 (src/try/livecam): the hint inside the view, the torch button, the shutter's label for a screen reader
     liveHint: 'Halten Sie das Auge im Kreis',
     liveLight: 'Licht',
@@ -703,7 +708,7 @@ const de: TryCopy = {
     // the tips' second line in a tab with the live camera (?cam=1): it zooms by itself, so only the distance (closer than about 10 cm no phone focuses)
     liveStep: 'Rückkamera, etwa 10-15 cm vor dem Auge',
     // the live camera's second line while the middle of the picture is too dark (it never blocks the shutter)
-    liveDark: 'Zu dunkel. Gehen Sie ans Fenster oder machen Sie Licht.',
+    liveDark: 'Zu dunkel. Schalten Sie das Licht ein.',
     liveCount: 'Nach dem Tippen haben Sie 3 Sekunden, um das Handy zum Auge zu drehen.',
     liveCancel: 'Abbrechen',
     liveAuto: 'Drehen Sie das Handy zum Auge, etwa 10-15 cm. Ist die Iris scharf, piept es und fotografiert von selbst. Bitte stillhalten.',
@@ -744,7 +749,7 @@ const de: TryCopy = {
         title: 'Zu unscharf, um Ihre eigene Iris zu restaurieren',
         reason: 'Auf diesem Foto ist zu wenig von Ihrem eigenen Irismuster zu sehen, um es zu restaurieren. Daher verwenden wir es nicht.',
         error: BACK_DE + ' ' + 'Dieses Foto ist zu unscharf, um Ihre eigene Iris zu restaurieren. Bitte nehmen Sie es mit den Schritten unten neu auf.',
-        retakeLine: BACK_DE + ' ' + 'Diese Aufnahme ist zu unscharf, um Ihre eigene Iris zu restaurieren. Nehmen Sie sie bei Tageslicht von einem seitlichen Fenster oder mit einer seitlich gehaltenen Taschenlampe neu auf, mit 2-fachem Zoom: Tippen Sie zum Scharfstellen auf die Iris und halten Sie das Smartphone ruhig.',
+        retakeLine: BACK_DE + ' ' + 'Diese Aufnahme ist zu unscharf, um Ihre eigene Iris zu restaurieren. Nehmen Sie sie mit eingeschaltetem Handylicht und 2-fachem Zoom neu auf: Tippen Sie zum Scharfstellen auf die Iris und halten Sie das Smartphone ruhig.',
         thumb: 'unscharf',
         steps: [BACK_STEP_DE, LIGHT_DE, FOCUS_DE, STEADY_DE],
       },
@@ -752,7 +757,7 @@ const de: TryCopy = {
         title: 'Zu dunkel, um Ihr eigenes Irismuster zu erkennen',
         reason: 'Ihre Iris ist dunkel und es war zu wenig Licht, um ihr eigenes Muster zu erkennen. Daher verwenden wir dieses Foto nicht.',
         error: 'Dieses Foto ist zu dunkel, um Ihr eigenes Irismuster zu erkennen. Bitte nehmen Sie es mit den Schritten unten neu auf.',
-        retakeLine: 'Diese Aufnahme ist zu dunkel, um Ihr eigenes Irismuster zu erkennen. Nehmen Sie sie bei Tageslicht nah an einem hellen Fenster neu auf, das Fenster seitlich, oder mit einer seitlich gehaltenen Taschenlampe. Keine Zimmerlampe, kein Blitz.',
+        retakeLine: 'Diese Aufnahme ist zu dunkel, um Ihr eigenes Irismuster zu erkennen. Nehmen Sie sie mit eingeschaltetem Handylicht (Blitz) neu auf oder beleuchten Sie das Auge mit einem zweiten Handy von der Seite. Keine Zimmerlampe.',
         thumb: 'dunkel',
         steps: [DARK_LIGHT_DE, CAMERA_DE, FOCUS_DE, STEADY_DE],
       },
@@ -760,11 +765,11 @@ const de: TryCopy = {
         title: 'Ihre Pupille ist zu weit, um Ihre Iris zu restaurieren',
         reason: 'Ihre Pupille ist auf diesem Foto so weit geöffnet, dass zu wenig von Ihrer Iris zu sehen ist. Daher verwenden wir es nicht.',
         error: 'Ihre Pupille ist auf diesem Foto zu weit, um Ihre eigene Iris zu restaurieren. Bitte nehmen Sie es mit den Schritten unten neu auf.',
-        retakeLine: 'Ihre Pupille ist auf dieser Aufnahme zu weit. Mehr Licht macht sie kleiner: Nehmen Sie sie bei Tageslicht nah an einem hellen Fenster oder mit einer seitlich gehaltenen Taschenlampe neu auf, nicht mit Blitz.',
+        retakeLine: 'Ihre Pupille ist auf dieser Aufnahme zu weit. Mehr Licht macht sie kleiner: Nehmen Sie sie mit eingeschaltetem Handylicht neu auf.',
         thumb: 'Pupille',
         steps: [
-          'Mehr Licht macht Ihre Pupille kleiner: Stellen Sie sich bei Tageslicht nah an ein helles Fenster, das Fenster seitlich (keine direkte Sonne), oder lassen Sie jemanden eine Taschenlampe seitlich halten. Kein Blitz.',
-          'Geben Sie Ihrem Auge vor der Aufnahme eine Minute in diesem Licht, damit sich die Pupille verengen kann. Wenn es draußen dunkel ist, schalten Sie alle Deckenlampen ein und lassen Sie jemanden eine Taschenlampe seitlich halten.',
+          'Mehr Licht macht Ihre Pupille kleiner: Schalten Sie das Handylicht ein (in der Kamera-App: Blitz an) oder lassen Sie jemanden das Auge mit einem zweiten Handy von der Seite beleuchten.',
+          'Schalten Sie auch das Licht im Raum ein und geben Sie Ihrem Auge vor der Aufnahme ein paar Sekunden, damit sich die Pupille zusammenziehen kann.',
           CAMERA_DE,
           'Tippen Sie zum Scharfstellen auf die Iris, halten Sie das Smartphone ruhig und machen Sie 3-5 Aufnahmen.',
         ],
@@ -859,9 +864,10 @@ const de: TryCopy = {
     transparency: 'Die Farbe stammt aus Ihrem eigenen Foto. Wo Ihr Smartphone die feinsten Fasern nicht erfassen konnte, stellt unsere KI sie wieder her.',
     aiMaterial: 'Bei einigen Stilen sind das Pulver, die Flüssigkeit, die Flamme oder der Staub um Ihre Iris KI-erzeugtes Material aus einer gemeinsamen Bibliothek, sodass das Kunstwerk einer anderen Person dasselbe Stück enthalten kann. Ihre Iris behält die Farben, das Muster und die Anordnung Ihres Fotos; die feinsten Fasern werden, wie oben beschrieben, durch KI wiederhergestellt.',
     sampleNote: 'Dieses Auge ist das KI-generierte Beispiel, kein echtes Foto. Mit Ihrem eigenen Foto stammt die Farbe aus Ihrem Foto.',
-    colourOff: 'Die Farben können leicht abweichen. Am natürlichsten sind sie bei Tageslicht oder mit einer Taschenlampe von der Seite, ohne Blitz; gefällt es Ihnen, machen Sie einfach weiter.',
+    colourOff: 'Die Farben können leicht abweichen. Am natürlichsten sind sie mit Handylicht oder bei Tageslicht; gefällt es Ihnen, machen Sie einfach weiter.',
     pupilWide: 'Mehr Licht macht die Pupille kleiner und zeigt mehr von Ihrer Iris.',
-    pupilLarge: 'Ihre Pupille ist groß: Am Fenster zieht sie sich zusammen, und mehr vom Muster Ihrer Iris wird sichtbar.',
+    pupilLarge: 'Ihre Pupille ist groß: Mit Handylicht zieht sie sich zusammen, und mehr vom Muster Ihrer Iris wird sichtbar.',
+    weakPhoto: 'Auf diesem Foto ist wenig vom Muster Ihrer Iris zu sehen, daher haben wir einen Teil ergänzt. Mit eingeschaltetem Handylicht wird das Kunstwerk Ihrem Auge ähnlicher.',
     how: 'So funktioniert es',
     did: {
       title: 'Was wir gemacht haben',

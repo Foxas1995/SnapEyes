@@ -419,7 +419,7 @@
     "steps": [
       {
         "t": "Nofotografējiet savu aci",
-        "b": "Aizmugurējā kamera, gaisma no sāniem."
+        "b": "Aizmugurējā kamera, ieslēgts telefona lukturītis."
       },
       {
         "t": "Apskatiet priekšskatījumu",
@@ -583,12 +583,12 @@
       {
         "id": "phone",
         "q": "Kādu telefonu un kameru izmantot?",
-        "a": "Jebkuru jaunāku viedtālruni ar labu aizmugurējo kameru. Izmantojiet aizmugurējo kameru ar 2x vai 3x tuvinājumu, nevis priekšējo kameru. Izmantojiet dienasgaismu no loga vai lukturīti, no sāniem, nevis istabas lampu vai zibspuldzi. Turiet telefonu apmēram 10\u00a0cm no acs, pieskarieties varavīksnenei ekrānā, lai kamera to iefokusē, turiet aci plaši atvērtu, lai plakstiņš un skropstas neaizsedz varavīksneni, noņemiet brilles un uzņemiet trīs līdz piecus kadrus. Mēs izmērām katru kadru un izmantojam asāko."
+        "a": "Jebkuru jaunāku viedtālruni ar labu aizmugurējo kameru. Izmantojiet aizmugurējo kameru ar 2x vai 3x tuvinājumu, nevis priekšējo kameru. Ieslēdziet telefona lukturīti (kameras lietotnē: zibspuldzi), arī dienā; istabas lampa maina krāsu. Turiet telefonu apmēram 10\u00a0cm no acs, pieskarieties varavīksnenei ekrānā, lai kamera to iefokusē, turiet aci plaši atvērtu, lai plakstiņš un skropstas neaizsedz varavīksneni, noņemiet brilles un uzņemiet trīs līdz piecus kadrus. Mēs izmērām katru kadru un izmantojam asāko."
       },
       {
         "id": "colour",
         "q": "Vai krāsa atbildīs manai acij?",
-        "a": "Krāsa nāk no jūsu fotogrāfijas, un telefons krāsu fiksē citādi istabas lampas gaismā, ar zibspuldzi vai ēnā. Mēs nekad nepārkrāsojam varavīksneni, tāpēc, ja fotogrāfija izskatās ietonēta, uzņemiet to vēlreiz dienasgaismā pie loga vai ar lukturīti no sāniem."
+        "a": "Krāsa nāk no jūsu fotogrāfijas, un telefons krāsu fiksē citādi istabas lampas gaismā vai ēnā. Mēs nekad nepārkrāsojam varavīksneni, tāpēc, ja fotogrāfija izskatās ietonēta, uzņemiet to vēlreiz ar ieslēgtu telefona lukturīti vai dienasgaismā pie loga."
       },
       {
         "id": "other",

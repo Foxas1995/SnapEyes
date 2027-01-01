@@ -419,7 +419,7 @@
     "steps": [
       {
         "t": "Photographiez votre œil",
-        "b": "Caméra arrière, lumière de côté."
+        "b": "Caméra arrière, lampe du téléphone allumée."
       },
       {
         "t": "Découvrez votre aperçu",
@@ -583,12 +583,12 @@
       {
         "id": "phone",
         "q": "Quel téléphone et quelle caméra utiliser\u00a0?",
-        "a": "Tout smartphone récent avec une bonne caméra arrière. Utilisez la caméra arrière avec un zoom 2x ou 3x, pas la caméra avant. Éclairez l’œil de côté, avec la lumière du jour d’une fenêtre ou une lampe de poche, pas avec une lampe d’intérieur ni le flash. Tenez le téléphone à environ 10\u00a0cm de l’œil, touchez l’iris à l’écran pour faire la mise au point et gardez l’œil grand ouvert, pour que ni la paupière ni les cils ne couvrent l’iris. Retirez vos lunettes et prenez trois à cinq photos. Nous mesurons chaque photo et utilisons la plus nette."
+        "a": "Tout smartphone récent avec une bonne caméra arrière. Utilisez la caméra arrière avec un zoom 2x ou 3x, pas la caméra avant. Allumez la lampe du téléphone (dans l’appli photo\u00a0: le flash), même en plein jour. Une lampe d’intérieur change la couleur. Tenez le téléphone à environ 10\u00a0cm de l’œil, touchez l’iris à l’écran pour faire la mise au point et gardez l’œil grand ouvert, pour que ni la paupière ni les cils ne couvrent l’iris. Retirez vos lunettes et prenez trois à cinq photos. Nous mesurons chaque photo et utilisons la plus nette."
       },
       {
         "id": "colour",
         "q": "La couleur sera-t-elle celle de mon œil\u00a0?",
-        "a": "La couleur vient de votre photo, et un téléphone la rend autrement sous une lampe, avec le flash ou à l’ombre. Nous ne recolorons jamais un iris\u00a0: si les couleurs d’une photo semblent faussées, reprenez-la à la lumière du jour, près d’une fenêtre, ou avec une lampe de poche sur le côté."
+        "a": "La couleur vient de votre photo, et un téléphone la rend autrement sous une lampe d’intérieur ou à l’ombre. Nous ne recolorons jamais un iris\u00a0: si les couleurs d’une photo semblent faussées, reprenez-la avec la lampe du téléphone allumée ou à la lumière du jour, près d’une fenêtre."
       },
       {
         "id": "other",

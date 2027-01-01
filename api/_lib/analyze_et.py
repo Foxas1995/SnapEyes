@@ -19,24 +19,11 @@ Until the page matches tip keys instead of words, keep those words in the three 
 
 TEXT_ET = {
     "no_eye": "Me ei leidnud sellelt fotolt silma. Täida kaader ühe avatud silmaga ja proovi uuesti.",
-    "lamp": "Lambivalgus muudab sinu silmade värvi. Päevavalgus aknast või taskulamp küljelt annab tõetruuma värvi.",
-    "dark_iris": "Sinu iiris on tume, seega on selle kiud nõrgalt näha. Seisa päevavalguses heleda akna lähedal (mitte "
-                 "otsese päikese käes), nii et aken jääb küljele, või palu kellelgi hoida taskulampi küljelt, ja "
-                 "pildista uuesti: rohkem valgust toob need esile. Soe laualamp muudab sinu silmade värvi.",
-    "too_blurry": "Kasuta tagakaamerat, mitte esikaamerat (selfie). See foto on liiga udune, et saaksime sinu enda iirise taastada, seega me seda ei kasutanud: stuudio "
-                  "peaks mustri välja mõtlema. Palun pildista uuesti akna päevavalguses või taskulambiga, küljelt, "
-                  "2x suurendusega, puuduta teravustamiseks ekraanil iirist ja hoia telefoni paigal.",
-    "too_dark": "Sinu iiris on tume ja sellel fotol oli liiga vähe valgust, et selle enda mustrit näha, seega me seda ei "
-                "kasutanud: stuudio peaks mustri välja mõtlema. Palun pildista uuesti päevavalguses heleda akna "
-                "lähedal, nii et aken jääb küljele (mitte otsese päikese käes, ilma toalambi ja välguta), või "
-                "taskulambiga, mida keegi hoiab küljelt, tagakaamera 2x suurendusega, puuduta teravustamiseks ekraanil "
-                "iirist ja hoia telefoni paigal.",
-    "pupil_too_large": "Sinu pupill on sellel fotol väga lai, seega on näha ainult õhuke rõngas sinu iirisest: sellest ei "
-                       "piisa sinu kunstiteose valmistamiseks. Rohkem valgust teeb pupilli väiksemaks: seisa minut aega "
-                       "päevavalguses heleda akna lähedal (mitte otsese päikese käes) ja pildista siis uuesti nii, et "
-                       "aken jääb küljele. Pimedal ajal pane põlema kõik laelambid, oota esmalt minut ja palu kellelgi "
-                       "hoida taskulampi küljelt. Kui silmakontrollis laiendati sinu pupille tilkadega, oota, kuni nende "
-                       "mõju möödub.",
+    "lamp": "Lambivalgus muudab sinu silmade värvi. Telefoni taskulamp või päevavalgus annab tõetruuma värvi.",
+    "dark_iris": "Sinu iiris on tume, seega on selle kiud nõrgalt näha. Lülita telefoni taskulamp sisse või palu kellelgi silma küljelt teise telefoniga valgustada ja pildista uuesti: rohkem valgust toob need esile. Soe laualamp muudab sinu silmade värvi.",
+    "too_blurry": "Kasuta tagakaamerat, mitte esikaamerat (selfie). See foto on liiga udune, et saaksime sinu enda iirise taastada, seega me seda ei kasutanud: stuudio peaks mustri välja mõtlema. Palun pildista uuesti nii, et telefoni taskulamp on sees, 2x suurendusega, puuduta teravustamiseks ekraanil iirist ja hoia telefoni paigal.",
+    "too_dark": "Sinu iiris on tume ja sellel fotol oli liiga vähe valgust, et selle enda mustrit näha, seega me seda ei kasutanud: stuudio peaks mustri välja mõtlema. Palun pildista uuesti nii, et telefoni taskulamp (välk) on sees, või valgusta silma küljelt teise telefoniga, mitte toalambiga. Kasuta tagakaamerat 2x suurendusega, puuduta teravustamiseks ekraanil iirist ja hoia telefoni paigal.",
+    "pupil_too_large": "Sinu pupill on sellel fotol väga lai, seega on näha ainult õhuke rõngas sinu iirisest: sellest ei piisa sinu kunstiteose valmistamiseks. Rohkem valgust teeb pupilli väiksemaks: lülita sisse telefoni taskulamp ja toavalgus, oota paar sekundit ja pildista uuesti. Kui silmakontrollis laiendati sinu pupille tilkadega, oota, kuni nende mõju möödub.",
     "too_small": "Sinu iiris on sellel fotol liiga väike, seega on selle enda mustrit näha liiga vähe: stuudio peaks selle "
                  "välja mõtlema. Hoia telefoni umbes 10 cm kaugusel silmast, tagakaamera 2x suurendusega, nii et iiris "
                  "täidab umbes kolmandiku kaadrist, puuduta teravustamiseks iirist ja pildista uuesti.",
@@ -50,8 +37,7 @@ TEXT_ET = {
               "millelegi kindlale ja pildista uuesti.",
     "open": "Ava silm pärani: vaata otse ette ja tõsta ülemist laugu õrnalt sõrmeotsaga, et laug ega ripsmed ei ulatuks "
             "iirise peale. Iirise peale ulatuvad ripsmed paistavad kunstiteosel tumedate triipudena.",
-    "on_pupil": "Peegeldus on sinu pupillil. Kalluta pead või nihuta valgus küljele, muidu peame pupilli "
-                "rekonstrueerima tavalise tumedusena.",
+    "on_pupil": "Peegeldus pupillil ei sega: rekonstrueerime pupilli puhta tumedusena.",
     "reflection": "Leidsime peegelduse; eemaldame selle automaatselt.",
     "glare": "Peegeldus katab osa iirise kiududest ja see, mida ta varjab, tuleb rekonstrueerida. Pööra end nii, et aken "
              "või lamp jääks küljele, mitte otse sinu ette.",

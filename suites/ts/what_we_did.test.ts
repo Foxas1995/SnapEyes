@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { type Eye, PUPIL_LARGE, PUPIL_WIDE, pupilLarge, pupilWide } from '../../src/try/multi';
+import { type Eye, DETAIL_SOFT, FIDELITY_SOFT, FIDELITY_WEAK, PUPIL_LARGE, PUPIL_WIDE, pupilLarge, pupilWide, weakPhoto } from '../../src/try/multi';
 import { COPY, setCopyLang } from '../../src/try/copy';
 import { ResultView } from '../../src/try/ResultView';
 import { emptyPicker } from '../../src/try/StylePicker';
@@ -43,10 +43,11 @@ export async function run(): Promise<Array<[string, boolean, string?]>> {
     check(`${l}: the quality line names the crop's ${CROP_MAX_PX} px (the page's own cut, src/try/crop.ts) and the file's 4096 px, and the file only in the conditional (ordering is not open yet)`,
       q.replace(/\u00a0/g, ' ').includes(`${CROP_MAX_PX} px`) && q.includes('4096') && /would|würde|būtų|készülne|nastala bi|piirrettäisiin|joonistataks|tiktu veidots|serait dessiné/.test(q), q);
     const c = COPY[l].result.colourOff;
-    check(`${l}: the colour note no longer says "our colour check" or "soft daylight", names the flash and a torch from the side, and says that a result one likes can stay`,
+    check(`${l}: the colour note no longer says "our colour check" or "soft daylight", names the phone's light and daylight (2027-01-01: the light is no longer advised against), and says that a result one likes can stay`,
       !/colour check|Farbprüfung|spalvų patikra|színellenőrzés|provjer\p{L}* boja|soft daylight|weichem Tageslicht|švelnioje dienos|lágy nappali|meko\p{L}* dnevn/iu.test(c)
         && !/väritarkistu|värvikontroll|krāsu pārbaud|pehme\p{L}* päivänvalo|pehme\p{L}* päevavalg|maig\p{L}* dienasgaism/iu.test(c)
-        && /flash|Blitz|blykst|vaku|bljeskalic|salama|välgu|zibspuldz/i.test(c) && /torch|Taschenlampe|žibintuvėl|zseblámpa|svjetiljk|taskulamp|lukturī|lampe de poche/i.test(c) && /carry on|weiter|tęsti|folytasd|nastavite|jatka|jätka|turpiniet|continuez/i.test(c), c);
+        && /phone light|Handylicht|lemput|telefonlámp|svjetlo mobitela|puhelimen valo|taskulam|lukturīt|lampe du téléphone/i.test(c) && /daylight|Tageslicht|dienos šviesoj|nappali|dnevno|päivänvalo|päevavalg|dienasgaism|lumière du jour/i.test(c)
+        && !/without the flash|ohne Blitz|be blykstės|vaku nélkül|bez bljeskalice|ilman salamaa|ilma välguta|bez zibspuldzes|sans flash/i.test(c) && /carry on|weiter|tęsti|folytasd|nastavite|jatka|jätka|turpiniet|continuez/i.test(c), c);
     const pw = COPY[l].result.pupilWide;
     check(`${l}: the pupil line is one short sentence that says more light helps`, /light|Licht|šviesos|fény|svjetl|lisävalo|enemmän valoa|valgust|gaism|lumière/i.test(pw) && words(pw) <= 12 && (pw.match(/[.!?]/g) ?? []).length === 1, pw);
     check(`${l}: the disclosure has a short title`, COPY[l].result.how.length > 3 && words(COPY[l].result.how) <= 4, COPY[l].result.how);
@@ -163,6 +164,15 @@ export async function run(): Promise<Array<[string, boolean, string?]>> {
     const h = page(eyeOf(okRv, { pupil: 0.52 }));
     check('a large pupil: the note "Your pupil is large ..." with one button to photograph this eye again, and no grey line', has(h, 'pupil-large') && !has(h, 'pupil-hint')
       && h.includes(esc(COPY.en.result.pupilLarge)) && /data-testid="pupil-large"[\s\S]*?<button/.test(h));
+  }
+  // ---- a photo that showed little of the pattern (2027-01-01: December's real eyes side by side): the note with the same button, before the pupil's note, never both
+  check('weakPhoto: a fidelity under 0.5, or under 0.7 with almost no detail in the photo; not without a number, never for the sample', FIDELITY_WEAK === 0.5 && FIDELITY_SOFT === 0.7 && DETAIL_SOFT === 16
+    && weakPhoto(eyeOf(okRv, { fidelity: 0.49, detail: 40 })) && weakPhoto(eyeOf(okRv, { fidelity: 0.66, detail: 12 })) && !weakPhoto(eyeOf(okRv, { fidelity: 0.52, detail: 28 }))
+    && !weakPhoto(eyeOf(okRv, { fidelity: 0.8, detail: 12 })) && !weakPhoto(eyeOf(okRv, { detail: 5 })) && !weakPhoto(eyeOf(undefined, { sample: true, fidelity: 0.2, detail: 5 })));
+  {
+    const h = page(eyeOf(okRv, { fidelity: 0.4, detail: 14, pupil: 0.52 })), good = page(eyeOf(okRv, { fidelity: 0.7, detail: 30 }));
+    check('a weak photo: the note says part of the pattern was rebuilt and that the phone\'s light helps, with the button to photograph this eye again; the pupil\'s note stays away; a good photo gets neither',
+      has(h, 'weak-photo') && h.includes(esc(COPY.en.result.weakPhoto)) && /data-testid="weak-photo"[\s\S]*?<button/.test(h) && !has(h, 'pupil-large') && !has(h, 'pupil-hint') && !has(good, 'weak-photo'));
   }
   setCopyLang('en');
 

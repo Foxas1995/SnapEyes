@@ -18,25 +18,11 @@ Until the page matches tip keys instead of words, keep those words in the three 
 
 TEXT_HR = {
     "no_eye": "Na ovoj fotografiji nismo pronašli oko. Neka jedno otvoreno oko ispuni kadar i pokušajte ponovno.",
-    "lamp": "Svjetlo lampe mijenja boju vaših očiju. Dnevno svjetlo s prozora ili svjetiljka sa strane daju vjerniju boju.",
-    "dark_iris": "Vaša je šarenica tamna, pa se njezina vlakna slabo vide. Danju stanite blizu svijetlog prozora (ne na "
-                 "izravnom suncu), tako da je prozor sa strane, ili zamolite nekoga da drži svjetiljku sa strane, i "
-                 "fotografirajte ponovno: više svjetla istaknut će ih. Topla stolna lampa mijenja boju vaših očiju.",
-    "too_blurry": "Koristite stražnju kameru, ne prednju (selfie). Ova je fotografija previše mutna da bismo obnovili vašu vlastitu šarenicu, pa je nismo upotrijebili: "
-                  "studio bi morao izmisliti uzorak. Molimo snimite je ponovno pri dnevnom svjetlu s prozora ili sa "
-                  "svjetiljkom, sa strane, uz zum 2x, dodirnite šarenicu na zaslonu da se izoštri i "
-                  "držite telefon mirno.",
-    "too_dark": "Vaša je šarenica tamna, a na ovoj fotografiji bilo je premalo svjetla da se vidi njezin vlastiti uzorak, "
-                "pa je nismo upotrijebili: studio bi morao izmisliti uzorak. Molimo snimite je ponovno blizu svijetlog "
-                "prozora pri dnevnom svjetlu, tako da je prozor sa strane (ne na izravnom suncu, bez sobne lampe i bez "
-                "bljeskalice), ili sa svjetiljkom koju netko drži sa strane, stražnjom kamerom uz zum 2x, dodirnite "
-                "šarenicu na zaslonu da se izoštri i držite telefon mirno.",
-    "pupil_too_large": "Vaša je zjenica na ovoj fotografiji jako proširena, pa se vidi samo tanak prsten šarenice: to je "
-                       "premalo za vaše umjetničko djelo. Više svjetla smanjuje zjenicu: stanite na minutu blizu svijetlog "
-                       "prozora pri dnevnom svjetlu (ne na izravnom suncu), a zatim fotografirajte ponovno tako da je "
-                       "prozor sa strane. Kad padne mrak, upalite sva stropna svjetla, najprije pričekajte minutu i "
-                       "zamolite nekoga da drži svjetiljku sa strane. Ako su vam zjenice na pregledu očiju proširili "
-                       "kapima, pričekajte da njihov učinak prođe.",
+    "lamp": "Svjetlo lampe mijenja boju vaših očiju. Svjetlo mobitela ili dnevno svjetlo daju vjerniju boju.",
+    "dark_iris": "Vaša je šarenica tamna, pa se njezina vlakna slabo vide. Uključite svjetlo mobitela ili zamolite nekoga da vam oko osvijetli sa strane drugim mobitelom, i fotografirajte ponovno: više svjetla istaknut će ih. Topla stolna lampa mijenja boju vaših očiju.",
+    "too_blurry": "Koristite stražnju kameru, ne prednju (selfie). Ova je fotografija previše mutna da bismo obnovili vašu vlastitu šarenicu, pa je nismo upotrijebili: studio bi morao izmisliti uzorak. Molimo snimite je ponovno s uključenim svjetlom mobitela, uz zum 2x, dodirnite šarenicu na zaslonu da se izoštri i držite telefon mirno.",
+    "too_dark": "Vaša je šarenica tamna, a na ovoj fotografiji bilo je premalo svjetla da se vidi njezin vlastiti uzorak, pa je nismo upotrijebili: studio bi morao izmisliti uzorak. Molimo snimite je ponovno s uključenim svjetlom mobitela (bljeskalicom) ili oko osvijetlite sa strane drugim mobitelom, ne sobnom lampom. Stražnjom kamerom uz zum 2x dodirnite šarenicu na zaslonu da se izoštri i držite telefon mirno.",
+    "pupil_too_large": "Vaša je zjenica na ovoj fotografiji jako proširena, pa se vidi samo tanak prsten šarenice: to je premalo za vaše umjetničko djelo. Više svjetla smanjuje zjenicu: uključite svjetlo mobitela i svjetlo u sobi, pričekajte nekoliko sekundi i fotografirajte ponovno. Ako su vam zjenice na pregledu očiju proširili kapima, pričekajte da njihov učinak prođe.",
     "too_small": "Vaša je šarenica na ovoj fotografiji premalena, pa se vidi premalo njezina vlastitog uzorka: studio bi ga "
                  "morao izmisliti. Držite telefon oko 10 cm od oka, sa stražnjom kamerom uz zum 2x, tako da šarenica "
                  "ispuni otprilike trećinu kadra, dodirnite šarenicu da se izoštri i fotografirajte ponovno.",
@@ -51,8 +37,7 @@ TEXT_HR = {
     "open": "Širom otvorite oko: gledajte ravno naprijed i vrhom prsta nježno podignite gornju vjeđu, tako da ni vjeđa ni "
             "trepavice ne prelaze preko šarenice. Trepavice preko šarenice na umjetničkom djelu izgledaju kao tamne "
             "pruge.",
-    "on_pupil": "Odsjaj je na vašoj zjenici. Nagnite glavu ili pomaknite svjetlo u stranu, inače ćemo zjenicu morati "
-                "obnoviti kao običnu tamu.",
+    "on_pupil": "Odraz na zjenici nije problem: zjenicu iznova gradimo kao čistu tamu.",
     "reflection": "Pronašli smo odsjaj; uklonit ćemo ga automatski.",
     "glare": "Odsjaj prekriva dio vlakana šarenice, a ono što prekriva mora se rekonstruirati. Okrenite se tako da prozor "
              "ili lampa budu sa strane, a ne ravno ispred vas.",

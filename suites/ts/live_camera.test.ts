@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import {
   BURST, CAM_KEY, DARK_LUMA, INAPP_BOTTOM, INAPP_TOP, MAX_TAKES, camDefault, camMode, camOn, centreCrop, chooseStill, chooseZoom, circleCentre, debugLine, failClass, inApp, liveCap, liveSupported,
   meanLuma, photoSettings, resClass, stillVerdict, takeBurst, tooDark, viewInsets, zoomCode, DONE_BUZZ, DONE_TONES, TICK_TONE, burstMethod,
-  COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, COUNT_TONE, BURST_GAP_MS } from '../../src/try/livecam/logic';
+  COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, COUNT_TONE, BURST_GAP_MS, LUCKY_GAP_MS, LUCKY_LOOKS, TORCH_RETRY_MS, TORCH_WAIT_MS, darkHelp, lightSets,
+} from '../../src/try/livecam/logic';
 import { capText } from '../../src/admin/Previews';
 import { T, setCopyLang } from '../../src/try/copy';
 
@@ -194,6 +195,22 @@ export async function run(): Promise<Row[]> {
   check('the live tab tips: its second line says only the distance, 10-15 cm as the guide video (it zooms by itself, 2026-12-10); the page without ?cam=1 keeps 2x and 10 cm',
     LANGS.every((l) => { setCopyLang(l); const ok = /10-15[ \u00a0]cm/.test(T.capture.liveStep) && !/2x|2-fach/.test(T.capture.liveStep) && T.capture.steps[1].includes('10') && T.capture.steps[1].includes('2'); setCopyLang('en'); return ok; })
       && app.includes('(camHere ? T.capture.steps.map((s, i) => (i === 1 ? T.capture.liveStep : s)) : T.capture.steps)') && app.includes('const camHere = CAM && !liveFail;') && app.includes('{!camHere && <p>{T.capture.cameraTip}</p>}'));
+  // ---- 2027-01-01 (the owner: "the phone's flashlight is a must ... of course they can switch it off"): the light comes on by itself
+  const tz = { mode: 'track' as const, value: 3 }, cz = { mode: 'css' as const, value: 2 };
+  check('the sets asked for the light: the zoom with it first (a camera may drop what the newest set leaves out), then the light alone; where the zoom is ours the light twice',
+    JSON.stringify(lightSets(true, tz)) === '[{"zoom":3,"torch":true},{"torch":true}]' && JSON.stringify(lightSets(false, tz)) === '[{"zoom":3,"torch":false},{"torch":false}]'
+      && JSON.stringify(lightSets(true, cz)) === '[{"torch":true},{"torch":true}]');
+  check('too dark: no light on this phone, find light; the light is off, switch it on; it is on already, come closer',
+    darkHelp({ has: false, on: false }) === 'find' && darkHelp({ has: true, on: false }) === 'light' && darkHelp({ has: true, on: true }) === 'closer');
+  check('the codes say whether the light was on, only where the phone has one; the admin reads it',
+    liveCap('frame', 100, 100, 'css', true, false, 2, true).lit === 'yes' && liveCap('frame', 100, 100, 'css', true, false, 2, false).lit === 'no' && !('lit' in liveCap('frame', 100, 100, 'css', false, false, 2, false))
+      && !('lit' in liveCap('still', 100, 100, 'css', true)) && capText({ how: 'live', lit: 'yes' }).includes('lemputė degė') && capText({ how: 'live', lit: 'no' }).includes('lemputė nedegė'));
+  const starts = cam.slice(cam.indexOf('const light = caps.torch === true && !lightOff;'), cam.indexOf('const toggleTorch'));
+  check('the view switches the light on as soon as the video plays, unless the visitor switched it off; the shutter and the detector wait for it; a camera that never answers does not hold them',
+    starts.includes('if (light) setSettling(true);') && starts.indexOf('if (light) setSettling(true);') < starts.indexOf('setReady(true);') && starts.includes('const on = await askLight(t, true, z);')
+      && starts.includes('setSettling(false); }, SETTLE_MS)') && cam.includes('lightOff = !on;') && cam.includes('sleep(TORCH_WAIT_MS).then(() => { throw') && TORCH_WAIT_MS <= 2000 && TORCH_RETRY_MS < TORCH_WAIT_MS);
+  check('a picture of the burst is the sharpest of a few quick frames, all within the gap of the burst; the canvases are released', LUCKY_LOOKS >= 2 && (LUCKY_LOOKS - 1) * LUCKY_GAP_MS <= BURST_GAP_MS
+    && cam.includes('pic = await sharpestFrame(v, crop,') && cam.includes('for (const c of [best, next]) { c.width = 0; c.height = 0; }'), `${(LUCKY_LOOKS - 1) * LUCKY_GAP_MS} ms of ${BURST_GAP_MS}`);
   const darks = LANGS.map((l) => { setCopyLang(l); return [T.capture.liveDark, T.capture.liveBurst(4), T.capture.liveStill, T.capture.liveDone, T.capture.steps[0]]; });
   setCopyLang('en');
   check('the new words in every language: the darkness warning, the burst line with its number, hold still, done, and the mirror tip first among the four steps',

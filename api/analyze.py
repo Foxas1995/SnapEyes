@@ -62,15 +62,14 @@ OCCL_TIP_PCT = 10
 # sclera is a slightly warm white; a red one is the eye itself (irritation), so red never counts as the light.
 LAMP_WARM_B = 24.0           # b* above this: a warm lamp
 LAMP_COOL_AB = -15.0         # a* + b* below this: a cold or cyan light (a sclera is never blue-green by itself)
-LAMP_MESSAGE = "Lamp light is tinting your eye colour. Daylight from a window or a torch from the side gives truer colour."
+LAMP_MESSAGE = ("Lamp light is tinting your eye colour. The phone light or daylight gives truer colour.")
 MAX_SHOTS = 5                # how many frames the capture screen collects before it picks the best
 # Dark irises show their fibres faintly, and on the 30-photo brown test set the fix for a weak dark photo was more
 # light, not focus: 8 of 24 weak brown photos had an iris ring median luma below this. Detail itself stays on the
 # absolute measure (normalising it by brightness predicted the render's own-pattern survival worse: 0.46 vs 0.61).
 DARK_IRIS_LUMA = 50
-DARK_IRIS_TIP = ("Your iris is dark, so its fibres show faintly. Stand close to a bright window in daylight (not direct "
-                 "sun), with the window off to one side, or have someone hold a torch to the side, and shoot again: more "
-                 "light brings them out. A warm desk lamp changes your eye colour.")
+DARK_IRIS_TIP = ("Your iris is dark, so its fibres show faintly. Turn the phone light on, or have someone light the eye from the side "
+                 "with a second phone, and shoot again: more light brings them out. A warm desk lamp changes your eye colour.")
 # The blur block. A photo that does not show enough of the customer's own iris pattern gets no work ticket and a
 # retake request: from it the studio model invents an iris, which would be sold as the customer's own eye. Any one
 # trigger blocks (blur_blocked); only a locked circle is judged. Lines 1-3 read how much fibre and crypt energy is
@@ -179,16 +178,15 @@ PATTERN_PUPIL_GAP = 0.10     # the ring starts this far (share of the iris radiu
 PATTERN_OUTER = 0.92         # ...and ends here (iris.FIBRE_RING)
 PATTERN_SECTORS = 16
 PATTERN_MIN_SECTORS = 8      # fewer sectors left after the reflections are cut out: no reading
-BLOCK_MESSAGE = ("Use the back camera, not the front (selfie) one. This photo is too blurry for us to restore your own iris, so we have not used it: the studio would "
-                 "have to invent the pattern. Please retake it in daylight from a window or with a torch, off to one "
-                 "side, at 2x, tap the iris on screen to focus, and hold the phone steady.")
+BLOCK_MESSAGE = ("Use the back camera, not the front (selfie) one. This photo is too blurry for us to restore your own iris, so we have "
+                 "not used it: the studio would have to invent the pattern. Please retake it with the phone light on, at 2x, tap the "
+                 "iris on screen to focus, and hold the phone steady.")
 # The same block on a photo the vision model calls sharp, of a dark iris (DARK_IRIS_LUMA): 01 as it is (Laplacian
 # 179.8, the owner's passing photos 31.6-80.7), 18 and 19 1-1.5 EV darker. Focus and a steady hand cannot help
-# there; light can. The same light as the capture guide's (a window off to one side), only closer.
-BLOCK_MESSAGE_DARK = ("Your iris is dark and there was too little light in this photo to see its own pattern, so we have "
-                      "not used it: the studio would have to invent the pattern. Please retake it close to a bright "
-                      "window in daylight, with the window off to one side (not direct sun, not a room lamp or the flash), "
-                      "or with a torch held to the side, the back camera at 2x, tap the iris on screen to focus, and hold the "
+# there; light can: the phone's own light, or a second phone from the side (2027-01-01, as in the capture guide).
+BLOCK_MESSAGE_DARK = ("Your iris is dark and there was too little light in this photo to see its own pattern, so we have not used it: the "
+                      "studio would have to invent the pattern. Please retake it with the phone light (flash) on, or with a second phone "
+                      "lighting the eye from the side, not a room lamp, the back camera at 2x, tap the iris on screen to focus, and hold the "
                       "phone steady.")
 BLOCK_MESSAGES = {"too_blurry": BLOCK_MESSAGE, "too_dark": BLOCK_MESSAGE_DARK}
 TARGETS = {"detail_good": DETAIL_GOOD, "detail_ok": DETAIL_OK, "min_diameter_px": MIN_DIAMETER_PX,
@@ -485,11 +483,9 @@ def shake_seen(im, cx, cy, r):
 # is too thin: no render between 0.48 and 0.74 has been judged. Dim light widens a pupil, daylight narrows it.
 PUPIL_BLOCK = 0.62           # measured pupil radius, in iris radii
 PUPIL_BLOCK_VISION = 0.55    # the vision pupil box's radius, in iris radii
-PUPIL_BLOCK_MESSAGE = ("Your pupil is very wide in this photo, so only a thin ring of your iris shows: too little to make "
-                       "your artwork from. More light makes the pupil smaller: stand close to a bright window in daylight "
-                       "(not direct sun) for a minute, then shoot again with the window off to one side. After dark, "
-                       "switch on all the ceiling lights, wait a minute first and have someone hold a torch to the side. If "
-                       "drops at an eye exam widened your pupils, wait until they wear off.")
+PUPIL_BLOCK_MESSAGE = ("Your pupil is very wide in this photo, so only a thin ring of your iris shows: too little to make your artwork from. "
+                       "More light makes the pupil smaller: switch the phone light and the room lights on, give your eye a few seconds, then "
+                       "shoot again. If drops at an eye exam widened your pupils, wait until they wear off.")
 BLOCK_MESSAGES["pupil_too_large"] = PUPIL_BLOCK_MESSAGE
 
 # An iris this small in the original photo holds too few pixels of its own pattern: enhance upscales it four times and
@@ -517,6 +513,16 @@ BLOCK_MESSAGES["too_small"] = BLOCK_SMALL_MESSAGE
 FAR_SHARE = 0.20
 BLOCK_MESSAGES["too_far"] = ("Your eye is too far away. We need just one eye in the frame, not the whole face. Back camera, about 10 cm from "
                              "the eye.")
+
+
+# The iris cut by the edge of the photo (2027-01-01): of 37 accepted visitors' eyes of December one lay half outside its photo (0.53 to 0.69 of a radius over four
+# pictures) and came back with a violet patch where the photo had nothing; of the others two read 0.06 and 0.13, the rest 0. From FRAME_CUT on the photo is refused.
+FRAME_CUT = 0.30
+
+
+def frame_cut(cx, cy, r, W, H):
+    """How far the iris circle reaches over the photo's edges, in radii, all four sides added up (0.0: wholly inside)."""
+    return (max(0.0, r - cx) + max(0.0, r - cy) + max(0.0, cx + r - W) + max(0.0, cy + r - H)) / r if r else 0.0
 
 
 def iris_share(locked, r, box, W, H):
@@ -644,28 +650,22 @@ def telemetry(v, depth=0):
 TEXT_DE = {
     "no_eye": "Auf diesem Foto haben wir kein Auge gefunden. Füllen Sie das Bild mit einem geöffneten Auge und versuchen Sie "
               "es erneut.",
-    "lamp": "Lampenlicht verfälscht Ihre Augenfarbe. Tageslicht von einem Fenster oder eine Taschenlampe von der Seite gibt "
-            "die Farbe echter wieder.",
-    "dark_iris": "Ihre Iris ist dunkel, daher sind ihre Fasern nur schwach zu sehen. Stellen Sie sich bei Tageslicht nah an ein "
-                 "helles Fenster (keine direkte Sonne), das Fenster seitlich, oder lassen Sie jemanden eine Taschenlampe "
-                 "seitlich halten, und fotografieren Sie erneut: Mehr Licht bringt sie hervor. Eine warme Schreibtischlampe "
-                 "verändert Ihre Augenfarbe.",
-    "too_blurry": "Nutzen Sie die Rückkamera, nicht die Frontkamera (Selfie). Dieses Foto ist zu unscharf, um Ihre eigene Iris zu restaurieren, daher haben wir es nicht verwendet: Das "
-                  "Studio müsste das Muster erfinden. Bitte nehmen Sie es bei Tageslicht von einem seitlichen Fenster oder "
-                  "mit einer seitlich gehaltenen Taschenlampe neu auf, mit 2-fachem Zoom, tippen Sie zum "
-                  "Scharfstellen auf die Iris und halten Sie das Smartphone ruhig.",
-    "too_dark": "Ihre Iris ist dunkel und auf diesem Foto war zu wenig Licht, um ihr eigenes Muster zu erkennen, daher haben "
-                "wir es nicht verwendet: Das Studio müsste das Muster erfinden. Bitte nehmen Sie es bei Tageslicht nah an "
-                "einem hellen Fenster neu auf, das Fenster seitlich (keine direkte Sonne, keine Zimmerlampe, kein Blitz), "
-                "oder mit einer seitlich gehaltenen Taschenlampe, mit der Rückkamera und 2-fachem Zoom, tippen Sie zum "
-                "Scharfstellen auf die Iris und halten Sie das Smartphone ruhig.",
-    "pupil_too_large": "Ihre Pupille ist auf diesem Foto sehr weit, daher ist nur ein schmaler Ring Ihrer Iris zu sehen: zu "
-                       "wenig für Ihr Kunstwerk. Mehr Licht macht die Pupille kleiner: Stellen Sie sich eine Minute lang bei "
-                       "Tageslicht nah an ein helles Fenster (keine direkte Sonne) und fotografieren Sie dann erneut, das "
-                       "Fenster seitlich. Wenn es draußen dunkel ist, schalten Sie alle Deckenlampen ein, warten Sie zuerst "
-                       "eine Minute und lassen Sie jemanden eine Taschenlampe seitlich halten. Wurden Ihre Pupillen bei einer "
-                       "Augenuntersuchung mit Tropfen erweitert, warten Sie, bis "
-                       "die Wirkung nachlässt.",
+    "lamp": "Lampenlicht verfälscht Ihre Augenfarbe. Handylicht oder Tageslicht gibt die Farbe echter wieder.",
+    "dark_iris": "Ihre Iris ist dunkel, daher sind ihre Fasern nur schwach zu sehen. Schalten Sie das Handylicht ein oder lassen Sie "
+                 "jemanden das Auge mit einem zweiten Handy von der Seite beleuchten, und fotografieren Sie erneut: Mehr Licht bringt "
+                 "sie hervor. Eine warme Schreibtischlampe verändert Ihre Augenfarbe.",
+    "too_blurry": "Nutzen Sie die Rückkamera, nicht die Frontkamera (Selfie). Dieses Foto ist zu unscharf, um Ihre eigene Iris zu "
+                  "restaurieren, daher haben wir es nicht verwendet: Das Studio müsste das Muster erfinden. Bitte nehmen Sie es mit "
+                  "eingeschaltetem Handylicht und 2-fachem Zoom neu auf, tippen Sie zum Scharfstellen auf die Iris und halten Sie das "
+                  "Smartphone ruhig.",
+    "too_dark": "Ihre Iris ist dunkel und auf diesem Foto war zu wenig Licht, um ihr eigenes Muster zu erkennen, daher haben wir es "
+                "nicht verwendet: Das Studio müsste das Muster erfinden. Bitte nehmen Sie es mit eingeschaltetem Handylicht (Blitz) neu"
+                " auf oder beleuchten Sie das Auge mit einem zweiten Handy von der Seite, nicht mit einer Zimmerlampe. Nutzen Sie die "
+                "Rückkamera mit 2-fachem Zoom, tippen Sie zum Scharfstellen auf die Iris und halten Sie das Smartphone ruhig.",
+    "pupil_too_large": "Ihre Pupille ist auf diesem Foto sehr weit, daher ist nur ein schmaler Ring Ihrer Iris zu sehen: zu wenig für Ihr "
+                       "Kunstwerk. Mehr Licht macht die Pupille kleiner: Schalten Sie das Handylicht und das Licht im Raum ein, geben Sie "
+                       "Ihrem Auge ein paar Sekunden und fotografieren Sie dann erneut. Wurden Ihre Pupillen bei einer Augenuntersuchung mit "
+                       "Tropfen erweitert, warten Sie, bis die Wirkung nachlässt.",
     "too_small": "Ihre Iris ist auf diesem Foto zu klein, daher ist zu wenig von ihrem eigenen Muster zu sehen: Das Studio "
                  "müsste es erfinden. Halten Sie das Smartphone etwa 10 cm vor Ihr Auge, mit der Rückkamera und 2-fachem "
                  "Zoom, sodass die Iris etwa ein Drittel des Bildes füllt, tippen Sie zum Scharfstellen auf die Iris und "
@@ -680,8 +680,7 @@ TEXT_DE = {
               "das Smartphone an etwas Festem ab und fotografieren Sie erneut.",
     "open": "Öffnen Sie das Auge weit: Schauen Sie geradeaus und heben Sie das Oberlid sanft mit einer Fingerspitze an, damit "
             "weder Lid noch Wimpern über der Iris liegen. Wimpern über der Iris erscheinen im Kunstwerk als dunkle Streifen.",
-    "on_pupil": "Die Spiegelung liegt auf Ihrer Pupille. Neigen Sie den Kopf oder bewegen Sie das Licht zur Seite, sonst bauen "
-                "wir die Pupille als schlichtes Schwarz neu auf.",
+    "on_pupil": "Eine Spiegelung auf der Pupille ist kein Problem: Wir bauen die Pupille als sauberes Schwarz neu auf.",
     "reflection": "Eine Spiegelung wurde gefunden, wir entfernen sie automatisch.",
     "glare": "Eine Spiegelung verdeckt einen Teil der Irisfasern, und was sie verdeckt, muss neu aufgebaut werden. Drehen Sie "
              "sich so, dass Fenster oder Lampe seitlich stehen und nicht direkt vor Ihnen.",
@@ -782,6 +781,9 @@ def _analyze(body, box):
         cand = (ok, step, swap, rcx / f, rcy / f, rr / f)
         if best is None or (ok and (not best[0] or step > best[1])): best = cand
     locked, _, swapped_boxes, cx, cy, r = best
+    # an eye cut by the photo's edge (FRAME_CUT): what lies outside is black on the crop and the studio paints it, so it is asked again like an eye without an edge
+    cut = frame_cut(cx, cy, r, W, H)
+    if locked and cut >= FRAME_CUT: locked = False
     if swapped_boxes:   # everything below reads the vision boxes too; give it the reading that locked
         v = dict(v); v["glare_boxes"] = [[b[1], b[0], b[3], b[2]] for b in (v.get("glare_boxes") or [])
                                          if isinstance(b, (list, tuple)) and len(b) == 4]
@@ -915,8 +917,8 @@ def _analyze(body, box):
             tips.append(say_("open", "Open the eye wide: look straight ahead and lift the upper lid gently with a fingertip, so no lid "
                                     "or lashes cross the iris. Lashes over the iris show up as dark streaks in the artwork."))
         if on_pupil:
-            tips.append(say_("on_pupil", "The reflection sits on your pupil. Tilt your head or move the light to the side, or we will "
-                                        "have to rebuild the pupil as plain darkness."))
+            # the phone's own light is always mirrored in the pupil (2027-01-01): nothing to correct, so the tip says so (the page's pupilNote, word for word)
+            tips.append(say_("on_pupil", "A reflection on the pupil is fine: we rebuild the pupil as clean darkness."))
         elif v.get("glare_boxes"): tips.append(say_("reflection", "A reflection was found; we will remove it automatically."))
         if glare_fib > GLARE_OK_PCT:
             tips.append(say_("glare", "A reflection covers part of the iris fibres, and what it hides has to be rebuilt. Turn so the "
@@ -959,6 +961,7 @@ def _analyze(body, box):
                "lid_side": None if cover is None else cover["side"], "lid_tilt": None if cover is None else cover["tilt"]}
     if lash is not None: capture["curtain"] = lash
     if guarded.get(swapped_boxes): capture["circle_guard"] = guarded[swapped_boxes]
+    if cut > 0: capture["frame_cut"] = round(cut, 2)
     if device is not None: capture["device"] = device
     if study is not None: capture["study"] = study
     print("snapeyes capture " + json.dumps(capture), flush=True)

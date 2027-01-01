@@ -419,7 +419,7 @@
     "steps": [
       {
         "t": "Pildista oma silma",
-        "b": "Tagakaamera, valgus küljelt."
+        "b": "Tagakaamera, telefoni taskulamp sees."
       },
       {
         "t": "Vaata oma eelvaadet",
@@ -583,12 +583,12 @@
       {
         "id": "phone",
         "q": "Millist telefoni ja kaamerat kasutada?",
-        "a": "Sobib iga uuem nutitelefon, millel on hea tagakaamera. Kasuta tagakaamerat 2x või 3x suurendusega, mitte esikaamerat. Kasuta päevavalgust aknast või taskulampi, küljelt, mitte toalampi ega välku. Hoia telefoni umbes 10\u00a0cm kaugusel silmast, puuduta teravustamiseks iirist, hoia silm pärani lahti, et laug ega ripsmed ei ulatuks iirise peale, võta prillid ära ja tee kolm kuni viis võtet. Mõõdame iga võtet ja kasutame kõige teravamat."
+        "a": "Sobib iga uuem nutitelefon, millel on hea tagakaamera. Kasuta tagakaamerat 2x või 3x suurendusega, mitte esikaamerat. Lülita telefoni taskulamp sisse (kaamerarakenduses: välk), ka päeval; toalamp muudab värvi. Hoia telefoni umbes 10\u00a0cm kaugusel silmast, puuduta teravustamiseks iirist, hoia silm pärani lahti, et laug ega ripsmed ei ulatuks iirise peale, võta prillid ära ja tee kolm kuni viis võtet. Mõõdame iga võtet ja kasutame kõige teravamat."
       },
       {
         "id": "colour",
         "q": "Kas värv vastab minu silmale?",
-        "a": "Värv tuleb sinu fotolt ning telefon jäädvustab värvi toalambi all, välguga või varjus erinevalt. Me ei värvi iirist kunagi ümber, seega kui foto tundub vale tooniga, tee see uuesti akna päevavalguses või taskulambiga küljelt."
+        "a": "Värv tuleb sinu fotolt ning telefon jäädvustab värvi toalambi all või varjus erinevalt. Me ei värvi iirist kunagi ümber, seega kui foto tundub vale tooniga, tee see uuesti nii, et telefoni taskulamp on sees, või akna päevavalguses."
       },
       {
         "id": "other",
