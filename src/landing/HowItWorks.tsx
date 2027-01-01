@@ -85,7 +85,7 @@ export function HowItWorks() {
             <li className="lp-step" key={i} data-reveal="fade" style={{ '--i': i } as CSSProperties} aria-current={scrolls && current === i ? 'step' : undefined}>
               <div className={i === 2 ? 'lp-vis lp-file' : 'lp-vis'}>
                 {i === 0 && (
-                  <GuideVideo src={`/assets/howto/howto-13-${lang}.mp4`} poster={`/assets/howto/howto-13-${lang}.jpg`} w={720} h={720}
+                  <GuideVideo src={`/assets/howto/howto-14-${lang}.mp4`} poster={`/assets/howto/howto-14-${lang}.jpg`} w={720} h={720}
                     play={c.how.videoPlay} pause={c.how.videoPause} style={{ width: '100%' }} />
                 )}
                 {i === 1 && <PhoneMock open={open} />}

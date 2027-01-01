@@ -39,7 +39,7 @@
 //   guide      (2026-10-22) the guide video of the capture screen (src/shared/GuideVideo.tsx): with motion it asks for the page language's file and plays by itself, muted,
 //              inline and in a loop, at most 40 percent of the window tall so that the photo button stays on the first screen of a 412 x 915 phone (the steps come after the buttons since 2026-11-26); its
 //              button pauses it and it stays paused; a hidden tab stops it. (Under reduced motion it waits with its poster and asks for nothing: the `reduced` check.)
-//              Since 2026-12-10 it is below the tip about two people, so the check brings it into view before it expects it to play; 2027-01-01: howto-13
+//              Since 2026-12-10 it is below the tip about two people, so the check brings it into view before it expects it to play; 2027-01-01: howto-14
 import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -644,7 +644,7 @@ async function checkGuide() {
   await page.eval("document.querySelector('[data-guide]').scrollIntoView({ block: 'center' })");
   const ok = await waitFor(page, "(() => { const v = document.querySelector('[data-guide] video'); return !!v && !v.paused && v.currentTime > 0.3; })()", 10000);
   const st = JSON.parse(await page.eval(`JSON.stringify((() => { const g = document.querySelector('[data-guide]'), v = g.querySelector('video'), b = g.querySelector('button'), r = g.getBoundingClientRect(); return { state: g.dataset.guide, src: v.getAttribute('src'), muted: v.muted, inline: v.playsInline, loop: v.loop, label: b.getAttribute('aria-label'), frame: v.readyState >= 2, w: Math.round(r.width), h: Math.round(r.height) }; })())`));
-  expect('guide', ok && st.state === 'auto' && st.src === '/assets/howto/howto-13-lt.mp4' && st.muted && st.inline && st.loop && st.frame, `playing: ${JSON.stringify(st)}`, `the Lithuanian guide (howto-13, 2027-01-01) plays by itself, muted, inline, in a loop (${st.w} x ${st.h} px)`);
+  expect('guide', ok && st.state === 'auto' && st.src === '/assets/howto/howto-14-lt.mp4' && st.muted && st.inline && st.loop && st.frame, `playing: ${JSON.stringify(st)}`, `the Lithuanian guide (howto-14, 2027-01-01) plays by itself, muted, inline, in a loop (${st.w} x ${st.h} px)`);
   expect('guide', st.h <= Math.round(915 * 0.4) + 1 && shot > 0 && shot <= 915 && steps >= shot, `the guide is ${st.h} px tall, the photo button ends at ${shot} px of 915, the steps start at ${steps} px`,
     `the guide is ${st.h} px tall and the photo button ends at ${shot} px: both on the first screen, the steps come after the buttons (${steps} px)`);
   await page.eval("document.querySelector('[data-guide] button').click()");
@@ -762,7 +762,10 @@ async function checkGuide() {
 // The phone's light (2027-01-01, the owner: "the phone's flashlight is a must"): the advice in nine languages, the line to look at the camera and not at the light, the note
 // and the button under a weak result, all in the page's own chunk (the light itself is in the camera's chunk, not a first load), moved the base of /try by +584 B JS (225,967
 // to 226,551 B), measured on 00994a2 against the tree with it (the CSS and /order did not move). Words and a product, not motion.
-const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852 + 9372 + 365 + 584, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707 + 5510, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 } };
+// The mirror first (2027-01-01, the owner's own try: on the balcony nothing was found, before the bathroom mirror it was easy): the tip, the two new reasons in the camera and
+// the line about the window in nine languages, in the page's own chunk, moved the base of /try by +628 B JS (226,551 to 227,179 B), measured on 91c092d against the tree with it
+// (the CSS and /order did not move). Words, not motion.
+const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852 + 9372 + 365 + 584 + 628, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707 + 5510, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 } };
 function firstLoad(page) {
   const html = readFileSync(join(dist, page), 'utf8');
   const seen = new Map();

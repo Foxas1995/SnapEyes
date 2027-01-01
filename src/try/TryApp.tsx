@@ -146,8 +146,9 @@ const SAMPLE_EYE = '/assets/sample_eye_blue_1789706902835.jpg';   // AI-generate
 const SAMPLE_BEFORE = '/assets/sample_eye_blue_before.jpg';
 const SAMPLE_RESTORED = '/assets/sample_eye_blue_restored.jpg';
 const SAMPLE_PAD = 1.12;
-// the first screen's tip (2026-12-10): a still of the guide video's two people, since 2027-01-01 with the phone's light on (no words in it, so one file for every language), 288 x 192, about 6 kB
-const TIP_PHOTO = '/assets/atelier/light-tip-288.webp';
+// the first screen's tip (2026-12-10): a still of the guide video, since version 9 of 2027-01-01 the mirror with our camera's view on the phone (no words in it, so one file for every
+// language), 288 x 192, about 7 kB
+const TIP_PHOTO = '/assets/atelier/mirror-tip-288.webp';
 // A gallery selection is measured photo by photo (one vision call each): more than this many of the same eye adds
 // cost and waiting, not a better pick.
 const GALLERY_MAX = 8;
@@ -1192,7 +1193,7 @@ export const TryApp: React.FC = () => {
           <Suspense fallback={<div className="fixed inset-0 z-50 bg-black" />}>
             <LiveCamera stream={liveStreamRef.current ?? Promise.reject(new Error('no camera asked'))} hint={T.capture.liveHint}
               darkLine={T.capture.liveDark} burstLine={T.capture.liveBurst(BURST)} countLine={T.capture.liveCount} cancel={T.capture.liveCancel} holdStill={T.capture.liveStill} done={T.capture.liveDone} light={T.capture.liveLight} shutter={T.capture.liveShutter} close={T.buy.close} debug={CAM_TEST}
-              auto={AUTO} autoLine={T.capture.liveAuto} whyLines={{ dark: T.capture.liveWhyDark, far: T.capture.liveWhyFar, blur: T.capture.liveWhyBlur }} orTap={T.capture.liveOrTap} audio={liveAudioRef.current}
+              auto={AUTO} autoLine={T.capture.liveAuto} whyLines={{ dark: T.capture.liveWhyDark, none: T.capture.liveWhyNone, far: T.capture.liveWhyFar, side: T.capture.liveWhySide, blur: T.capture.liveWhyBlur }} orTap={T.capture.liveOrTap} audio={liveAudioRef.current}
               onFrames={onLiveFrames} onFail={onLiveFail} onReady={() => once('cam_on', T.lang, currentMarket())} onClose={() => setLive(false)} />
           </Suspense>
         )}
@@ -1227,7 +1228,7 @@ export const TryApp: React.FC = () => {
             {!adding && <EyePair photo={T.capture.pairPhoto} art={T.capture.pairArt} style={{ width: 'min(100%, 30rem, calc((100vh - 532px) * 1.65))' }} />}
 
             {/* one big tip right above the gold button, for everybody (2026-12-10, the owner, after the live site of 12-02..12-04: alone, with the rear camera at
-                the eye, people tapped while looking at the screen and caught the room). The picture is a still of the guide video's two people. 2027-01-01, the
+                the eye, people tapped while looking at the screen and caught the room). The picture is a still of the guide video's mirror. 2027-01-01, the
                 owner ("the phone's flashlight is a must"): it says the light first; in our camera the light comes on by itself, in the phone's own it is the flash */}
             {!adding && (
               <div data-testid="two-people-tip" className="flex items-center gap-3 bg-gold/5 border border-gold/20 rounded-xl p-2">
@@ -1260,7 +1261,7 @@ export const TryApp: React.FC = () => {
             </div>
 
             {/* the light is close to the eye: look at the camera, not into it, and off for small children (2027-01-01) */}
-            <p data-testid="light-care" className="text-[13px] leading-relaxed text-zinc-300 text-center">{T.capture.lightCare}</p>
+            <p data-testid="light-care" className="text-[13px] leading-relaxed text-zinc-300 text-center">{camHere ? `${T.capture.lightAuto} ` : ''}{T.capture.lightCare}</p>
 
             {/* whose eye may be photographed (the terms of sale), and where the photo goes */}
             {/* ?cam=1 only: why the live camera gave way on this page (the owner reads it out from his phone's test) */}
@@ -1281,12 +1282,12 @@ export const TryApp: React.FC = () => {
                 leads, the buttons follow, the video and the steps are under them. Where the live camera is on the steps' second line is liveStep (it zooms by itself,
                 so no 2x) and the camera tip stays away. 2026-12-10, the owner: the video is shown to everybody again, the short cut howto-12 (about 11 s, cut from
                 howto-11: two people, about 10 cm, no lamp and no flash, the restored iris; the 2x and back camera scenes left out), and liveStep says 10-15 cm with it. 2027-01-01, the owner ("the phone's
-                flashlight is a must ... make the video clearer"): a new film, howto-13 (16 s): the phone's light, the eye without it and with it, 10-15 cm, hold still,
+                flashlight is a must ... make the video clearer"): a new film, howto-13 (16 s), then howto-14 (19 s) with the mirror first: the phone's light, the eye without it and with it, 10-15 cm, hold still,
                 the restored iris; the landing shows the same file */}
             {/* the guide video (2026-10-22, the owner: "make something like irisblink ... the clearer the better"): our own animation in the page's language, the
                 square cut the landing shows too (one file, cached for both; the 9:16 cut is for phones full screen and social posts); it loads and plays only on screen
                 (src/shared/GuideVideo.tsx), at most 40 percent of the window tall */}
-            <GuideVideo key={lang} src={`/assets/howto/howto-13-${lang}.mp4`} poster={`/assets/howto/howto-13-${lang}.jpg`} w={720} h={720}
+            <GuideVideo key={lang} src={`/assets/howto/howto-14-${lang}.mp4`} poster={`/assets/howto/howto-14-${lang}.jpg`} w={720} h={720}
               play={T.capture.videoPlay} pause={T.capture.videoPause} className="mx-auto rounded-2xl overflow-hidden border border-white/10"
               style={{ width: 'min(100%, 40vh)' }} />
 

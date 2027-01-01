@@ -24,7 +24,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Check, X, Flashlight } from 'lucide-react';
 import {
   AUTO_KEEP, AUTO_MAX_TAKES, AUTO_TAKES, FOCUS_WAIT_MS, LOCK_BUZZ, LOCK_TONE, SEE_EVERY_MS, SEE_SIDE, type Why,
-  grayOf, pickSharpest, pictureScore, seeCrop, seeEye, watchStart, watchStep,
+  eyeCrop, grayOf, pickSharpest, pictureScore, seeAll, seeCrop, watchStart, watchStep, wideCrop, type Seen,
 } from './see';
 import {
   MAX_TAKES, BURST, BURST_GAP_MS, COUNT_BUZZ, COUNT_FROM, COUNT_STEP_MS, DARK_EVERY_MS, DARK_SIDE, DONE_BUZZ, DONE_TONES, FRAME_WAIT_MS, GRANT_WAIT_MS, LUCKY_GAP_MS, LUCKY_LOOKS, SETTLE_MS, TICK_TONE, TONE_GAIN, TORCH_RETRY_MS, TORCH_WAIT_MS, type Cap, type Facts, type LiveFail,
@@ -148,6 +148,37 @@ async function sharpestFrame(v: HTMLVideoElement, factor: number, lumaOf: (c: HT
   return blob ? { blob, w: r.sw, h: r.sh, luma, score } : null;
 }
 
+/** The detector's eyes (see.ts): the middle square and the whole-width strip of a picture or of the video, drawn small on two canvases. at: what they see,
+ *  and where the eye is in the picture (parts of its width and height); score: how sharp its eye is, in the square around it. null where nothing can be drawn. */
+function looker() {
+  const a = document.createElement('canvas'), b = document.createElement('canvas');
+  a.width = SEE_SIDE; a.height = SEE_SIDE; b.width = SEE_SIDE; b.height = SEE_SIDE;
+  const ga = a.getContext('2d', { willReadFrequently: true }), gb = b.getContext('2d', { willReadFrequently: true });
+  if (!ga || !gb) return null;
+  ga.imageSmoothingQuality = 'high'; gb.imageSmoothingQuality = 'high';
+  const square = (src: CanvasImageSource, r: { sx: number; sy: number; sw: number; sh: number }) => {
+    ga.drawImage(src, r.sx, r.sy, r.sw, r.sh, 0, 0, SEE_SIDE, SEE_SIDE);
+    return grayOf(ga.getImageData(0, 0, SEE_SIDE, SEE_SIDE).data);
+  };
+  const at = (src: CanvasImageSource, w: number, h: number, crop: number): Seen & { wide: Seen['pupil']; eye: { x: number; y: number } | null } => {
+    const m = seeCrop(w, h, crop), r = wideCrop(w, h, crop), tall = Math.max(SEE_SIDE, Math.round((SEE_SIDE * r.sh) / r.sw));
+    const mid = square(src, m);
+    if (b.height !== tall) { b.height = tall; gb.imageSmoothingQuality = 'high'; }
+    gb.drawImage(src, r.sx, r.sy, r.sw, r.sh, 0, 0, SEE_SIDE, tall);
+    const s = seeAll(mid, SEE_SIDE, grayOf(gb.getImageData(0, 0, SEE_SIDE, tall).data), tall);
+    const from = s.wide ? r : m, p = s.wide ?? s.pupil, k = from.sw / SEE_SIDE;
+    return { ...s, eye: p ? { x: (from.sx + (p.x + 0.5) * k) / w, y: (from.sy + (p.y + 0.5) * k) / h } : null };
+  };
+  return {
+    at,
+    score: (src: CanvasImageSource, w: number, h: number, crop: number): number => {
+      const s = at(src, w, h, crop);
+      return pictureScore(square(src, s.wide ? eyeCrop(wideCrop(w, h, crop), SEE_SIDE, s.wide, w, h) : seeCrop(w, h, crop)), SEE_SIDE);
+    },
+    free: () => { for (const c of [a, b]) { c.width = 0; c.height = 0; } },
+  };
+}
+
 /** What the browser says of the visible area: visualViewport (its height and its top in the layout viewport), innerHeight where it has none. */
 function visible(): { top: number; h: number; vvH: number; vvTop: number; inner: number; screen: number } {
   const vv = window.visualViewport;
@@ -177,6 +208,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
   const [offer, setOffer] = useState(false);        // automatic: no moment for about 12 s, the shutter is offered
   const [locked, setLocked] = useState(false);      // automatic: the moment is found, the burst follows
   const lockRef = useRef(false);
+  const eyeRef = useRef<{ x: number; y: number } | null>(null);   // where the moment's eye was (parts of the picture): the focus is asked there
   const givenRef = useRef<AudioContext | null>(given);   // the page's sound, until a burst takes it (closed on unmount otherwise)
   const capsRef = useRef<Caps | null>(null);
   const want = auto ? AUTO_TAKES : BURST;           // the usable pictures one burst takes (automatic: 6, of which the 4 sharpest go)
@@ -291,12 +323,13 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
     t.applyConstraints({ advanced: [{ pointsOfInterest: [{ x, y }], focusMode: 'single-shot' } as unknown as MediaTrackConstraintSet] }).catch(() => undefined);
   };
 
-  /** Automatic: one focus at the middle (the circle) before the burst, where the browser offers points of interest or a single-shot focus. */
-  const focusMiddle = () => {
+  /** Automatic: one focus on the eye, where the detector found it (the middle when it says nothing), before the burst, where the browser offers points of
+   *  interest or a single-shot focus. */
+  const focusEye = () => {
     const t = track();
     const sup = (navigator.mediaDevices?.getSupportedConstraints?.() ?? {}) as Record<string, boolean>;
     const c: Record<string, unknown> = {};
-    if (sup.pointsOfInterest) c.pointsOfInterest = [{ x: 0.5, y: 0.5 }];
+    if (sup.pointsOfInterest) c.pointsOfInterest = [eyeRef.current ?? { x: 0.5, y: 0.5 }];
     if (Array.isArray(capsRef.current?.focusMode) && capsRef.current.focusMode.includes('single-shot')) c.focusMode = 'single-shot';
     if (t && Object.keys(c).length) t.applyConstraints({ advanced: [c as unknown as MediaTrackConstraintSet] }).catch(() => undefined);
   };
@@ -334,44 +367,39 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
     return () => { window.clearInterval(id); c.width = 0; c.height = 0; };
   }, [auto, ready, busy, finished, zoom]);
 
-  // automatic: about 7 times a second the circle's part of the video, drawn SEE_SIDE square, is looked at (see.ts seeEye) and the wait goes on
+  // automatic: about 7 times a second the circle's part of the video and its whole width are looked at (see.ts seeAll) and the wait goes on
   // (watchStep). Not during a countdown (the shutter was pressed), after the moment, during the burst; a cancelled countdown starts the wait again
   const counting = count > 0;
   useEffect(() => {
     if (!auto || !ready || busy || finished || counting || locked || settling) return;     // a switched light: its exposure settles first
-    const c = document.createElement('canvas');
-    c.width = SEE_SIDE; c.height = SEE_SIDE;
-    const g = c.getContext('2d', { willReadFrequently: true });
-    if (!g) return;
-    g.imageSmoothingQuality = 'high';
+    const look = looker();
+    if (!look) return;
     let w = watchStart(Date.now());
     setWhy(null); setOffer(false);
     const id = window.setInterval(() => {
       const v = videoRef.current;
       if (!v || !v.videoWidth || doneRef.current) return;
       try {
-        const r = seeCrop(v.videoWidth, v.videoHeight, zoom.mode === 'css' ? zoom.value : 1);
-        g.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, SEE_SIDE, SEE_SIDE);
-        const look = seeEye(grayOf(g.getImageData(0, 0, SEE_SIDE, SEE_SIDE).data), SEE_SIDE);
-        darkRef.current = tooDark(look.luma);
+        const seen = look.at(v, v.videoWidth, v.videoHeight, zoom.mode === 'css' ? zoom.value : 1);
+        darkRef.current = tooDark(seen.luma);
         setDark(darkRef.current);
-        w = watchStep(w, look, Date.now());
+        w = watchStep(w, seen, Date.now());
         setWhy(w.why); setOffer(w.orTap);
-        if (w.lock) { window.clearInterval(id); lockRef.current = true; setLocked(true); }
+        if (w.lock) { window.clearInterval(id); eyeRef.current = seen.eye; lockRef.current = true; setLocked(true); }
       } catch { /* a frame that cannot be read: the next look */ }
     }, SEE_EVERY_MS);
-    return () => { window.clearInterval(id); c.width = 0; c.height = 0; };
+    return () => { window.clearInterval(id); look.free(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auto, ready, busy, finished, counting, locked, settling, zoom]);
 
-  // the moment: one short buzz and one tone (the page's sound, opened in the tap that opened the view), a focus at the middle, FOCUS_WAIT_MS, the burst
+  // the moment: one short buzz and one tone (the page's sound, opened in the tap that opened the view), a focus on the eye, FOCUS_WAIT_MS, the burst
   useEffect(() => {
     if (!locked) return;
     const audio = givenRef.current ?? openAudio();
     givenRef.current = null;
     buzz(LOCK_BUZZ);
     tone(audio, LOCK_TONE.hz, LOCK_TONE.ms);
-    focusMiddle();
+    focusEye();
     const id = window.setTimeout(() => { void shoot(audio); }, FOCUS_WAIT_MS);
     return () => { window.clearTimeout(id); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -425,17 +453,10 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
         mg.drawImage(src, r.sx, r.sy, r.sw, r.sh, 0, 0, DARK_SIDE, DARK_SIDE);
         return meanLuma(mg.getImageData(0, 0, DARK_SIDE, DARK_SIDE).data);
       };
-      // each picture's middle is scored the way the detector looks (see.ts pictureScore): the sharpest of the quick frames is a picture of the burst, and
+      // each picture is scored around its eye, wherever it is (see.ts pictureScore): the sharpest of the quick frames is a picture of the burst, and
       // automatic sends the sharpest AUTO_KEEP of them
-      const see = document.createElement('canvas');
-      see.width = SEE_SIDE; see.height = SEE_SIDE;
-      const sg = see.getContext('2d', { willReadFrequently: true });
-      const scoreOf = (src: CanvasImageSource, w: number, h: number, f = crop): number => {
-        if (!sg) return 0;
-        const r = seeCrop(w, h, f);
-        sg.drawImage(src, r.sx, r.sy, r.sw, r.sh, 0, 0, SEE_SIDE, SEE_SIDE);
-        return pictureScore(grayOf(sg.getImageData(0, 0, SEE_SIDE, SEE_SIDE).data), SEE_SIDE);
-      };
+      const eyes = looker();
+      const scoreOf = (src: CanvasImageSource, w: number, h: number, f = crop): number => (eyes ? eyes.score(src, w, h, f) : 0);
       let got: { w: number; h: number } | null = null;
       let last = 0;
       // the number of usable pictures is fixed before the burst starts (the line under the hint and the count say it): a burnt or black one is thrown away and
@@ -464,7 +485,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ stream: asked, hint, darkLine, 
         return pic;
       }, (k) => setTaken(k), want, auto ? AUTO_MAX_TAKES : MAX_TAKES);
       meter.width = 0; meter.height = 0;
-      see.width = 0; see.height = 0;
+      eyes?.free();
       setTakes({ n: res.takes, burnt: res.burnt, black: res.black });
       const kept = auto ? pickSharpest(res.kept, AUTO_KEEP) : res.kept;
       const files = kept.map((p, i) => new File([p.blob], `live-${i + 1}.jpg`, { type: 'image/jpeg' }));

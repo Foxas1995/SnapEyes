@@ -3146,9 +3146,14 @@ CHROMA_LIFT_CAP = 2.5        # the photo's chroma is scaled by the model's local
 CHROMA_LIFT_SIGMA = 6 / 1024  # low-pass for that lift, as a share of the side (6 px on a 1024 render)
 CHROMA_DARK = (50.0, 90.0)    # photo luma (low-passed) where the scaling applies fully / not at all: darkness
                               # compresses a photo's chroma, a normally lit photo already has its true colour
+UNLIT_DARK = (14.0, 34.0)     # the render's luma (low-passed): a black pupil at or below the first, no longer one from the second...
+UNLIT_GAP = (20.0, 45.0)      # ...and the photo lighter than it by this much there: none at the first, full from the second
 REFL_BLUE = (4.0, 10.0)       # Cb/Cr units towards blue-cyan beyond the radial median: none below, full above
 REFL_LIFT = (6.0, 20.0)       # luma above the radial median: a reflection always adds light
 REFL_IRIS_BLUE = (-2.0, 4.0)  # the iris's own blue-cyan lean: full correction at or below the first, none above the second
+REFL_SKY = (11.0, 17.0)       # ...unless the patch is this much bluer than its radius, on an iris of any colour: no iris has the sky's blue beside its own
+                              # (2027-01-01, the owner's green eye by a window: the sky over his pupil, 21 units bluer than his iris, came out as blue
+                              # fibres; his iris itself reads at most 7 over its radius)
 # The rest of a reflection on the lid-shaded top (_shaded_reflection). Each pair: none at or below, full at or above.
 REFL_SHADE = (0.0, 6.0)          # the pixel's own blue-cyan lean, (Cb - Cr) / sqrt 2
 REFL_SHADE_LIGHT = (-2.0, 0.0)   # the lit core's lean minus the pixel's: a veil is never bluer than the light it comes from
@@ -3204,6 +3209,8 @@ def reflection_chroma(y, cb, cr, r_frac=None):
     if core.any():
         iris_blue = float((np.median(cb[core]) - np.median(cr[core])) / np.sqrt(2.0))
         w = w * float(np.clip((REFL_IRIS_BLUE[1] - iris_blue) / (REFL_IRIS_BLUE[1] - REFL_IRIS_BLUE[0]), 0.0, 1.0))
+        sky = np.clip((blue - REFL_SKY[0]) / (REFL_SKY[1] - REFL_SKY[0]), 0, 1) * ((rr > 0.16) & (rr < 0.90))
+        w = np.maximum(w, sky * lit)
     # a reflection is a soft patch, not a pixel: smooth the weight so fibres inside it are treated alike
     return np.clip(_blur_f(w.astype(np.float32), max(1.0, S * 0.006)) * 1.3, 0, 1), rr, iris, edges
 
@@ -3320,6 +3327,10 @@ def _chroma_maps(Y, Ys, CB, CR, r_frac=None):
     # model's brightening over-saturated the owner's own eye (ring C 13.6 -> 21.8 against about 17 in his sharp shot)
     d0, d1 = CHROMA_DARK
     k = 1.0 + (k - 1.0) * np.clip((d1 - Ys_lo) / max(d1 - d0, 1e-3), 0.0, 1.0)
+    # black holds no colour: where the render is as dark as a pupil and the photo is light, the photo's colour is the reflection's
+    Y_lo = _blur_f(Y, sig)
+    u0, u1 = UNLIT_DARK; g0, g1 = UNLIT_GAP
+    k = k * (1.0 - np.clip((u1 - Y_lo) / (u1 - u0), 0.0, 1.0) * np.clip((Ys_lo - Y_lo - g0) / (g1 - g0), 0.0, 1.0))
     return w, mcb, mcr, k.astype(np.float32)
 
 
@@ -3511,7 +3522,9 @@ def chroma_lock(ai, src, blur=1.6, amount=1.0, r_frac=None):
     if w is not None:          # 1. reflections: the photo's colour there is the room's, so take the iris colour of that radius
         CB += (mcb - CB) * w
         CR += (mcr - CR) * w
-    CB = 128.0 + (CB - 128.0) * k   # 2. the photo's colourfulness, kept where the model lifted a dark photo
+    # 2. the photo's colourfulness, kept where the model lifted a dark photo; and none where the model drew its black pupil over a light place of the
+    # photo (k is 0 there: a window mirrored on the edge of the pupil left a navy patch, UNLIT_DARK)
+    CB = 128.0 + (CB - 128.0) * k
     CR = 128.0 + (CR - 128.0) * k
     # 3. the pupil rim: where the model drew iris over the photo's pupil, the colour of the iris next to it
     if ai.size[0] > CHROMA_STATS_SIDE:

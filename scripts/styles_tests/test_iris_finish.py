@@ -330,6 +330,29 @@ out_ = _rho > 0.72
 check("...and the iris beyond is untouched, and an eye whose pupil the model kept is as before",
       np.array_equal(np.asarray(new)[out_], np.asarray(old)[out_]) and np.abs(np.asarray(L.chroma_lock(g0, g0, r_frac=RF), np.int16) - np.asarray(g0, np.int16))[(_rho > 0.32) & (_rho < 0.95)].mean() < 2.0)
 
+# a window mirrored on the pupil's edge of a cool iris (2027-01-01, the owner's own eye on his balcony: a navy patch stayed over the pupil): the photo is light and
+# sky blue there, the render draws a black pupil and the iris beside it
+_yy, _xx = np.mgrid[0:1024, 0:1024]
+_wy = 512 - 0.27 * RF * 1024
+_win = ((_xx - 512) / 62.0) ** 2 + ((_yy - _wy) / 40.0) ** 2 < 1
+in_, by_ = _win & (_rho < 0.28), _win & (_rho > 0.33)
+clear_ = (_rho > 0.33) & (_rho < 0.95) & (((_xx - 512) / 110.0) ** 2 + ((_yy - _wy) / 88.0) ** 2 > 1)
+for kind in ("blue", "grey"):
+    eye_ = SI.make(kind=kind, seed=11, pupil_r=0.30).convert("RGB")
+    sky_ = np.asarray(eye_, np.float32).copy()
+    sky_[_win] = (142, 178, 242)        # a window adds light: lighter than the iris, and sky blue
+    sky_ = Image.fromarray(sky_.astype(np.uint8))
+    keep_ = L.REFL_SKY, L.UNLIT_GAP
+    L.REFL_SKY, L.UNLIT_GAP = (1e6, 2e6), (1e6, 2e6)
+    was = L.chroma_lock(eye_, sky_, r_frac=RF)
+    L.REFL_SKY, L.UNLIT_GAP = keep_
+    now = L.chroma_lock(eye_, sky_, r_frac=RF)
+    _far = lambda im, z: float(np.hypot(*(ycc(im)[..., 1:] - ycc(eye_)[..., 1:])[z].mean(0)))
+    check(f"{kind}: a window on the edge of the pupil: the black pupil takes none of its blue, and the iris beside it a small part of it",
+          _far(now, in_) < 3.0 and _far(was, in_) > 15.0 and _far(now, by_) < 0.2 * _far(was, by_), [round(_far(a, z), 2) for z in (in_, by_) for a in (was, now)])
+    moved = float(np.abs(ycc(now)[..., 1:] - ycc(was)[..., 1:])[clear_].mean())
+    check(f"{kind}: ...and the rest of the iris keeps its colour", moved < 0.6, round(moved, 3))
+
 _yl = lambda im: np.asarray(im.convert("L"), np.float32)
 pale = Image.fromarray(np.clip(np.asarray(render, np.float32) * 1.6, 0, 255).astype(np.uint8))
 held, hnote = L.tone_hold(pale, photo, RF, parts=True)

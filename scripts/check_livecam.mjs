@@ -275,13 +275,13 @@ try {
     await maker.goto(`${origin}/assets/sample_eye_blue_1789706902835.jpg`);
     await maker.loaded();
     const rgba = {};
-    for (const kind of ['eye', 'blur', 'skin']) {
+    for (const kind of ['eye', 'blur', 'skin', 'side']) {
       rgba[kind] = Buffer.from(await maker.eval(`(async () => {
         const img = new Image(); img.src = '/assets/sample_eye_blue_1789706902835.jpg'; await img.decode();
         const c = document.createElement('canvas'); c.width = ${W}; c.height = ${H}; const g = c.getContext('2d');
         g.fillStyle = 'rgb(196,150,128)'; g.fillRect(0, 0, ${W}, ${H});
         if ('${kind}' === 'skin') g.drawImage(img, 0, 0, 300, 300, 0, 0, ${W}, ${H});
-        else { const s = 0.15; g.filter = '${kind}' === 'blur' ? 'blur(3px)' : 'none'; g.drawImage(img, ${W / 2} - 510 * s, ${H / 2} - 505 * s, 1024 * s, 1024 * s); }
+        else { const s = 0.15; g.filter = '${kind}' === 'blur' ? 'blur(3px)' : 'none'; g.drawImage(img, ${W / 2} + ('${kind}' === 'side' ? 52 : 0) - 510 * s, ${H / 2} - ('${kind}' === 'side' ? 24 : 0) - 505 * s, 1024 * s, 1024 * s); }
         const px = g.getImageData(0, 0, ${W}, ${H}).data; let s = ''; for (let i = 0; i < px.length; i += 32768) s += String.fromCharCode.apply(null, px.subarray(i, i + 32768));
         return btoa(s);
       })()`), 'base64');
@@ -298,12 +298,13 @@ try {
       }
       return Buffer.concat([Buffer.from('FRAME\n'), y, u, v]);
     };
-    const frame = { eye: i420(rgba.eye), blur: i420(rgba.blur), skin: i420(rgba.skin) };
+    const frame = { eye: i420(rgba.eye), blur: i420(rgba.blur), skin: i420(rgba.skin), side: i420(rgba.side) };
     const y4m = (name, parts) => { const f = join(dir, `${name}.y4m`); writeFileSync(f, Buffer.concat([Buffer.from(`YUV4MPEG2 W${W} H${H} F5:1 Ip A1:1 C420jpeg\n`), ...parts])); return f; };
     const files = {
       eye: y4m('eye', [...Array(8).fill(frame.blur), ...Array(17).fill(frame.eye)]),     // 1.6 s blurred, then 3.4 s sharp, looped by Chrome
       skin: y4m('skin', [frame.skin]),                                                    // never an eye
       blur: y4m('blur', [frame.blur]),                                                    // an eye, never sharp
+      side: y4m('side', [frame.side]),                                                    // a sharp eye a seventh of the view's width right of the middle
     };
     if (shots) mkdirSync(shots, { recursive: true });
     const snap = async (page, name) => { if (shots) writeFileSync(join(shots, `${name}.png`), await page.shot()); };
@@ -369,7 +370,7 @@ try {
         const tapAt = Date.now() - t0;
         const late = await j(page, state);
         await snap(page, 'auto_4_button');
-        ok('auto', early && !early.why && !early.orTap && mid.why === 'Priartinkite telefoną prie akies' && whyAt >= 2800 && !mid.orTap && !mid.ring,
+        ok('auto', early && !early.why && !early.orTap && mid.why === 'Akies nematyti. Savo akį fotografuokite prieš veidrodį, jame matysite ekraną' && whyAt >= 2800 && !mid.orTap && !mid.ring,
           `a video with no eye: nothing at first, after about 3 s the reason "${mid.why}" (${whyAt} ms)`);
         ok('auto', late.orTap === 'Arba paspauskite mygtuką' && late.ring && tapAt >= 11500 && late.sent === 0 && !late.count && !late.locked,
           `after about 12 s (${tapAt} ms) the line offers the shutter and the shutter is highlighted; nothing was taken (${JSON.stringify(late)})`);
@@ -379,6 +380,16 @@ try {
         await sleep(1200);
         const n = await j(page, 'window.__sent.length');
         ok('auto', down && sent && n === 4, `the shutter, pressed, runs the countdown and the burst as before, and the sharpest 4 of 6 go (${n} sent)`);
+        await page.close();
+      });
+      // a sharp eye at the side of the view (2027-01-01, the owner on his balcony: nothing happened and he pressed the shutter himself): it is found and taken
+      await withFile(files.side, async (b) => {
+        const page = await openIn(b, '/try?lang=lt', AND_UA);
+        const t0 = Date.now();
+        const locked = await waitFor(page, `(() => { const s = ${state}; return !!s && (s.locked || !!s.count); })()`, 8000);
+        const at = Date.now() - t0;
+        const sent = await waitFor(page, "window.__sent.filter((b) => b.device && b.device.source === 'live').length >= 4 && !document.querySelector('[data-testid=live-camera]')", 20000);
+        ok('auto', locked && sent && at < 6000, `an eye at the side of the view locks by itself (${at} ms after the view was ready) and its 4 sharpest pictures go`);
         await page.close();
       });
       // the eye, blurred all the time: never shoots, says to hold still

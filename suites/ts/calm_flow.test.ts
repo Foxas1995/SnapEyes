@@ -82,13 +82,13 @@ export async function run(): Promise<Row[]> {
   check('a blocked photo keeps its one reason line and its retake steps (the engine\'s hard blocks are the only stop), in every language',
     LANGS.every((l) => { setCopyLang(l); const b = blockOf(shot({ blocked: true, block_reason: 'too_blurry' })); return !!b && b.reason.length > 30 && b.steps.length === 4 && b.title.length > 10; }));
   // 2026-11-26: the whole face instead of one eye (api/analyze.py FAR_SHARE): short words in every language, three steps, the second and third the capture
-  // tips' own zoom line and mirror tip (one sentence is never written two ways), no dash
-  check('too far: a short title, one line, a short thumb word and three steps in every language; the zoom line and the mirror tip are the capture tips\' own words',
+  // tips' own zoom line and the mirror (one sentence is never written two ways), no dash
+  check('too far: a short title, one line, a short thumb word and three steps in every language; the zoom line is the capture tip\'s own words, the third says the mirror',
     LANGS.every((l) => {
       setCopyLang(l);
       const b = blockOf(shot({ blocked: true, block_reason: 'too_far' }));
       const tips = T.capture.steps;
-      return !!b && b === T.quality.blocks.too_far && b.steps.length === 3 && b.steps[1] === tips[1] && b.steps[2] === tips[0] && b.title.length <= 60 && b.thumb.length <= 14
+      return !!b && b === T.quality.blocks.too_far && b.steps.length === 3 && b.steps[1] === tips[1] && /mirror|Spiegel|veidrod|tükör|ogledal|peili|peegl|spogul|miroir/i.test(b.steps[2].normalize('NFC').replace('ļ', 'l')) && b.title.length <= 60 && b.thumb.length <= 14
         && b.error === b.retakeLine && b.retakeLine.length <= 110 && !new RegExp('[' + String.fromCharCode(0x2013, 0x2014) + ']').test(JSON.stringify(b));
     }) && new Set(LANGS.map((l) => { setCopyLang(l); return T.quality.blocks.too_far.title; })).size === LANGS.length);
   setCopyLang('en');

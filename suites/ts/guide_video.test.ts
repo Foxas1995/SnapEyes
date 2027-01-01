@@ -10,6 +10,8 @@
 // the landing kept howto-11.
 // 2027-01-01, the owner ("the phone's flashlight is a must ... make the video clearer ... redo it absolutely"): a new film, howto-13 (16 s), on both pages: the phone's
 // light first, the same eye without it and with it, 10-15 cm, hold still, the restored iris. One file per language, cached for both.
+// The same day, after his own try (the mirror made it easy) and his words on the still of the two people (the phone's back faced us): "I would like an altogether
+// more professional video": howto-14 (19 s), moving shots: a mirror with our camera's view on the phone, two people with the phone edge-on, 10-15 cm, the light, the rest.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { LANGS } from '../../src/shared/lang';
 import { COPY } from '../../src/try/copy';
@@ -53,8 +55,8 @@ function jpegSize(buf: Buffer): [number, number] | null {
 
 // the cut as the pages declare it (src/try/TryApp.tsx, src/landing/HowItWorks.tsx): the poster's width and height, and the most bytes a file may weigh
 // (version 5 of 2026-10-22 is 42 s with camera moves instead of 28.7 s, version 6 of 2026-11-03 is 43.5 s with a 3D phone and photographs, version 7 of 2026-11-10 is 49.8 s at CRF 34: the owner's limit is about 0.8 MB)
-const CUT = { w: 720, h: 720, max: 450_000 };      // version 8: 395 to 404 kB at CRF 31
-const FILM = 'howto-13';
+const CUT = { w: 720, h: 720, max: 680_000 };      // version 9: about 620 kB at CRF 31 (moving shots; version 8, mostly stills, had about 400)
+const FILM = 'howto-14';
 const FILMS = [FILM];
 
 export async function run(): Promise<Row[]> {
@@ -79,7 +81,7 @@ export async function run(): Promise<Row[]> {
   const call = (head: string, film = FILM) => new RegExp(`<GuideVideo ${head}src=\\{\`/assets/howto/${film}-\\$\\{lang\\}\\.mp4\`\\} poster=\\{\`/assets/howto/${film}-\\$\\{lang\\}\\.jpg\`\\} w=\\{720\\} h=\\{720\\}`);
   check('/try: the capture screen shows the guide in the page\'s language above the steps, at most 40 percent of the window tall, under the buttons since 2026-12-02 (the picture pair leads), and since 2026-12-10 to everybody, also where the live camera is on',
     call('key=\\{lang\\} ').test(tryApp) && tryApp.indexOf('<GuideVideo') < tryApp.indexOf('data-testid="capture-guide"') && tryApp.includes("width: 'min(100%, 40vh)'") && tryApp.indexOf('data-testid="camera-direct"') < tryApp.indexOf('<GuideVideo')
-      && !/camHere && <GuideVideo/.test(tryApp) && !/howto-1[12]-/.test(tryApp + how) && !/CaptureDiagram/.test(tryApp));
+      && !/camHere && <GuideVideo/.test(tryApp) && !/howto-1[123]-/.test(tryApp + how) && !/CaptureDiagram/.test(tryApp));
   check('the landing: the first step of "How it works" shows the guide in the page\'s language instead of the camera phone (the owner: it showed the eye far too close), the same file as /try',
     call('').test(how) && !/kind="camera"/.test(how) && !/lp-cam/.test(read('src/landing/css/how.css')));
 

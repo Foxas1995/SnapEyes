@@ -113,9 +113,9 @@ export async function run(): Promise<R> {
   check('an eye that waits has a dim still ring (no arc, no tick); the one being made has the arc; a made one has its ring closed in the page\'s success class and a check that is not drawn again',
     (() => { const w = ring(false, false), b = ring(false, true), m = ring(true, false); return w.includes('wk-waits') && !w.includes('wk-arc') && !w.includes('class="on"') && b.includes('wk-arc') && !b.includes('wk-waits') && m.includes('class="on"') && m.includes('wk-badge') && m.includes('wk-still') && !m.includes('wk-arc') && !m.includes('fx-fresh'); })());
   // the guide video that replaced the capture diagram (2026-10-22): as the server renders it, and as a page under reduced motion starts, it waits for a press
-  const guide = html(createElement(GuideVideo, { src: '/assets/howto/howto-13-en.mp4', poster: '/assets/howto/howto-13-en.jpg', w: 720, h: 720, play: 'Play', pause: 'Pause' }));
+  const guide = html(createElement(GuideVideo, { src: '/assets/howto/howto-14-en.mp4', poster: '/assets/howto/howto-14-en.jpg', w: 720, h: 720, play: 'Play', pause: 'Pause' }));
   check('the guide video: the poster is a lazy picture in the flow that holds the box (width and height, no alt text: it is decorative), the video is decorative, muted, inline and has no file until it is near (preload none, no src) and no style that hides it (with no frame a video is transparent: the poster shows), and one button says what it does (waiting for a press: Play)',
-    /<img src="\/assets\/howto\/howto-13-en\.jpg" width="720" height="720" alt="" loading="lazy"/.test(guide) && /<video muted="" playsInline="" preload="none" aria-hidden="true" tabindex="-1"/.test(guide)
+    /<img src="\/assets\/howto\/howto-14-en\.jpg" width="720" height="720" alt="" loading="lazy"/.test(guide) && /<video muted="" playsInline="" preload="none" aria-hidden="true" tabindex="-1"/.test(guide)
     && !/<video[^>]*\ssrc=/.test(guide) && /<button type="button" aria-label="Play"/.test(guide) && guide.includes('data-guide="held"') && /object-fit:cover"><\/video>/.test(guide) && !/opacity/.test(guide));
   const art = html(createElement(ArtImage, { src: 'data:image/jpeg;base64,AAAA', alt: 'Your artwork' }));
   const arriving = html(createElement(ArtImage, { src: 'data:image/jpeg;base64,AAAA', alt: 'Your artwork', arrive: true }));

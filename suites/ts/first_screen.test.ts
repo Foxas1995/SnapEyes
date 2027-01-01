@@ -34,18 +34,20 @@ export async function run(): Promise<Row[]> {
   const app = read('src/try/TryApp.tsx');
   const tipFile = /const TIP_PHOTO = '(\/assets\/atelier\/[a-z0-9-]+\.webp)';/.exec(app)?.[1] ?? '';
   const tip = app.indexOf('data-testid="two-people-tip"');
-  check('the tip: a still of the guide video\'s two people (a file of the build, under 25 kB), right above the gold button and under the pair, for everybody (not only where the live camera is on)',
+  check('the tip: a still of the guide video\'s mirror (a file of the build, under 25 kB), right above the gold button and under the pair, for everybody (not only where the live camera is on)',
     !!tipFile && existsSync(`public${tipFile}`) && readFileSync(`public${tipFile}`).length < 25_000 && tip > app.indexOf('<EyePair ') && tip < app.indexOf('data-testid="camera-direct"')
       && app.includes('{!adding && (\n              <div data-testid="two-people-tip"') && !/camHere && \(\s*<div data-testid="two-people-tip"/.test(app) && app.includes('{camHere ? T.capture.easyTipLive : T.capture.easyTip}</p>'), tipFile);
-  // 2027-01-01, the owner ("the phone's flashlight is a must"): the tip says the light first; in our camera it comes on by itself, in the phone's own it is the flash
+  // 2027-01-01, the owner's own try (on the balcony nothing was found, before the bathroom mirror it was easy: "I saw my iris in the mirror"): the tip says the mirror for
+  // one's own eye, then that two people are easier still. Our camera switches the light on by itself (said in the care line); in the phone's own the tip asks for it
+  const MIRROR = /mirror|Spiegel|veidrod|tükör|ogledalo|peili|peegl|spoguļ|miroir/i;
   const tips = LANGS.flatMap((l) => [COPY[l].capture.easyTip, COPY[l].capture.easyTipLive]);
-  check('the tip\'s words in every language: short, no dash, no two the same', tips.every((w) => !!w && w.length <= 72 && !DASH.test(w)) && new Set(tips).size === 2 * LANGS.length
-    && COPY.lt.capture.easyTipLive === 'Telefono lemputė įsijungs pati. Lengviausia fotografuoti dviese.', tips.join(' | '));
-  const LAMP = /phone light|Handylicht|lemput|lámp|svjetl\p{L}* mobitela|puhelimen valo|taskulamp|lukturīt|lampe/iu;
+  check('the tip\'s words in every language: short, no dash, no two the same', tips.every((w) => !!w && w.length <= 94 && !DASH.test(w) && MIRROR.test(w)) && new Set(tips).size === 2 * LANGS.length
+    && COPY.lt.capture.easyTipLive === 'Savo akį fotografuokite prieš veidrodį, jame matysite ekraną. Dviese dar lengviau.', tips.join(' | '));
+  const LAMP = /phone light|Handylicht|lemput|lámp|svjetl\p{L}*|\bvalo|taskulamp|lukturīt|lampe/iu;
   check('the care line in every language: look at the camera, not into the light; off for small children; one line under the buttons',
     LANGS.every((l) => { const c = COPY[l].capture.lightCare; return c.length <= 90 && !DASH.test(c) && (c.match(/\./g) ?? []).length === 2; }) && app.includes('<p data-testid="light-care"')
       && app.indexOf('data-testid="light-care"') > app.indexOf('data-testid="pick-photo"') && app.indexOf('data-testid="light-care"') < app.indexOf('data-testid="photo-notice"'), LANGS.map((l) => COPY[l].capture.lightCare).join(' | '));
-  const say = LANGS.map((l) => [COPY[l].capture.easyTip, COPY[l].capture.easyTipLive, COPY[l].capture.steps[2], COPY[l].quality.blocks.too_blurry.retakeLine, COPY[l].quality.blocks.too_dark.steps[0], COPY[l].quality.blocks.pupil_too_large.steps[0]]);
+  const say = LANGS.map((l) => [COPY[l].capture.easyTip, COPY[l].capture.lightAuto, COPY[l].capture.steps[2], COPY[l].quality.blocks.too_blurry.retakeLine, COPY[l].quality.blocks.too_dark.steps[0], COPY[l].quality.blocks.pupil_too_large.steps[0]]);
   check('the phone\'s own light is the advice everywhere (the tip, the step, a refused photo), in every language', say.every((r) => r.every((x) => LAMP.test(x))), say.flatMap((r, i) => r.filter((x) => !LAMP.test(x)).map((x) => `${LANGS[i]}: ${x}`)).join(' | '));
   check('the pair leaves room for the tip: its width counts 532 px of the window for the rest of the first screen', app.includes("calc((100vh - 532px) * 1.65)"));
 

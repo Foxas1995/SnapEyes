@@ -213,9 +213,9 @@ export async function run(): Promise<Row[]> {
     && cam.includes('pic = await sharpestFrame(v, crop,') && cam.includes('for (const c of [best, next]) { c.width = 0; c.height = 0; }'), `${(LUCKY_LOOKS - 1) * LUCKY_GAP_MS} ms of ${BURST_GAP_MS}`);
   const darks = LANGS.map((l) => { setCopyLang(l); return [T.capture.liveDark, T.capture.liveBurst(4), T.capture.liveStill, T.capture.liveDone, T.capture.steps[0]]; });
   setCopyLang('en');
-  check('the new words in every language: the darkness warning, the burst line with its number, hold still, done, and the mirror tip first among the four steps',
+  check('the new words in every language: the darkness warning, the burst line with its number, hold still, done, and the window first among the four steps (the mirror is the tip above the button since 2027-01-01)',
     darks.every((w) => w.every((x) => typeof x === 'string' && x.length > 1 && x.length <= 60) && w[1].includes('4')) && darks.slice(1).every((w) => w[0] !== darks[0][0] && w[4] !== darks[0][4])
-      && darks[2][4].startsWith('Vienas?'), JSON.stringify(darks.map((w) => w[4])));
+      && darks[2][4] === 'Nusisukite nuo lango, jis atsispindi akyje', JSON.stringify(darks.map((w) => w[4])));
   const cam2 = readFileSync('src/try/livecam/LiveCamera.tsx', 'utf8');
   check('the view: the dark line replaces the second line (the shutter stays usable), the light button gets a gold ring while dark, the shutter waits after the torch is switched, the meter stops during the burst',
     cam2.includes('<p data-testid="live-dark"') && cam2.includes("${dark && !torch.on ? 'ring-2 ring-gold' : ''}") && cam2.includes('disabled={!ready || busy || settling}')
