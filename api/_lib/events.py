@@ -29,7 +29,8 @@ The kinds (all with "ms", the time since the request started, when known):
             (api/_lib/styles/reveal.py, WP9): reveal (ok: the page shows the cut; colour or registration: withheld, the page shows the strip
             without the cut; none: not measured, no time left; error), reveal_ms (the time it took, when measured); and, only when a rule
             of the first restoration failed (api/enhance.py, the conditional second restoration): retry (kept2: the second restoration
-            was made and kept; kept1: made, the first kept; time: no time left for it; error: it could not be made or measured), gate1
+            was made and kept; kept1: made, the first kept; time: no time left for it; error: it could not be made or measured;
+            cap1, cap2: the rim of the first, or of the kept one, was filled from the iris beside it, api/_lib/capfill.py), gate1
             (the first restoration's gate code, as gate), sev1 and sev2 (the two restorations' severity, api/_lib/styles/gate.py severity;
             0 is a pass), retry_ms (what the second took). gate, reason, cls and pupil describe the restoration that was kept
   compose   style, eyes, layout, format, clean (unwatermarked), qa_ok; gate: the SET-level result of the request under the style's

@@ -247,6 +247,7 @@ def spy_record(kind, **fields):
 
 
 E.record = spy_record
+ENH.CAP.CF_ON = False           # the second restoration alone; the filling that comes before it has its own suite (test_capfill.py)
 CLEAN_A, LID_A, LASH_A = SI.make("blue", seed=5), SI.make("blue", seed=5, lid=True), SI.make("blue", seed=5, lash=True)
 
 

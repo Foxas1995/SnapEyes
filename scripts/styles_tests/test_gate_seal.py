@@ -909,7 +909,7 @@ callers = {f: [ln for ln in open(os.path.join(REPO, *f.split("/")), encoding="ut
 check("master_eye asks for the tone rule only for a master made from a preview (tone=pv is not None), and the preview of /api/enhance asks for it with its own tighter colour limit "
       "(2026-11-27: its failure is the page's colour warning, which the lightness of the studio look alone must not raise); the compose steps and the art step read the colour as before",
       len(callers["api/master_eye.py"]) == 1 and "tone=pv is not None" in callers["api/master_eye.py"][0]
-      and len(callers["api/enhance.py"]) == 1 and "tone=True, hue_max=L.QA_PREVIEW_HUE_MAX" in callers["api/enhance.py"][0]
+      and len(callers["api/enhance.py"]) == 2 and len({ln.strip() for ln in callers["api/enhance.py"]}) == 1 and "tone=True, hue_max=L.QA_PREVIEW_HUE_MAX" in callers["api/enhance.py"][0]
       and not any(callers[f] for f in callers if f not in ("api/master_eye.py", "api/enhance.py")), callers)
 q_pv_lift = L.colour_qa("t", result=lift_img, source=base_img, r_frac=RF, tone=True, hue_max=L.QA_PREVIEW_HUE_MAX)
 q_pv_wild = L.colour_qa("t", result=wild_img, source=base_img, r_frac=RF, tone=True, hue_max=L.QA_PREVIEW_HUE_MAX)

@@ -293,7 +293,8 @@ POLICY_TABLE = {         # the gate policy of every id of the registry after the
     # 2026-10-30: Spiral Galaxy, advisory as the light family is (its arms are drawn round the iris, nothing over it)
     "solo.galaxy": "advisory",
     # 2026-10-20: the ensemble family's seven new ids, hard as every pair and family is
-    "duo.clean_duo": "hard", "grp.orbit": "hard", "grp.light_circle": "hard", "duo.nebula": "hard", "duo.supernova": "hard", "grp.nebula": "hard", "grp.supernova": "hard",
+    "duo.clean_duo": "advisory", "grp.orbit": "advisory",      # 2027-01-02: the plain one of each count is always shown (test_capfill.py)
+     "grp.light_circle": "hard", "duo.nebula": "hard", "duo.supernova": "hard", "grp.nebula": "hard", "grp.supernova": "hard",
     # 2026-11-02: Galaxy Duo, Galaxy Family, Powder Family, hard as every pair and family is
     "duo.galaxy": "hard", "grp.galaxy": "hard", "grp.powder": "hard",
     **{i: "none" for i in LEGACY},

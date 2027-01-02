@@ -26,7 +26,9 @@ restoration fails a gate rule of RETRY_RULES and the invocation has RETRY_MIN_LE
 every call is a new draw), the second restoration goes through the same steps and the same profile, and the better of the two is kept: the second
 when it fails no rule the first passed and its severity (api/_lib/styles/gate.py severity) is at most RETRY_CLEAR of the first's, else the first.
 A passing eye makes no second call and comes back exactly as before, and so does every eye with SNAPEYES_RETRY2=off. Only when a rule failed, the
-reply gets "retry" (ran, kept, code, gate1, sev1, sev2, ms) and the event gets retry, gate1, sev1, sev2, retry_ms."""
+reply gets "retry" (ran, kept, code, gate1, sev1, sev2, ms) and the event gets retry, gate1, sev1, sev2, retry_ms.
+Since 2027-01-02 such a restoration is mended before the model is asked again (_mend, api/_lib/capfill.py): lashes, lid or eye white on its rim are filled from the
+iris beside them, and when the rule then passes there is no second call (code cap1); a kept one that still fails gets the same filling (code cap2)."""
 import os, sys, io, json, time, base64, hashlib, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from http.server import BaseHTTPRequestHandler
@@ -37,6 +39,7 @@ from _lib import pupil_seal as PS   # the render's pupil: a halo round it, a col
 from _lib import events as E   # the admin panel's usage events (no personal data)
 from _lib import preview as P
 from _lib import previewcap as PC   # the day's ceiling of free previews per connection (api/_lib/previewcap.py)
+from _lib import capfill as CAP   # lashes, lid or eye white left on the rim: filled from the iris beside them
 from _lib import keep as KP   # the kept copies of the crop and the restoration, 30 days, for the owner's admin page (the owner's decision of 2026-11-26)
 from _lib.styles import eye as EYE   # the eye profile: measured here, sealed, read by compose, the order draft and the master
 from _lib.styles import gate as GATE   # the gate's severity: how far past its rules an eye is (the second restoration)
@@ -185,6 +188,47 @@ def _retry(first, mode, base, source, r_frac, pad):
     return (second if keep else first), {**note, "code": "kept2" if keep else "kept1"}
 
 
+CAP_MIN_LEFT = 4.0           # seconds left that the filled rim needs: the fill (0.6 s here), the JPEG, the colour check and the profile, at Vercel's slow factor
+CAP_FID_MIN = 0.45           # a restoration that follows its photo less than this is not repaired: its iris is not the photo's anyway
+
+
+def _cap(d, base, source, r_frac, pad):
+    """The restoration with the lashes, lid or eye white on its rim filled from the iris beside them (api/_lib/capfill.py), measured again: a Draw, or None when
+    there was nothing to fill, no time, or the filled one does not fail less than it did. Only asked for a restoration that fails the lid rule."""
+    if d.prof is None or d.fallback or d.fid < CAP_FID_MIN or L.time_left() < CAP_MIN_LEFT:
+        return None
+    try:
+        out, info = CAP.capfill(d.out, base, r_frac, d.prof.rec["pupil"]["rp"] / 1000.0)
+        if info["verdict"] != "fill":
+            return None
+        clean = base64.b64decode(L.pil_to_b64(out, "JPEG", 93))
+        prof, ms = _measure(clean, pad)
+        if prof is None or not _failing(prof) <= _failing(d.prof):
+            return None
+        if "lid" in _failing(prof) and GATE.severity(prof) > RETRY_CLEAR * GATE.severity(d.prof):
+            return None
+        qa = L.colour_qa("enhance", result=out, source=source, r_frac=r_frac, tone=True, hue_max=L.QA_PREVIEW_HUE_MAX)
+        return Draw(out, clean, prof, ms, L.ssim_lowfreq(base, out, r_frac), False, qa, d.tone)
+    except Exception as e:  # noqa: an optional repair never costs the preview
+        print("snapeyes enhance: rim not filled:", L._scrub(repr(e))[:200], flush=True)
+        return None
+
+
+def _mend(first, mode, base, source, r_frac, pad):
+    """A first restoration that fails the lid rule: (the Draw to use, the note). Its rim is filled first (code cap1, no second model call); when that does not
+    pass, the model is asked once more (_retry), and the kept one, if it still fails, gets the same filling (code cap2)."""
+    filled = _cap(first, base, source, r_frac, pad)
+    if filled is not None and "lid" not in _failing(filled.prof):
+        return filled, {"gate1": _codes(first.prof, first.ms)["gate"], "sev1": GATE.severity(first.prof), "sev2": GATE.severity(filled.prof), "code": "cap1"}
+    draw, note = _retry(first, mode, base, source, r_frac, pad) if RETRY_ON else (first, {})
+    if "lid" in _failing(draw.prof):
+        again = filled if draw is first else _cap(draw, base, source, r_frac, pad)
+        if again is not None:
+            note = {**(note or {"gate1": _codes(first.prof, first.ms)["gate"], "sev1": GATE.severity(first.prof)}), "sev2": GATE.severity(again.prof), "was": note.get("code"), "code": "cap2"}
+            draw = again
+    return draw, note
+
+
 def _retry_codes(note):
     """The event fields of a retry note (codes and numbers only); none when no rule failed."""
     return {"retry": note["code"], "gate1": note["gate1"], "sev1": note["sev1"], "sev2": note.get("sev2"), "retry_ms": note.get("ms")} if note else {}
@@ -285,8 +329,8 @@ def _enhance(body, box):
         crop = L.sr_x4(crop); used_sr = True
     base = crop.resize((L.WORK, L.WORK), Image.LANCZOS)
     draw, retry = _draw(mode, base, source, r_frac, pad), {}
-    if RETRY_ON and draw.prof is not None and _failing(draw.prof) & set(RETRY_RULES):
-        draw, retry = _retry(draw, mode, base, source, r_frac, pad)
+    if draw.prof is not None and _failing(draw.prof) & set(RETRY_RULES):
+        draw, retry = _mend(draw, mode, base, source, r_frac, pad)
     out, clean, prof, prof_ms, fid, fallback, qa, tone = draw
     rv = REV.reveal_for(source, out, pad=pad)    # the Reveal's numbers (about 0.5 s) and the display copy as the Reveal shows it, its watermark on this padding's iris disc; {"params": None} when unmeasured
     prot = P.protect(out, clean, profile=prof)
@@ -297,7 +341,8 @@ def _enhance(body, box):
     if rv["params"] is not None:
         res["reveal"] = rv["params"]
     if retry:                           # only when a rule failed: ran (a second restoration was made and compared), kept (which one), the note's codes and numbers
-        res["retry"] = {"ran": retry["code"] in ("kept1", "kept2"), "kept": "second" if retry["code"] == "kept2" else "first", **retry}
+        was = retry.pop("was", None) or retry["code"]       # of a filled rim (cap2): what the second restoration before it came to
+        res["retry"] = {"ran": was in ("kept1", "kept2"), "kept": "second" if was == "kept2" else "first", **retry}
     # optional training memory (only with consent and when storage is configured)
     if body.get("consent") and body.get("session"):
         sid = L.safe_segment(body["session"])
