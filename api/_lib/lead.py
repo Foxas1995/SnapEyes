@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""The e-mail before the result on the Lithuanian and the French /try, and the letters that follow (the owner's decisions of 2026-12-02 and, French, 2026-12-31).
+"""The e-mail before the result on the Lithuanian, French, Estonian, Latvian and Hungarian /try, and the letters that follow (the owner's decisions of 2026-12-02
+and, French, 2026-12-31; the other three 2027-01-02, before the advertisements in those countries).
 
-WHY. A visitor photographs an eye, sees a watermarked artwork, leaves, and there is no way to reach them. So on the Lithuanian and the French page (LANGS, never the US
+WHY. A visitor photographs an eye, sees a watermarked artwork, leaves, and there is no way to reach them. So on the pages of LANGS ( never the US
 market) an e-mail is asked for before the artwork is shown (src/try/MailGate.tsx), the picture is sent to it, and up to three reminders follow. Every other
 language and market: nothing of this exists there (submit() answers on: false).
 
@@ -58,14 +59,17 @@ from . import counter
 from . import events as E
 from . import iris as L
 from . import keep
+from . import lead_et
 from . import lead_fr
+from . import lead_hu
+from . import lead_lv
 from . import pay
 from . import preview as P
 from . import previewcap
 from . import store
 
 TOP = "leads"
-LANGS = ("lt", "fr")         # the pages that ask (src/try/lead.ts MAIL_LANGS, the same list; a test holds the two equal)
+LANGS = ("lt", "fr", "et", "lv", "hu")         # the pages that ask (src/try/lead.ts MAIL_LANGS, the same list; a test holds the two equal)
 KEEP_DAYS = 30               # the privacy policy's promise
 PAID_DAYS = 60               # how long an address that paid is remembered (longer than any lead lives)
 EMAIL_MAX = 254
@@ -488,7 +492,7 @@ def _picture_1(rec, compose=False):
 
 # ----------------------------------------------------------------------------- the letters
 BTN = "Atverti mano paveikslą"
-WORDS = {"fr": lead_fr.WORDS, "lt": {
+WORDS = {"fr": lead_fr.WORDS, "et": lead_et.WORDS, "lv": lead_lv.WORDS, "hu": lead_hu.WORDS, "lt": {
     "hello": "Sveiki,",
     "bye": "Šiltai,\nSnapEyes",
     "why": "Šį laišką gavote, nes snapeyes.com nurodėte savo el. pašto adresą.",

@@ -75,7 +75,7 @@ export function onLeads(f: () => void): () => void {
 }
 
 /** The pages that ask (api/_lib/lead.py LANGS, the same list; ./mailCopy.ts has their words). */
-export const MAIL_LANGS: readonly string[] = ['lt', 'fr'];
+export const MAIL_LANGS: readonly string[] = ['lt', 'fr', 'et', 'lv', 'hu'];
 
 /** Is the e-mail asked for on this page at all: a page of MAIL_LANGS, not the US market, and the server takes it. */
 export const asksHere = (lang: string, market: string): boolean => on && MAIL_LANGS.includes(lang) && market !== 'us';

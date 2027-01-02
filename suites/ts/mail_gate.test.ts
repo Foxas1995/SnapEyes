@@ -1,4 +1,4 @@
-// The e-mail before the result on the Lithuanian and the French /try (the owner's decisions of 2026-12-02 and 2026-12-31; src/try/lead.ts, src/try/MailGate.tsx, src/try/mailCopy.ts; the server:
+// The e-mail before the result on the /try of five languages (the owner's decisions of 2026-12-02, 2026-12-31 and 2027-01-02; src/try/lead.ts, src/try/MailGate.tsx, src/try/mailCopy.ts; the server:
 // api/_lib/lead.py, suite v3lead). What this holds: the address rule is the server's; it is asked for on those two pages alone, never on the US market and only
 // when /api/health says leads true; what a server or network failure does (the visitor goes on); what is sent and what never is; the card's markup; the way back
 // by a letter's link (the address, the eyes, the draft an order uploads); the wiring of /try. Pure page code; returns its results.
@@ -56,11 +56,11 @@ export async function run(): Promise<Row[]> {
     noteLeads('true');
     check('... and only a literal true is a yes', !asksHere('lt', 'lt'));
     noteLeads(true);
-    check('then on the Lithuanian and the French page alone, in every market but the US one', asksHere('lt', 'lt') && asksHere('lt', 'eu') && !asksHere('lt', 'us') && asksHere('fr', 'eu') && !asksHere('fr', 'us')
-      && LANGS.filter((l) => asksHere(l, 'eu')).join() === 'lt,fr');
-    check('... the server\'s list is the page\'s, and each has its words', /\nLANGS = \("lt", "fr"\)/.test(read('api/_lib/lead.py').replace(/\r/g, '')) && MAIL_LANGS.join() === 'lt,fr' && Object.keys(MAILS).join() === 'lt,fr'
-      && mailWords('fr') === MAILS.fr && mailWords('lt') === MAILS.lt);
-    check('... and the quiet line of a refused photo too', LANGS.filter((l) => html(h(LaterLine, { lang: l })) !== '').join() === 'lt,fr');
+    check('then on the Lithuanian, French, Estonian, Latvian and Hungarian page alone, in every market but the US one', asksHere('lt', 'lt') && asksHere('lt', 'eu') && !asksHere('lt', 'us') && asksHere('fr', 'eu') && !asksHere('fr', 'us') && asksHere('hu', 'hu')
+      && LANGS.filter((l) => asksHere(l, 'eu')).join() === 'lt,hu,et,lv,fr');
+    check('... the server\'s list is the page\'s, and each has its words', /\nLANGS = \("lt", "fr", "et", "lv", "hu"\)/.test(read('api/_lib/lead.py').replace(/\r/g, '')) && MAIL_LANGS.join() === 'lt,fr,et,lv,hu' && Object.keys(MAILS).join() === 'lt,fr,et,lv,hu'
+      && (['lt', 'fr', 'et', 'lv', 'hu'] as const).every((l) => mailWords(l) === MAILS[l]) && mailWords('de') === MAILS.lt);
+    check('... and the quiet line of a refused photo too', LANGS.filter((l) => html(h(LaterLine, { lang: l })) !== '').join() === 'lt,hu,et,lv,fr');
 
     // ---- the card
     setCopyLang('lt');
@@ -82,6 +82,15 @@ export async function run(): Promise<Row[]> {
     check('... the notes and the quiet line too', html(h(ReturnNote, { state: 'opening' })).includes(F.opening) && html(h(ReturnNote, { state: 'gone' })).includes(F.gone) && html(h(LaterLine, { lang: 'fr' })).includes(F.laterSend));
     const frGive = fake(() => reply({ ok: true, id: '261231-0123456789abcdef', t: 'a'.repeat(32) }));
     await giveMail('marie@example.fr', frGive.api);
+    for (const l of ['et', 'lv', 'hu'] as const) {
+      setCopyLang(l);
+      const W = MAILS[l], card = html(h(MailCard, { button: W.show, onGive: async () => true })), gate = html(h(GatedResult, { eye: eye('a'), enter: false, onGive: async () => true }));
+      const others = (Object.keys(MAILS) as (keyof typeof MAILS)[]).filter((o) => o !== l).flatMap((o) => Object.values(MAILS[o]));
+      check(`${l}: the same card and gate in the page's language, one short line, no checkbox, no word of another language`, card.includes(W.title) && card.includes(W.line) && card.includes(W.placeholder) && card.includes(W.show)
+        && (card.match(/<p /g) ?? []).length === 1 && !/checkbox/.test(card) && gate.includes(W.title) && gate.includes(W.show) && html(h(LaterLine, { lang: l })).includes(W.laterSend)
+        && html(h(ReturnNote, { state: 'gone' })).includes(W.gone) && !Object.values(W).some((w) => others.includes(w)), card);
+    }
+    setCopyLang('fr');
     check('... and what it sends says French', frGive.calls[0].body.lang === 'fr', JSON.stringify(frGive.calls));
     setCopyLang('lt');
     check('the two notes of a letter\'s link', html(h(ReturnNote, { state: 'opening' })).includes(MAIL.opening) && html(h(ReturnNote, { state: 'gone' })).includes(MAIL.gone));

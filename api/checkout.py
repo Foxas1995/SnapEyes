@@ -104,7 +104,7 @@ POST /api/checkout {addon: {order, key}, print: {product, country}, consent_prin
      Nothing of the order's own checkout is touched: no session of the artwork is closed or made, order.json is not written.
 GET /api/checkout?addon=<session id>&o=<order>&k=<key>: the order page's question after that payment, until the print is on record: {ok, state: paid (with print, the order
      page's print block) | extra | pending | processing | expired | unknown}. A paid session is recorded by this call when the webhook has not arrived yet.
-The e-mail before the result on the Lithuanian and French /try and its letters (2026-12-02 and 2026-12-31, the owner; api/_lib/lead.py, switch SNAPEYES_LEADS): POST /api/checkout
+The e-mail before the result on the /try of five languages (lead.LANGS) and its letters (2026-12-02, 2026-12-31 and 2027-01-02, the owner; api/_lib/lead.py, switch SNAPEYES_LEADS): POST /api/checkout
      {lead: {do: "start" | "eye" | "art" | "open", ...}, lang, market} stores the e-mail, the sealed eyes and opens a letter's link; GET or POST
      /api/checkout?unsub=<token> takes an address off the letters and answers a tiny page.
 Every other POST of the site may carry camp too (analyze, deglare, enhance, compose, this route's checkout): iris.run turns it, with the user agent and the country header, into the classes the usage
@@ -245,7 +245,7 @@ def checkout(body):
         return counter.hit(body)
     if "feedback" in body:       # the feedback box of /try: six chips and an optional text, no order, no Stripe, always answered 200 (api/_lib/feedback.py)
         return feedback.submit(body)
-    if "lead" in body:           # the e-mail before the result on the Lithuanian and French /try (api/_lib/lead.py): no order, no Stripe
+    if "lead" in body:           # the e-mail before the result on the /try of five languages (api/_lib/lead.py LANGS): no order, no Stripe
         return lead.submit(body)
     if "gift" in body:           # a gift voucher's payment page (api/_lib/voucher.py): no order
         return voucher.buy(body)

@@ -225,7 +225,7 @@ check("the kill switch (off, 0, false, no), no mail key, no CRON_SECRET: off, th
 c_or = call({"do": "start", "kind": "result", "email": "a@example.com"}, Origin="https://evil.example")
 c_ct = requests.post(BASE + "/api/checkout", data="lead=1", headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=60).status_code
 check("a foreign Origin is 403 and a form post 415, as on every route", c_or[0] == 403 and c_ct == 415, (c_or, c_ct))
-others = [start("kitas@example.com", lang=x) for x in ("en", "de", "hu", "hr", "fi", "et", "lv")] + [start("kitas@example.com", market="us"),
+others = [start("kitas@example.com", lang=x) for x in ("en", "de", "hr", "fi")] + [start("kitas@example.com", market="us"),
           start("kitas@example.com", **{"X-Vercel-Ip-Country": "US"}), start("kitas@example.com", **{"User-Agent": "curl/8.0 something long enough"})]
 check("every other language, the US market, a visitor in the US and a robot: answered, nothing stored, nothing sent",
       all(c == 200 and j.get("on") is False for c, j in others) and files() == [] and not H.Fake.emails, others)
@@ -611,6 +611,39 @@ check("the unsubscribe page is French and marks the address; an unknown language
       and '/?lang=fr"' in pg.text and LD.is_off(eh_m) and bad_pg.status_code == 400 and W["unsub_bad"] in bad_pg.text and odd.status_code == 400 and "script" not in odd.text and '<html lang="lt">' in odd.text,
       (pg.status_code, bad_pg.status_code, odd.status_code))
 check("a lead of before the French page (no language or an unknown one) stays Lithuanian", LD.lang_of({}) == "lt" and LD.lang_of({"lang": "de"}) == "lt" and LD.lang_of({"lang": "lt"}) == "lt")
+
+# ============================================================================================ 9
+section("9. the Estonian, Latvian and Hungarian pages (2027-01-02)")
+SAMPLE = {"et": ("EE", "eu", "mari@example.ee"), "lv": ("LV", "eu", "anna@example.lv"), "hu": ("HU", "hu", "eszter@example.hu")}
+LETTERS_OF = {"et": "õäöüÕÄÖÜ", "lv": "āčēģīķļņšūžĀČĒĢĪĶĻŅŠŪŽ", "hu": "áéíóöőúüűÁÉÍÓÖŐÚÜŰ"}
+for lg, (cc, mk, who) in SAMPLE.items():
+    WX = LD.WORDS[lg]
+    saidx = [x for x in flat(WX) if x != "PIC"]
+    elsewhere = {x for o in LD.LANGS if o != lg for x in flat(LD.WORDS[o]) if x != "PIC"}
+    check(f"{lg}: the words are key for key the Lithuanian ones, each letter with the same parts, shared with no other language and written in its own letters", WX.keys() == LT.keys() and WX["texts"].keys() == LT["texts"].keys()
+          and all([x == "PIC" for x in WX["texts"][k][1]] == [x == "PIC" for x in LT["texts"][k][1]] for k in WX["texts"]) and not set(saidx) & elsewhere
+          and not any(ch.isalpha() and ord(ch) > 127 and ch not in LETTERS_OF[lg] for x in saidx for ch in x) and WX["bye"].endswith("\nSnapEyes"), sorted(set(saidx) & elsewhere))
+    H.Fake.emails.clear()
+    LD._CLIENTS.clear()
+    new_ip()
+    HD = {"lang": lg, "market": mk, "X-Vercel-Ip-Country": cc}
+    c0, j0 = start("vale", **HD)
+    c, j = start(who, f"lzvisit-{lg}000001", **HD)
+    lid_x, tok_x = j.get("id"), j.get("t")
+    call({"do": "eye", "id": lid_x, "t": tok_x, "eye": 1, "sealed": SEALED, "crop": CROP, "pad": 1.12}, **HD)
+    c3, j3 = call({"do": "art", "id": lid_x, "t": tok_x, "eyes": 1, "style": style, "layout": "single"}, **HD)
+    mx = (letters(who) or [({},)])[-1][0]
+    rx = rec_of(lid_x) or {}
+    offx = LD.unsub_url(LD.mail_hash(who), lg)
+    cleanx = lambda m: not any(x.split("\n")[0] in m["text"] for x in elsewhere)
+    check(f"{lg}: a wrong address is refused and letter 1 comes whole in the page's language, its links open that page", c0 == 400 and j0.get("error") == WX["bad_email"] and rx.get("lang") == lg and j3.get("sent") is True
+          and mx.get("subject") == WX["texts"]["1"][0] and all(x in mx["text"] for x in (WX["hello"], WX["bye"], WX["why"], WX["stop"])) and f"/try?lang={lg}&r={lid_x}." in mx["text"]
+          and f'<html lang="{lg}">' in mx["html"] and mx["attachments"][0]["filename"] == WX["file"] and offx.endswith(f"&lang={lg}") and mx["headers"]["List-Unsubscribe"] == f"<{offx}>" and cleanx(mx), (c0, j0, c, j, j3, mx.get("text")))
+    c, j = start("vela" + who, kind="later", **HD)
+    ml = (letters("vela" + who) or [({},)])[-1][0]
+    pgx = requests.get(offx.replace("https://snapeyes.com", BASE), timeout=60)
+    check(f"{lg}: the later letter and the unsubscribe page are in the page's language too", j.get("sent") is True and ml.get("subject") == WX["texts"]["later"][0] and f"/try?lang={lg}&utm_source=email" in ml["text"] and cleanx(ml)
+          and pgx.status_code == 200 and WX["unsub_ok"] in pgx.text and f'<html lang="{lg}">' in pgx.text and LD.is_off(LD.mail_hash(who)), (c, j, pgx.status_code))
 
 print(f"\n{sum(RESULTS)} of {len(RESULTS)} passed")
 sys.exit(0 if all(RESULTS) else 1)

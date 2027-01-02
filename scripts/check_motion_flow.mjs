@@ -770,7 +770,9 @@ async function checkGuide() {
 // pages by +13 B CSS (14,803 to 14,816 B), measured on a3d2e26 against the tree with it (/order +587 B JS, left in the budget). A product, not motion.
 // The pass of the owner's own devices (2027-01-02, src/shared/own.ts) moved the base of /try by +489 B JS (227,185 to 227,674 B), measured on a3d2e26 against the tree with it
 // (/order +389 B JS, left in the budget; the CSS did not move). Not motion.
-const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852 + 9372 + 365 + 584 + 628 + 11102 + 489, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 + 13 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707 + 5510, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 + 13 } };
+// The e-mail before the result on the Estonian, Latvian and Hungarian pages too (2027-01-02: fifteen words and lines in each, src/try/mailCopy.ts, in the page's own chunk) moved the
+// base of /try by +789 B JS (238,767 to 239,556 B), measured on d39cf2b against the tree with it (the CSS and /order did not move). Words, not motion.
+const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852 + 9372 + 365 + 584 + 628 + 11102 + 489 + 789, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 + 13 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707 + 5510, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 + 13 } };
 function firstLoad(page) {
   const html = readFileSync(join(dist, page), 'utf8');
   const seen = new Map();

@@ -420,7 +420,7 @@ export const TryApp: React.FC = () => {
         if (!alive) return;
         noteCounter(h.counter);        // the anonymous counter (src/shared/counter.ts) sends its beacons only when the server says it counts
         noteFeedback(h.feedback);      // the feedback box (src/shared/feedback.ts) is shown only when the server says it keeps the answers
-        noteLeads(h.leads);            // the e-mail before the result, the Lithuanian and the French page (src/try/lead.ts): asked for only when the server takes it
+        noteLeads(h.leads);            // the e-mail before the result, the pages of MAIL_LANGS (src/try/lead.ts): asked for only when the server takes it
         setStorageOn(!!h.blob_store);
         // live payments only with the delivery email: it carries the confirmation of the withdrawal waiver that the
         // law asks for (src/shared/legal.ts), so a live key without Resend sells nothing yet. Test mode may try it.
@@ -944,7 +944,7 @@ export const TryApp: React.FC = () => {
   const { catalog, art, style } = previews;
   const selectedTile = previews.selected;
 
-  // the e-mail before the result and the way back by a letter's link (the Lithuanian and the French page, the owner's decisions of 2026-12-02 and 2026-12-31: ./MailGate.tsx)
+  // the e-mail before the result and the way back by a letter's link (the pages of MAIL_LANGS, the owner's decisions of 2026-12-02, 2026-12-31 and 2027-01-02: ./MailGate.tsx)
   const onOpened = async (o: Opened) => {
     const list: Eye[] = [];
     for (const e of o.eyes.slice(0, MAX_EYES)) list.push(eyeOf(e, newEyeId(), await thumbOf(e.image), T.lang));

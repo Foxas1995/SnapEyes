@@ -10,7 +10,7 @@ import type { Art, Eye } from './multi';
 import { LETTER, Sender, type Lead, type Opened, askLater, asksHere, emailOf, giveMail, keepLead, leadsOn, onLeads, openLink, readLead } from './lead';
 import { mailWords } from './mailCopy';
 
-// The e-mail before the result on the Lithuanian and the French /try (the owner's decisions of 2026-12-02 and 2026-12-31): the card on the waiting screen, the result screen while it is not
+// The e-mail before the result on the /try of five languages (./lead.ts MAIL_LANGS; the owner's decisions of 2026-12-02, 2026-12-31 and 2027-01-02): the card on the waiting screen, the result screen while it is not
 // given, the quiet line on a refused photo, and the hook TryApp holds it all with. The logic and what is kept: ./lead.ts; the words: ./mailCopy.ts; the server
 // and the letters: api/_lib/lead.py. Every other language and the US market: none of this renders.
 // mailWords(T.lang) is read at render time, as every word of /try (./copy.ts).

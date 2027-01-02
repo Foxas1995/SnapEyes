@@ -22,7 +22,7 @@ it twice): a missed day is caught up by the next run, and a second run finds not
      was lost), for at most prints.DAILY_SECONDS of the run
   1b. the kept copies of the free preview (kept/<UTC day>/, api/_lib/keep.py purge): every day folder older than keep.KEEP_DAYS (30) days
      goes with everything in it (the owner's decision of 2026-11-26; the privacy policy promises 30 days)
-  1c. the leads of the Lithuanian and French /try (leads/, api/_lib/lead.py daily): everything of a lead goes once 30 days have passed; then the reminders that are due
+  1c. the leads of the /try of five languages (leads/, api/_lib/lead.py daily): everything of a lead goes once 30 days have passed; then the reminders that are due
      are handed to the mail service for 09:00 UTC of the day (the owner's decision of 2026-12-02), for at most lead.DAILY_SECONDS of the run
   2. UNPAID orders older than 26 h are deleted with their images and their admin log (ops/orderlog/<order>/, which
      belongs to the order record: pay.drop_orderlog) (policy: within 30 days). Only after Stripe was
