@@ -128,11 +128,11 @@ check("both files are ASCII and hold no en or em dash", all(ord(ch) < 128 for ch
 # laboratory like every v3 style that has an engine: 33 ids, 19 in the laboratory (it said 28 and 14); the same day the ensemble family (suites/baseline.md section 45:
 # Clean Duo, Family Orbit and Light Circle new ids, Radiance Duo and Radiance Family planned until then): 36 ids, 24 in the laboratory, 6 planned; and its four cosmos
 # looks (Nebula Duo, Nebula Family, Supernova Duo, Supernova Family): 40 ids, 28 in the laboratory; 2026-10-27 Iris Echo (solo.echo, the light family): 41 ids, 29;
-# 2026-10-30 Spiral Galaxy (solo.galaxy, the light family): 42 ids, 30; 2026-11-02 Galaxy Duo, Galaxy Family, Powder Family (the ensemble family): 45 ids, 33
-check("45 ids: the 6 legacy ones live, 33 in the laboratory, 6 planned; nothing of v3 is above the laboratory",
+# 2026-10-30 Spiral Galaxy (solo.galaxy, the light family): 42 ids, 30; 2026-11-02 Galaxy Duo, Galaxy Family, Powder Family (the ensemble family): 45 ids, 33; 2027-01-02 Clean Duo retired (a retirement is final in every world): 32
+check("45 ids: the 6 legacy ones live, 32 in the laboratory, 6 planned, Clean Duo retired; nothing of v3 is above the laboratory",
       len(R.STYLES) == 45 and [i for i, d in R.STYLES.items() if d["legacy"] == 1] == LEGACY
       and all(R.STYLES[i]["stage"] == "live" for i in LEGACY)
-      and sum(1 for d in R.STYLES.values() if d["stage"] == "lab") == 33 and sum(1 for d in R.STYLES.values() if d["stage"] == "planned") == 6,
+      and sum(1 for d in R.STYLES.values() if d["stage"] == "lab") == 32 and [i for i, d in R.STYLES.items() if d["stage"] == "retired"] == ["duo.clean_duo"] and sum(1 for d in R.STYLES.values() if d["stage"] == "planned") == 6,
       {d["stage"] for d in R.STYLES.values()})
 check("the two literals have the same ids; a planned style has no engine, every other one has",
       set(R.STYLES) == set(X.ENGINE) and all((R.STYLES[i]["stage"] == "planned") == (not X.ENGINE[i]["engine"]) for i in R.STYLES))
@@ -284,7 +284,7 @@ with patched(public=scenario, built=("singles", "universe", "collision")):
           and not any(e["id"] in ("duo.universe", "duo.reflection", "grp.collision", "pet.solo") for e in C.public_catalogue()))
 POLICY_TABLE = {         # the gate policy of every id of the registry after the change of 2026-10-14 (the owner's decision: Clean Iris and Celestial Gold, advisory before, are the only two that moved)
     "solo.clean": "hard", "solo.powder": "advisory", "solo.universe": "hard", "solo.splash": "advisory", "solo.elements": "advisory", "solo.radiance": "advisory", "solo.gold": "hard",
-    "duo.collision_infinity": "hard", "duo.clean": "hard", "duo.kiss_collision": "hard", "duo.universe": "hard", "duo.reflection": "hard", "duo.radiance": "hard", "duo.gold": "advisory",
+    "duo.collision_infinity": "hard", "duo.clean": "advisory", "duo.kiss_collision": "hard", "duo.universe": "hard", "duo.reflection": "hard", "duo.radiance": "advisory", "duo.gold": "advisory",      # Clean Infinity and Radiance Duo: 2027-01-02, a pair is never left without a style
     "grp.collision": "hard", "grp.chain": "hard", "grp.universe": "hard", "grp.reflection": "hard", "grp.radiance": "hard", "grp.clean": "hard", "pet.solo": "hard", "pet.clean": "hard",
     # 2026-10-20: the five styles of the light family, advisory as Radiance is (light round the limb, nothing over the iris)
     "solo.supernova": "advisory", "solo.nebula": "advisory", "solo.sparks": "advisory", "solo.halo": "advisory", "solo.aurora": "advisory",
@@ -1082,9 +1082,9 @@ gate = last_json(so)
 check("the release gate script ran on the real tree", gate is not None, (rc, se[-500:], so[-300:]))
 if gate:
     real = gate["real"]
-    check("release gate: on the real tree every one of the 30 tiles (14, the five of the ensemble family since 2026-10-20, the nine of 2026-10-27, less the five and six eye Family Colours tiles the owner took off that day, Spiral Galaxy's of 2026-10-30 and the three of 2026-11-02) is in exactly one of live, preview, lab and planned by the registry's "
+    check("release gate: on the real tree every one of the 29 tiles (30 until Clean Duo left on 2027-01-02: 14, the five of the ensemble family since 2026-10-20, the nine of 2026-10-27, less the five and six eye Family Colours tiles the owner took off that day, Spiral Galaxy's of 2026-10-30 and the three of 2026-11-02) is in exactly one of live, preview, lab and planned by the registry's "
           "ceiling for its style and eyes, and none is blocked",
-          real["total"] == 30 and len(gate["ids"]) == 30 and real["blocked"] == []
+          real["total"] == 29 and len(gate["ids"]) == 29 and real["blocked"] == []
           and sorted(real["live"] + real["preview"] + real["lab"] + real["planned"]) == sorted(gate["ids"])
           and all(gate["expect"][i] == b for b in ("live", "preview", "lab", "planned") for i in real[b]), real)
     check("release gate: the ceiling is read per count of eyes (the Trio and the larger families are one style, grp.collision): changing the ceiling of four eyes alone to planned moves only the four-eye tile to the planned list, and blocks nothing (the five and six eye tiles left on 2026-10-27)",
@@ -1097,9 +1097,9 @@ if gate:
           and len(gate["eyes"]) == 1 and gate["eyes"][0].startswith('fam_4: "grp.collision" takes 3 to 8 eyes, the tile shows 9'), gate)
     check("release gate: hostile ids (a tile called __proto__ or constructor, a row naming the style constructor) block cleanly and never read the prototype",
           len(gate["protoTile"]) == 2 and all("has no row" in b for b in gate["protoTile"]) and gate["protoStyle"] == ['duo_kiss: the registry has no style "constructor"'], gate)
-    check("release gate: no gallery means no tiles (the check turns that into a problem), the summary names the groups (30 tiles with a live ceiling since the three of 2026-11-02), and only a production deploy or LANDING_GATE=strict is strict",
+    check("release gate: no gallery means no tiles (the check turns that into a problem), the summary names the groups (29 tiles with a live ceiling since 2027-01-02), and only a production deploy or LANDING_GATE=strict is strict",
           gate["empty"]["total"] == 0 and gate["strict"] == [False, True, False, True, False, False]
-          and "30 with a live ceiling" in gate["summary"] and "0 at preview" in gate["summary"] and "0 in the laboratory" in gate["summary"] and "0 only planned" in gate["summary"] and "0 of something that does not exist" in gate["summary"], (gate["strict"], gate["summary"]))
+          and "29 with a live ceiling" in gate["summary"] and "0 at preview" in gate["summary"] and "0 in the laboratory" in gate["summary"] and "0 only planned" in gate["summary"] and "0 of something that does not exist" in gate["summary"], (gate["strict"], gate["summary"]))
     check("I2: the gate renders the page in nine states of the catalogue (closed, ordering open with nothing ticked, closed with every live ceiling ticked, one style ticked, every live ceiling ticked, every style live beyond the ceilings, every live ceiling ticked with prints sold, closed with the print switch on, the server not reachable), in four languages, with no render error and every tile picture present",
           gate["inputs"] == ["closed", "ordering open, nothing ticked", "closed, every live ceiling ticked", "one style ticked", "every live ceiling ticked", "every style live, beyond the ceilings", "every live ceiling ticked, prints sold", "closed, the print switch on", "server not reachable"]
           and gate["renderedErrors"] == [] and gate["renderedPictures"] == [], (gate["inputs"], gate["renderedErrors"], gate["renderedPictures"]))
@@ -1237,7 +1237,7 @@ _slug = {i: d["slug"] for i, d in R.STYLES.items()}
 _no_engine_picture = sorted(t for t, sid, _n in _rows if not os.path.isfile(os.path.join(REPO, "public", "assets", "atelier", f"style-{_slug.get(sid, 'none')}-800.webp")))
 check("I2: every one of the 30 landing tiles (14, the five of the ensemble family since 2026-10-20, the nine of 2026-10-27, less the five and six eye Family Colours tiles, Spiral Galaxy's of 2026-10-30 and the three of 2026-11-02) has a picture of this repository's engine to be compared with (the picker's tile of its style): "
       "no tile stands for a look the engine does not make (the two held Universe tiles are gone)",
-      len(_rows) == 30 and _no_engine_picture == [], (len(_rows), _no_engine_picture))
+      len(_rows) == 29 and _no_engine_picture == [], (len(_rows), _no_engine_picture))
 check("I2: Iris Echo (Celestial Gold's place since 2026-10-27) is the same design in the landing's tile and in the picker's tile: the two are within 8 levels of 255 on the shared eye, and the Clean Iris tile is the same picture (under 2 levels)",
       _s is not None and _s["echo_own"]["own"] < 8.0 and _s["clean_own"]["own"] < 2.0, _s and {k: round(_s[k]["own"], 2) for k in ("echo_own", "clean_own")})
 

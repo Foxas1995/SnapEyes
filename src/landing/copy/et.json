@@ -337,9 +337,6 @@
       "duo_clean": {
         "d": "Sama paar, ilma pulbrita."
       },
-      "duo_thread": {
-        "d": "Kaks tervet iirist, mida ühendab üks peen kuldne niit."
-      },
       "duo_radiance": {
         "d": "Kaks iirist saadavad oma värvides kiiri, mis nende vahel kohtuvad."
       },
@@ -406,7 +403,7 @@
     "wallOnAria": "Näita stiili {name} seinal",
     "wallOffAria": "Näita stiili {name} otsevaates",
     "wallFile": "Hind kehtib digitaalse faili kohta. Trükkimine ei kuulu sinu tellimuse juurde.",
-    "wallFilePrints": "Hind kehtib digitaalse faili kohta. Trükitud pildi saad tellida, kui fail on käes.",
+    "wallFilePrints": "Hind kehtib digitaalse faili kohta. Saad sellele lisaks tellida trükitud pildi.",
     "comboTitle": "Kaks kuni {max} silma ühel kunstiteosel",
     "comboBody": "Sinu ja sinu kallite inimeste silmad. Iga järgmine silm lisab hinnale {price}.",
     "soonTag": "Peagi",
@@ -479,7 +476,7 @@
       "Isiklikuks kasutamiseks"
     ],
     "notIncludes": "Trükkimine ei kuulu sinu tellimuse juurde.",
-    "notIncludesPrints": "Trükkimine ei kuulu sinu tellimuse juurde. Kui sinu kunstiteos on valmis, saad oma tellimuse lehelt tellida meilt selle trükitud pildi.",
+    "notIncludesPrints": "Trükkimine ei sisaldu selles hinnas. Trükitud pildi saad tellida koos kunstiteosega või hiljem oma tellimuse lehelt.",
     "payOpen": "Turvaline kaardimakse Stripe’i kaudu.",
     "gift": "Kingid selle kellelegi? Osta kinkekaart: kingisaaja pildistab oma silma hiljem ise.",
     "termsLink": "Müügitingimused",
@@ -552,7 +549,7 @@
         "id": "print",
         "q": "Kas te trükite või saadate seda?",
         "a": "Ei. Trükkimine ei kuulu sinu tellimuse juurde: trükikoda võtab selle eest eraldi tasu ning hind sõltub trükikojast, suurusest ja materjalist. Kui me kunagi trükkimise lisame, ütleme seda sellel lehel.",
-        "aPrints": "Koos tellimusega mitte: sinu tellimus on digitaalne fail. Saad selle ise ükskõik kus välja trükkida; trükikoda võtab selle eest eraldi tasu. Kui sinu kunstiteos on valmis, saad oma tellimuse lehelt tellida trükitud pildi ka meilt: akrüülklaasi taha, läikivale metallile, lõuendile, plakatina või akrüülplokina, valmistatuna sinu tellimuse järgi ja saadetuna sulle."
+        "aPrints": "Jah, kui soovid. Tellides valid ainult digitaalse faili või faili koos trükitud pildiga lõuendil või läikival metallil, valmistatuna sinu tellimuse järgi ja saadetuna sulle. Hiljem saad oma tellimuse lehelt tellida selle ka akrüülklaasi taga, plakatina või akrüülplokina. Faili ennast saad trükkida ükskõik kus; trükikoda võtab selle eest eraldi tasu."
       },
       {
         "id": "printit",

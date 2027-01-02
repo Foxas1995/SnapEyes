@@ -305,7 +305,7 @@ export const et: TryCopy = {
     badgeFallback: 'Ainult tõetruu suurendus',
     artwork: 'Sinu kunstiteos',
     composing: 'Paneme kokku…',
-    wallLine: 'Trükitud pildi saad tellida, kui fail on käes.',
+    wallLine: 'Saad tellida ka lõuendil või metallil.',
     composeFailed: 'Meil ei õnnestunud seda eelvaadet kokku panna.',
     previewReduced: 'Eelvaade on vähendatud ja vesimärgiga.',
     previewFile: (square: boolean): string => (square

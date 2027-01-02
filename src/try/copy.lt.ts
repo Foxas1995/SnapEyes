@@ -285,7 +285,7 @@ export const lt: TryCopy = {
     badgeFallback: 'Tik tikslus padidinimas',
     artwork: 'Jūsų kūrinys',
     composing: 'Kuriama…',
-    wallLine: 'Spaudinį galėsite užsisakyti, kai gausite failą.',
+    wallLine: 'Galite užsisakyti ir ant drobės arba metalo.',
     composeFailed: 'Nepavyko sukurti šios peržiūros.',
     previewReduced: 'Peržiūra sumažinta ir su vandens ženklu.',
     previewFile: (square: boolean): string => (square

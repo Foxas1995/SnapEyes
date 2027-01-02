@@ -14,7 +14,9 @@ import { stillMotion } from '../motion/flow';
 import { INAPP_BOTTOM, inApp } from './livecam/logic';
 import { NO_SAVE } from './noSave';
 import type { Lang } from '../shared/lang';
-import type { ServerPrints } from '../shared/prints';
+import type { OfferedPrint, ServerPrints } from '../shared/prints';
+import { FILE_ONLY, PrintRows, type RowChoice, rowCountry, rowPart } from './PrintRows';
+import { PRINT_ROWS } from './printCopy';
 import { GiftField, giftMarket, type GiftApplied } from './GiftField';
 import { voucherPays } from '../shared/gift';
 
@@ -71,8 +73,15 @@ interface Props {
   onGift?: (g: GiftApplied | null) => void;
   /** the order this tab made already, if any: the voucher's check leaves out that order's own reservation (a value voucher, api/_lib/voucher.py) */
   giftOrder?: string | null;
-  /** the preview on screen: the small picture of the bar (PayBar) */
+  /** the preview on screen: the small picture of the bar (PayBar) and the picture of a print */
   thumb?: string;
+  /** the prints that suit this artwork and can be ordered with it (./PrintRows.tsx cardPrints: none in a market without prints, or while the owner's switch is off),
+   *  the visitor's choice and the print box (never ticked in advance) */
+  prints?: readonly OfferedPrint[];
+  printChoice?: RowChoice;
+  onPrintChoice?: (c: RowChoice) => void;
+  printConsent?: boolean;
+  onPrintConsent?: (v: boolean) => void;
 }
 
 // what a card is told when its caller says nothing of the picker (the card of before the picker existed, and the checks that render it alone): the
@@ -149,11 +158,14 @@ export const BuyCard: React.FC<Props> = (props) => {
   const label = T.price.eyes(n, p.styleName);
   // the title row alone (the owner, 2026-11-26: "too many lines around the price"): no eyebrow over it and no paragraph of the other prices under it (the
   // style tiles show each price); the card's name stays for a screen reader (aria-label)
+  // with prints to choose from, each row under the title carries its own price (./PrintRows.tsx), and the title row none
+  const choice = p.printChoice ?? FILE_ONLY;
+  const prints = open && samples === 0 ? (p.prints ?? []).filter((x) => rowCountry(choice, p.ordering?.country, market, x.ship)) : [];
   const head = (
     <>
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm font-semibold text-zinc-100">{label}</span>
-        <span data-testid="price" data-price className="font-luxury text-2xl font-bold text-gold-light whitespace-nowrap">{fmt(cents)}</span>
+        {!prints.length && <span data-testid="price" data-price className="font-luxury text-2xl font-bold text-gold-light whitespace-nowrap">{fmt(cents)}</span>}
       </div>
       {samples > 0 && <p className="text-[11px] text-amber-200/90 mt-2">{T.price.sampleNotCounted(samples)}</p>}
     </>
@@ -185,16 +197,16 @@ export const BuyCard: React.FC<Props> = (props) => {
   const legal = checkoutLegal(lang, market);
   const texts = ownConsent(legalEdition(market)) ? p.ordering?.consent?.markets?.[market] : p.ordering?.consent;
   const waiverText = texts?.[lang] || legal.withdrawalConsent;
-  // no print here: since 2026-11-21 a print is offered after the purchase, on the order page of the delivered artwork (src/order/PrintOffer.tsx), so
-  // that the first checkout shows the artwork's price alone (the owner: a big price at the first checkout scares)
-  const total = cents;
+  // a print chosen with the artwork: its price and its shipping are in the total, and it needs its own box
+  const part = rowPart(choice, prints, p.ordering?.country, market);
+  const total = cents + (part ? part.price + part.ship : 0);
   // a gift voucher pays for the total up to its value (a value voucher keeps the rest for the next order: the owner's decision of 2026-11-25)
   const giftHere = !!p.onGift && giftMarket(market);
   const gift = giftHere ? p.gift ?? null : null;
   const toPay = gift ? total - voucherPays(total, gift.value) : total;
   // the consent box only where the market's checkout still asks it (the US market; the owner's decision of 2026-11-25: no box anywhere else)
   const box = consentBox(market);
-  const blockedBy = p.stale.length ? 'stale' : p.preview !== 'ready' ? p.preview : p.wordsBlocked ? 'words' : box && !p.waiver ? 'waiver' : null;
+  const blockedBy = p.stale.length ? 'stale' : p.preview !== 'ready' ? p.preview : p.wordsBlocked ? 'words' : box && !p.waiver ? 'waiver' : part && !p.printConsent ? 'print' : null;
   const disabled = p.busy || blockedBy !== null;
   return (
     <section aria-label={T.price.title} data-testid="buy-card" className={CARD}>
@@ -219,6 +231,10 @@ export const BuyCard: React.FC<Props> = (props) => {
         <p data-testid="buy-advisory" className="mt-3 text-xs text-amber-100 bg-amber-950/30 border border-amber-500/40 rounded-xl p-3">{T.picker.advisory(p.advisory, p.eyes.length)}</p>
       )}
 
+      {prints.length > 0 && (
+        <PrintRows lang={lang} prints={prints} choice={choice} onChoice={(c) => p.onPrintChoice?.(c)} visitor={p.ordering?.country} market={market} file={cents}
+          consent={!!p.printConsent} onConsent={(v) => p.onPrintConsent?.(v)} consentText={p.ordering?.consent?.print?.[lang] || legal.printConsent} artSrc={p.thumb} fmt={fmt} busy={p.busy} />
+      )}
       {box && (
         <label className="mt-4 flex items-start gap-3 text-xs leading-relaxed text-zinc-200 bg-white/5 border border-white/10 rounded-xl p-3 cursor-pointer">
           <input data-testid="waiver" type="checkbox" checked={p.waiver} disabled={p.busy} onChange={(e) => p.onWaiver(e.target.checked)}
@@ -234,6 +250,7 @@ export const BuyCard: React.FC<Props> = (props) => {
         <span>{p.busy && p.step ? p.step : T.buy.button(fmt(toPay))}</span>
       </button>
       {!p.busy && blockedBy === 'waiver' && <p data-testid="buy-hint" className="text-[11px] text-zinc-400 mt-2">{legal.withdrawalConsentMissing}</p>}
+      {!p.busy && blockedBy === 'print' && <p data-testid="buy-hint" className="text-xs text-zinc-300 mt-2">{PRINT_ROWS[lang].missing}</p>}
       {!p.busy && blockedBy === 'composing' && <p data-testid="buy-hint" className="text-[11px] text-zinc-400 mt-2">{T.buy.waitPreview}</p>}
       {!p.busy && blockedBy === 'failed' && <p data-testid="buy-hint" className="text-[11px] text-zinc-400 mt-2">{T.buy.previewFailed}</p>}
       {!p.busy && blockedBy === 'words' && <p data-testid="buy-hint" className="text-[11px] text-zinc-400 mt-2">{T.buy.namesBlocked}</p>}

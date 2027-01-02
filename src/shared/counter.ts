@@ -35,7 +35,7 @@ export function campaign(): string {
 export const withCamp = <T extends object>(body: T): T => ({ ...body, camp: campaign() });
 
 /** One step reached: hit is the step, lang and market are the page's, extra is what the step adds. */
-export type Hit = 'try' | 'photo' | 'result' | 'soon' | 'buy' | 'order' | 'soft_offer' | 'soft_go' | 'gift' | 'mail' | 'later' | 'back' | 'cam' | 'cam_on' | 'cam_no' | 'seen' | 'gift_go';
+export type Hit = 'try' | 'photo' | 'result' | 'soon' | 'buy' | 'order' | 'soft_offer' | 'soft_go' | 'gift' | 'mail' | 'later' | 'back' | 'cam' | 'cam_on' | 'cam_no' | 'seen' | 'gift_go' | 'print_pick';
 export function count(hit: Hit, lang: string, market: string, extra?: object): void {
   const body = JSON.stringify(withCamp({ hit, lang, market, ...extra }));
   void asked.then((on) => on && navigator.sendBeacon('/api/checkout', new Blob([body], { type: 'application/json' })));

@@ -29,6 +29,8 @@ import { StudyCard } from './StudyCard';
 import { RetakeGuide, ZOOM_WORDS } from './RetakeGuide';
 import { type SoftPick, isBlur, keepSoft, offerSoft, softAnalysis } from './soft';
 import { BuyCard, VoucherRow, type Ordering } from './BuyCard';
+import { FILE_ONLY, type RowChoice, cardPrints, rowCountry, rowPart } from './PrintRows';
+import { offeredPrints, wideArt } from '../shared/prints';
 import type { GiftApplied } from './GiftField';
 import {
   type CheckoutError, type CheckoutOutcome, type CheckoutStep, type OrderRef, type Snapshot, TICKET_MARGIN_MS, TICKET_MS,
@@ -297,6 +299,9 @@ export const TryApp: React.FC = () => {
   const [orderRef, setOrderRefState] = useState<OrderRef | null>(() => loadOrderRef());
   const orderRefRef = useRef<OrderRef | null>(orderRef);
   const [waiver, setWaiver] = useState(false);
+  // what the visitor receives: the file, or a print with it (./PrintRows.tsx); the print's box is never ticked in advance
+  const [printChoice, setPrintChoice] = useState<RowChoice>(FILE_ONLY);
+  const [printConsent, setPrintConsent] = useState(false);
   // a gift voucher the customer entered (./GiftField.tsx): its code goes with the checkout, the server checks it again
   const [gift, setGift] = useState<GiftApplied | null>(null);
   const [priceNote, setPriceNote] = useState<string | null>(null);   // the price changed while the customer looked (409 price_changed)
@@ -558,7 +563,7 @@ export const TryApp: React.FC = () => {
     setNameById({}); setDate(''); setFamily(''); setOpts(NO_OPTS); retakesRef.current = 0;
     setReplacing(null); setUndo(null);
     // a new artwork is a new decision: the waiver is asked again (the order itself is reused for its eyes), and so is the print
-    setWaiver(false); setBuy({ busy: false, step: null, error: null });
+    setWaiver(false); setPrintChoice(FILE_ONLY); setPrintConsent(false); setBuy({ busy: false, step: null, error: null });
     sizedRef.current.clear(); setStep('capture'); toTop();
   };
 
@@ -966,6 +971,14 @@ export const TryApp: React.FC = () => {
   const retakeState = catalog ? retakeView({ tiles: catalog.tiles, eyes: catalog.eyes, selected: selectedTile }) : null;
   const advisory = advisoryEyes(selectedTile, catalog?.eyes ?? []);
   const lookNow = lookOf(selectedTile, opts.look);
+  // the prints that can be ordered with this artwork (./PrintRows.tsx): by its shape, square or wide
+  const shape = art ?? previews.staleArt;
+  const prints = cardPrints(offeredPrints(ordering?.open ? ordering.prints : undefined, market), wideArt(shape?.w, shape?.h));
+  const onPrintChoice = (c: RowChoice) => {
+    if (c.kind) once('print_pick', T.lang, market, { eyes: eyes.length, ...(style ? { style } : {}) });      // the anonymous counter: a print was chosen on the card, once per page load
+    setPrintChoice(c);
+    setBuy((b) => (b.error === 'print_unavailable' || b.error === 'print_changed' ? { ...b, error: null } : b));
+  };
   // what the buy card does: the price and the button only for a style AND a look that can be bought (a Soon look under a live style is drawn, never sold)
   const buying = buyState({ n: eyes.length, tiles: catalog?.tiles ?? [], selected: selectedTile, look: lookNow });
   // the anonymous counter: the buy card showed that this cannot be bought yet (ordering is not open, or the style or the number of eyes opens soon), once per page load
@@ -1028,10 +1041,11 @@ export const TryApp: React.FC = () => {
       // the price on the button is what the server is asked to confirm (shown); the token names the visitor's variant
       const market = currentMarket();
       const shown = priceMinor(list.length, style, market, listFor(market, ordering?.prices));
-      // (no print goes with this checkout: a print is offered after the purchase, on the order page; the server would still take one, api/_lib/prints.py)
+      // the print chosen on the card (its box is ticked, or the button would not have worked): its price and shipping as shown are only compared by the server
+      const pp = rowPart(printChoice, prints, ordering.country, market);
       // the artwork on screen, as the server described it: its plan (plan8) and the options that applied are sent back, so a checkout of something else is a 409
       out = await runCheckout({ eyes: list, style, layout: lay, names: wireNames(namesList), date, familyName: family, opts: art.opts, plan8: art.plan8, plan8Core: art.plan8Core, lang: T.lang, ref: orderRefRef.current, expToken: experimentToken(), shown,
-        voucher: gift?.code ?? null },
+        print: pp && printConsent ? { product: pp.product, country: pp.country } : null, printShown: pp && printConsent ? pp.price + pp.ship : undefined, voucher: gift?.code ?? null },
         (s) => setBuy((b) => ({ ...b, step: s })));
     } catch {
       out = { kind: 'error', code: 'failed', ref: orderRefRef.current };
@@ -1071,6 +1085,13 @@ export const TryApp: React.FC = () => {
     }
     // the voucher could not be used after all (used meanwhile, expired, cancelled): it is taken off the card, the customer can enter it again
     if (out.code === 'voucher') setGift(null);
+    if (out.code === 'print_unavailable' || out.code === 'print_changed') {
+      // prints cannot be ordered now, or the price or the shipping of this one moved while the customer looked: the server's prints are read again, and the card shows
+      // its numbers (or the file alone); the customer presses again
+      const c = await callApi<CheckoutInfo>('/api/checkout');
+      const fresh = c.ok && c.data ? c.data.prints : undefined;
+      setOrdering((o) => (o ? { ...o, prints: out.kind === 'error' && out.code === 'print_unavailable' ? undefined : fresh } : o));
+    }
     setBuy({ busy: false, step: null, error: out.code });
   };
 
@@ -1091,6 +1112,7 @@ export const TryApp: React.FC = () => {
       gift={gift} onGift={(g) => { setGift(g); setBuy((b) => (b.error === 'voucher' ? { ...b, error: null } : b)); }} giftOrder={orderRef?.order ?? null}
       busy={buy.busy} step={stepText(buy.step)} error={buy.error ? T.buy.errors[buy.error] : null}
       priceNote={priceNote} thumb={(art ?? previews.staleArt)?.src}
+      prints={prints} printChoice={printChoice} onPrintChoice={onPrintChoice} printConsent={printConsent} onPrintConsent={setPrintConsent}
       onBuy={onBuy} />
   );
 
@@ -1376,7 +1398,7 @@ export const TryApp: React.FC = () => {
           <ResultView
             eyes={eyes} selectedId={selectedId} onSelect={setSelectedId} onRemove={removeEye} onRetake={retakeEye} onAdd={addEye} onMove={moveEye} onCentre={centreEye}
             art={art} staleArt={previews.staleArt} composeError={previews.composeError} onRetryCompose={previews.retryCompose}
-            live={camHere} printsHere={!!ordering?.open && ordering.prints?.on === true && (ordering.prints.markets ?? []).includes(market)} picker={picker} layout={previews.layout} layoutOptions={selectedTile?.layouts ?? []} onLayout={setLayoutWant}
+            live={camHere} printsHere={prints.some((x) => !!rowCountry(printChoice, ordering?.country, market, x.ship))} picker={picker} layout={previews.layout} layoutOptions={selectedTile?.layouts ?? []} onLayout={setLayoutWant}
             opts={opts} onOpts={setOpts} words={words} quota={quota}
             onStartOver={startOver} purchase={card(BuyCard)} voucher={card(VoucherRow)} enter={stepped} arrive={arriving} onArrived={() => setArriving(false)} />
         )}

@@ -74,7 +74,7 @@
       { "p": "Different colours work well: each iris keeps its own, and the contrast is what makes the picture. Brown eyes need the phone light most, because in a dim room they look almost black. With the light on, their copper and amber tones appear." },
       { "img": "couple-iris-art-infinity", "w": 900, "h": 600, "alt": "Collision Infinity: a blue green and a yellow green iris overlap like an infinity sign" },
       { "h2": "On the wall" },
-      { "p": "The order is a digital file. You can take it to any print shop, or order a print from us on your order page once the artwork is ready: behind acrylic glass, on glossy metal, on canvas or as a poster. If it is for a date, such as an anniversary or Valentine's Day, allow time for printing and delivery." },
+      { "p": "You choose what you order: the digital file alone, or the file with a wide canvas or glossy metal print of 60 x 40 cm. Later you can also order a print on your order page, and the file itself you can take to any print shop. If it is for a date, such as an anniversary or Valentine's Day, allow time for printing and delivery." },
       { "h2": "Children too?" },
       { "p": "Up to {max} eyes share one artwork, and each further eye adds {further}. If you want to surprise someone instead, see [how to give an iris artwork as a gift](/iris-photo-gift)." }
     ],
@@ -96,14 +96,14 @@
       { "ul": [
         "A large digital file without a watermark, made from their own photo.",
         "12 months to download it, for a phone screen or for printing.",
-        "If you like, a print: once the artwork is ready it can be ordered on the order page, behind acrylic glass, on glossy metal, on canvas, as a poster or as an acrylic block."
+        "If you like, a print: on canvas or glossy metal together with the file, or later on the order page also behind acrylic glass, as a poster or as an acrylic block."
       ] },
       { "img": "iris-photo-gift-metal-print", "w": 1000, "h": 750, "alt": "An iris artwork as a glossy metal print on a light wall" },
       { "h2": "What it costs" },
       { "table": { "head": ["Digital file", "Price"], "rows": [
         ["One eye on black", "{black}"], ["One eye in an art style", "{art}"], ["Two eyes, for example a couple", "{two}"], ["Each further eye, up to {max}", "{further}"]
       ] } },
-      { "small": "Prices in euros, and final: no VAT is added. A print is ordered and paid for separately." },
+      { "small": "Prices in euros, and final: no VAT is added. A print is not in these prices; you see its price with shipping before you pay." },
       { "h2": "How much time to allow" },
       { "p": "The preview takes 1 to 3 minutes, and the finished file is usually ready within minutes of payment. A print is made to order and sent by post, so plan for it ahead. If the day is close, give the voucher or the file, and choose the print together later." },
       { "h2": "Who it suits" },
@@ -188,7 +188,7 @@
       { "p": "Skirtingos spalvos dera: kiekviena rainelė išlaiko savąją, o kontrastas ir kuria paveikslą. Rudoms akims lemputės reikia labiausiai, nes prieblandoje jos atrodo beveik juodos. Apšviestos jos atskleidžia vario ir gintaro atspalvius." },
       { "img": "couple-iris-art-infinity", "w": 900, "h": 600, "alt": "Stilius Collision Infinity: melsvai žalia ir gelsvai žalia rainelės persidengia lyg begalybės ženklas" },
       { "h2": "Ant sienos" },
-      { "p": "Užsakote skaitmeninį failą. Jį galite nunešti į bet kurią spaustuvę arba, kai kūrinys bus paruoštas, savo užsakymo puslapyje užsisakyti spaudinį iš mūsų: po akriliniu stiklu, ant blizgaus metalo, ant drobės ar kaip plakatą. Jei dovana skirta konkrečiai dienai, pavyzdžiui, metinėms ar Valentino dienai, palikite laiko spausdinimui ir pristatymui." },
+      { "p": "Patys pasirenkate, ką užsakote: vien skaitmeninį failą arba failą su plačiu 60 x 40 cm spaudiniu ant drobės ar blizgaus metalo. Spaudinį galite užsisakyti ir vėliau savo užsakymo puslapyje, o patį failą nunešti į bet kurią spaustuvę. Jei dovana skirta konkrečiai dienai, pavyzdžiui, metinėms ar Valentino dienai, palikite laiko spausdinimui ir pristatymui." },
       { "h2": "O jei su vaikais?" },
       { "p": "Viename kūrinyje telpa iki {max} akių, kiekviena papildoma akis kainuoja {further}. Jei norite nustebinti, paskaitykite, [kaip akies paveikslą padovanoti](/akies-paveikslas-dovana)." }
     ],
@@ -210,14 +210,14 @@
       { "ul": [
         "Didelį skaitmeninį failą be vandens ženklo, sukurtą iš jo paties nuotraukos.",
         "12 mėnesių jam atsisiųsti: telefono ekranui ar spausdinimui.",
-        "Jei norėsite, ir spaudinį: kai kūrinys bus paruoštas, jį galima užsisakyti užsakymo puslapyje po akriliniu stiklu, ant blizgaus metalo, ant drobės, kaip plakatą arba akrilo bloką."
+        "Jei norėsite, ir spaudinį: ant drobės ar blizgaus metalo kartu su failu, o vėliau užsakymo puslapyje ir po akriliniu stiklu, kaip plakatą arba akrilo bloką."
       ] },
       { "img": "iris-photo-gift-metal-print", "w": 1000, "h": 750, "alt": "Rainelės kūrinys ant blizgaus metalo, pakabintas ant šviesios sienos" },
       { "h2": "Kiek kainuoja" },
       { "table": { "head": ["Skaitmeninis failas", "Kaina"], "rows": [
         ["Viena akis juodame fone", "{black}"], ["Viena akis meniniu stiliumi", "{art}"], ["Dvi akys, pavyzdžiui, porai", "{two}"], ["Kiekviena papildoma akis, iki {max}", "{further}"]
       ] } },
-      { "small": "Kainos eurais ir galutinės, PVM netaikomas. Spaudinys užsakomas ir apmokamas atskirai." },
+      { "small": "Kainos eurais ir galutinės, PVM netaikomas. Spaudinys į šias kainas neįeina; jo kainą su siuntimu pamatysite prieš mokėdami." },
       { "h2": "Kiek laiko prireiks" },
       { "p": "Peržiūra užtrunka 1-3 minutes, o sumokėjus failas paprastai paruošiamas per kelias minutes. Spaudinys gaminamas pagal užsakymą ir siunčiamas, todėl juo pasirūpinkite iš anksto. Jei šventė jau čia pat, dovanokite kuponą arba failą, o spaudinį vėliau išsirinkite kartu." },
       { "h2": "Kam tinka" },

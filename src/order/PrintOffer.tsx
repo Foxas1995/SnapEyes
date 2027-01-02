@@ -6,7 +6,7 @@ import type { OrderLink } from './driver';
 import { PRINT_BUSY, buyPrint, checkPrintVoucher, marketCountry, offerPrints, offerVoucher, voucherSplit, type BuyPrintOutcome, type PrintBack } from './printAddon';
 import { CARD, PLAIN_BTN } from './ui';
 import { NO_PRINT, PrintPick, printPart, type PrintChoice } from '../try/PrintPick';
-import { defaultCountry } from '../shared/prints';
+import { defaultCountry, fits, wideArt } from '../shared/prints';
 import { money } from '../shared/markets';
 import { checkoutLegal } from '../shared/legal';
 import { LegalParts } from '../shared/LegalLinks';
@@ -62,7 +62,7 @@ export const PrintOffer: React.FC<Props> = ({ C, lang, link, st, market, back, e
   const [vWhy, setVWhy] = useState<'bad' | 'artwork' | null>(null);
   const W = C.offer;
   const V = W.voucher;
-  const offered = st.print ? [] : offerPrints(st);
+  const offered = st.print ? [] : fits(offerPrints(st), wideArt(st.download?.width, st.download?.height));
   const fmt = (c: number) => money(c, 'eur', lang);
   const part = printPart(choice, offered);
   // the balance that pays for the print: the voucher the artwork was paid with (the server applies it), else a code typed here

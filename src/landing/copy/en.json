@@ -337,9 +337,6 @@
       "duo_clean": {
         "d": "The same pair, without powder."
       },
-      "duo_thread": {
-        "d": "Two whole irises joined by one thin gold thread."
-      },
       "duo_radiance": {
         "d": "Two irises send rays in their own colours that meet between them."
       },
@@ -406,7 +403,7 @@
     "wallOnAria": "Show {name} on a wall",
     "wallOffAria": "Show {name} flat",
     "wallFile": "The price is for the digital file. Printing is not part of your order.",
-    "wallFilePrints": "The price is for the digital file. You can order a print once you have it.",
+    "wallFilePrints": "The price is for the digital file. You can add a print to it.",
     "comboTitle": "Two to {max} eyes on one artwork",
     "comboBody": "Yours and the eyes of the people you love. Each further eye adds {price}.",
     "soonTag": "Soon",
@@ -479,7 +476,7 @@
       "For personal use"
     ],
     "notIncludes": "Printing is not part of your order.",
-    "notIncludesPrints": "Printing is not part of your order. Once your artwork is ready, you can order a print from us on your order page.",
+    "notIncludesPrints": "Printing is not in this price. You can order a print together with your artwork, or later on your order page.",
     "payOpen": "Secure card payment through Stripe.",
     "gift": "Giving it as a present? Buy a gift voucher: they photograph their own eye later.",
     "termsLink": "Terms of sale",
@@ -552,7 +549,7 @@
         "id": "print",
         "q": "Do you print or ship it?",
         "a": "No. Printing is not part of your order: a print shop charges for it separately, and its price depends on the shop, the size and the material. If we ever add printing, we will say so on this page.",
-        "aPrints": "Not with your order: your order is the digital file. You can print it anywhere yourself; a print shop charges for that separately. Once your artwork is ready, you can also order a print from us on your order page: behind acrylic glass, on glossy metal, on canvas, as a poster or as an acrylic block, each made to order and shipped to you."
+        "aPrints": "Yes, if you like. When you order your artwork, you choose the digital file alone or the file with a print on canvas or glossy metal, made to order and shipped to you. Later, on your order page, you can also order it behind acrylic glass, as a poster or as an acrylic block. The file itself you can print anywhere; a print shop charges for that separately."
       },
       {
         "id": "printit",

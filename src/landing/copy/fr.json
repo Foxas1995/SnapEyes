@@ -337,9 +337,6 @@
       "duo_clean": {
         "d": "Le même duo, sans poudre."
       },
-      "duo_thread": {
-        "d": "Deux iris entiers, reliés par un mince fil d’or."
-      },
       "duo_radiance": {
         "d": "Deux iris dont les rayons, à leurs couleurs, se rejoignent au milieu."
       },
@@ -406,7 +403,7 @@
     "wallOnAria": "Voir {name} au mur",
     "wallOffAria": "Voir {name} à plat",
     "wallFile": "Le prix est celui du fichier numérique. L’impression ne fait pas partie de votre commande.",
-    "wallFilePrints": "Le prix est celui du fichier numérique. Vous pourrez commander un tirage une fois le fichier reçu.",
+    "wallFilePrints": "Le prix est celui du fichier numérique. Vous pouvez y ajouter un tirage.",
     "comboTitle": "De deux à {max} yeux dans une même œuvre",
     "comboBody": "Le vôtre et ceux des personnes que vous aimez. Chaque œil supplémentaire ajoute {price}.",
     "soonTag": "Bientôt",
@@ -479,7 +476,7 @@
       "Pour un usage personnel"
     ],
     "notIncludes": "L’impression ne fait pas partie de votre commande.",
-    "notIncludesPrints": "L’impression ne fait pas partie de votre commande. Une fois votre œuvre prête, vous pourrez nous commander un tirage sur votre page de commande.",
+    "notIncludesPrints": "L’impression n’est pas comprise dans ce prix. Vous pouvez commander un tirage avec votre œuvre ou plus tard, sur votre page de commande.",
     "payOpen": "Paiement sécurisé par carte via Stripe.",
     "gift": "C’est pour offrir\u00a0? Achetez une carte cadeau\u00a0: la personne photographiera son œil plus tard.",
     "termsLink": "Conditions générales de vente",
@@ -552,7 +549,7 @@
         "id": "print",
         "q": "Imprimez-vous ou livrez-vous l’œuvre\u00a0?",
         "a": "Non. L’impression ne fait pas partie de votre commande\u00a0: un imprimeur la facture à part, et son prix dépend de l’imprimeur, de la taille et du support. Si nous proposons un jour l’impression, nous le dirons sur cette page.",
-        "aPrints": "Pas avec votre commande\u00a0: elle porte sur le fichier numérique. Vous pouvez le faire imprimer où vous voulez\u00a0; un imprimeur facture cela à part. Une fois votre œuvre prête, vous pouvez aussi nous commander un tirage sur votre page de commande\u00a0: sous verre acrylique, sur métal brillant, sur toile, en affiche ou en bloc acrylique, fabriqué sur commande et envoyé chez vous."
+        "aPrints": "Oui, si vous le souhaitez. À la commande, vous choisissez le fichier numérique seul ou le fichier avec un tirage sur toile ou sur métal brillant, fabriqué sur commande et envoyé chez vous. Plus tard, sur votre page de commande, vous pouvez aussi le commander sous verre acrylique, en affiche ou en bloc acrylique. Le fichier, vous pouvez le faire imprimer où vous voulez\u00a0; un imprimeur facture cela à part."
       },
       {
         "id": "printit",

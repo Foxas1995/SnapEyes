@@ -107,8 +107,10 @@ export function checkPrints(root, markets, editionMarkets, client) {
   if (!Array.isArray(offer.products) || !offer.products.length) out.push(`${at}: products must hold at least one print`);
   for (const p of offer.products ?? []) {
     const where = `${at} product "${p?.id}"`;
-    const keys = Object.keys(p ?? {}).sort().join();
-    if (keys !== ['cm', 'id', 'kind', 'on', 'price', 'sku'].join()) out.push(`${where}: its fields must be exactly cm, id, kind, on, price, sku (has ${keys})`);
+    const keys = Object.keys(p ?? {}).filter((k) => k !== 'h').sort().join();
+    if (keys !== ['cm', 'id', 'kind', 'on', 'price', 'sku'].join()) out.push(`${where}: its fields must be exactly cm, id, kind, on, price, sku, and h for a wide print (has ${keys})`);
+    // a wide print (60 x 40 cm, for an artwork of two eyes): h is its height, shorter than its width cm; a square print has none
+    if (p && 'h' in p && (!isInt(p.h) || p.h < 10 || p.h >= p.cm)) out.push(`${where}: h must be a whole number of centimetres, less than cm`);
     if (typeof p.id !== 'string' || !/^[a-z0-9]{2,20}$/.test(p.id)) out.push(`${where}: id must be 2 to 20 lower-case letters and digits`);
     if (ids.has(p.id)) out.push(`${where}: the id is there twice`);
     ids.add(p.id);

@@ -337,9 +337,6 @@
       "duo_clean": {
         "d": "Dasselbe Paar, ohne Pulver."
       },
-      "duo_thread": {
-        "d": "Zwei ganze Iriden, verbunden durch einen feinen goldenen Faden."
-      },
       "duo_radiance": {
         "d": "Zwei Iriden senden Strahlen in ihren eigenen Farben, die sich zwischen ihnen treffen."
       },
@@ -406,7 +403,7 @@
     "wallOnAria": "{name} an einer Wand zeigen",
     "wallOffAria": "{name} flach zeigen",
     "wallFile": "Der Preis gilt für die digitale Datei. Der Druck gehört nicht zur Bestellung.",
-    "wallFilePrints": "Der Preis gilt für die digitale Datei. Einen Druck können Sie bestellen, sobald Sie die Datei haben.",
+    "wallFilePrints": "Der Preis gilt für die digitale Datei. Einen Druck können Sie dazu bestellen.",
     "comboTitle": "Zwei bis {max} Augen auf einem Kunstwerk",
     "comboBody": "Ihres und die Augen der Menschen, die Sie lieben. Jedes weitere Auge kostet {price} mehr.",
     "soonTag": "Bald",
@@ -479,7 +476,7 @@
       "Für den privaten Gebrauch"
     ],
     "notIncludes": "Der Druck gehört nicht zur Bestellung.",
-    "notIncludesPrints": "Der Druck gehört nicht zur Bestellung. Sobald Ihr Kunstwerk fertig ist, können Sie auf Ihrer Bestellseite einen Druck bei uns bestellen.",
+    "notIncludesPrints": "Der Druck ist in diesem Preis nicht enthalten. Sie können ihn zusammen mit Ihrem Kunstwerk oder später auf Ihrer Bestellseite bestellen.",
     "payOpen": "Sichere Kartenzahlung über Stripe.",
     "gift": "Als Geschenk? Kaufen Sie einen Geschenkgutschein: Das Auge wird später selbst fotografiert.",
     "termsLink": "AGB",
@@ -552,7 +549,7 @@
         "id": "print",
         "q": "Drucken oder versenden Sie es?",
         "a": "Nein. Der Druck gehört nicht zur Bestellung: Eine Druckerei berechnet ihn separat, und sein Preis hängt von Druckerei, Größe und Material ab. Sollten wir einmal Druck anbieten, sagen wir es auf dieser Seite.",
-        "aPrints": "Nicht mit Ihrer Bestellung: Ihre Bestellung ist die digitale Datei. Sie können sie überall selbst drucken lassen; eine Druckerei berechnet das separat. Sobald Ihr Kunstwerk fertig ist, können Sie auf Ihrer Bestellseite auch einen Druck bei uns bestellen: hinter Acrylglas, auf glänzendem Metall, auf Leinwand, als Poster oder als Acrylblock, jeweils nach Ihrer Bestellung angefertigt und zu Ihnen versandt."
+        "aPrints": "Ja, wenn Sie möchten. Bei der Bestellung wählen Sie die digitale Datei allein oder die Datei mit einem Druck auf Leinwand oder glänzendem Metall, nach Ihrer Bestellung angefertigt und zu Ihnen versandt. Später können Sie ihn auf Ihrer Bestellseite auch hinter Acrylglas, als Poster oder als Acrylblock bestellen. Die Datei selbst können Sie überall drucken lassen; eine Druckerei berechnet das separat."
       },
       {
         "id": "printit",

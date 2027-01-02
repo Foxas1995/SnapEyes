@@ -337,9 +337,6 @@
       "duo_clean": {
         "d": "Ugyanaz a pár, por nélkül."
       },
-      "duo_thread": {
-        "d": "Két teljes írisz, egy vékony arany szállal összekötve."
-      },
       "duo_radiance": {
         "d": "Két írisz saját színű sugarakat bocsát ki, amelyek köztük találkoznak."
       },
@@ -406,7 +403,7 @@
     "wallOnAria": "{name} megjelenítése a falon",
     "wallOffAria": "{name} megjelenítése fal nélkül",
     "wallFile": "Az ár a digitális fájlra vonatkozik. A nyomtatás nem része a rendelésnek.",
-    "wallFilePrints": "Az ár a digitális fájlra vonatkozik. Nyomatot akkor rendelhetsz, amikor a fájl már nálad van.",
+    "wallFilePrints": "Az ár a digitális fájlra vonatkozik. Nyomatot is rendelhetsz mellé.",
     "comboTitle": "Kettőtől {max} szemig egy alkotáson",
     "comboBody": "A szemed és azoké, akiket szeretsz. Minden további szem felára: {price}.",
     "soonTag": "Hamarosan",
@@ -479,7 +476,7 @@
       "Személyes használatra"
     ],
     "notIncludes": "A nyomtatás nem része a rendelésnek.",
-    "notIncludesPrints": "A nyomtatás nem része a rendelésnek. Amint elkészül az alkotásod, a rendelési oldaladon nyomatot is rendelhetsz tőlünk.",
+    "notIncludesPrints": "A nyomtatás nincs benne ebben az árban. Nyomatot az alkotásoddal együtt vagy később, a rendelési oldaladon rendelhetsz.",
     "payOpen": "Biztonságos kártyás fizetés a Stripe-on keresztül.",
     "gift": "Ajándékba adnád? Vegyél ajándékutalványt: a megajándékozott később maga fotózza le a szemét.",
     "termsLink": "ÁSZF",
@@ -552,7 +549,7 @@
         "id": "print",
         "q": "Kinyomtatjátok és postázzátok is?",
         "a": "Nem. A nyomtatás nem része a rendelésnek: a nyomda külön díjat számít fel érte, és ennek összege a nyomdától, a mérettől és az anyagtól függ. Ha valaha nyomtatást is kínálunk, ezt ezen az oldalon közöljük.",
-        "aPrints": "A rendeléssel együtt nem: a rendelésed a digitális fájl. Bárhol kinyomtattathatod; a nyomda ezért külön díjat számít fel. Amint elkészül az alkotásod, a rendelési oldaladon nyomatot is rendelhetsz tőlünk: akrilüveg mögé, fényes fémre, vászonra, poszterként vagy akrilblokként, megrendelésre készítve és hozzád szállítva."
+        "aPrints": "Igen, ha szeretnéd. Rendeléskor választhatod csak a digitális fájlt, vagy a fájlt egy vászonra vagy fényes fémre készült nyomattal, amelyet megrendelésre készítünk és elküldünk neked. Később a rendelési oldaladon akrilüveg mögé, poszterként vagy akrilblokként is megrendelheted. Magát a fájlt bárhol kinyomtattathatod; a nyomda ezért külön díjat számít fel."
       },
       {
         "id": "printit",

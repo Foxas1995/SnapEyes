@@ -298,7 +298,7 @@ export const fi: TryCopy = {
     badgeFallback: 'Vain uskollinen suurennos',
     artwork: 'Taideteoksesi',
     composing: 'Koostamme…',
-    wallLine: 'Tulosteen voit tilata, kun olet saanut tiedoston.',
+    wallLine: 'Voit tilata sen myös canvastauluna tai metallille.',
     composeFailed: 'Emme saaneet tätä esikatselua koostettua.',
     previewReduced: 'Esikatselu on pienennetty ja vesileimattu.',
     previewFile: (square: boolean): string => (square

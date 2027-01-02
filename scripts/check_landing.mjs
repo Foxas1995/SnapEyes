@@ -550,8 +550,8 @@ async function checkPrints() {
     if (plain(on.not) !== plain(c.pricing.notIncludesPrints)) msgs.push(`prints sold: the pricing line says "${on.not}"`);
     if (plain(on.print) !== plain(print.aPrints)) msgs.push(`prints sold: the answer "print" says "${plain(on.print).slice(0, 80)}"`);
     if (!plain(on.printit).includes(plain(onSentence)) || plain(on.printit).includes(plain(offSentence))) msgs.push('prints sold: the answer "printit" still says we do not print, or lacks the sentence about the order page');
-    if (!offSentence || !onSentence || !c.pricing.notIncludesPrints.startsWith(c.pricing.notIncludes) || /[0-9€$]/.test(print.aPrints + onSentence + c.pricing.notIncludesPrints.slice(c.pricing.notIncludes.length))) {
-      msgs.push('the copy: the prints wording must keep the sentence of before in the pricing line, differ from the old answer by one sentence, and name no price');
+    if (!offSentence || !onSentence || c.pricing.notIncludesPrints.startsWith(c.pricing.notIncludes) || /[0-9€$]/.test(print.aPrints + onSentence + c.pricing.notIncludesPrints)) {
+      msgs.push('the copy: the prints wording of the pricing line is a sentence of its own (a print can be added to the order), the answer "printit" must differ from the old answer by one sentence, and name no price');
     }
     // a market without prints (the Australian one, read in English or German): the lines of before although the server sells prints elsewhere
     if (lang === 'en' || lang === 'de') {

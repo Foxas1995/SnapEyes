@@ -260,12 +260,6 @@ export const GALLERY: {
       "src": "mixed"
     },
     {
-      "id": "duo_thread",
-      "file": "duo_thread_by",
-      "price": "two",
-      "src": "mixed"
-    },
-    {
       "id": "duo_radiance",
       "file": "duo_radiance_go",
       "price": "two",

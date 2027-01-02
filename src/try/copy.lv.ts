@@ -303,7 +303,7 @@ export const lv: TryCopy = {
     badgeFallback: 'Tikai precīzs palielinājums',
     artwork: 'Jūsu mākslas darbs',
     composing: 'Veidojam…',
-    wallLine: 'Izdruku varēsiet pasūtīt pēc faila saņemšanas.',
+    wallLine: 'Varat pasūtīt arī uz audekla vai metāla.',
     composeFailed: 'Šo priekšskatījumu neizdevās izveidot.',
     previewReduced: 'Priekšskatījums ir samazināts un ar ūdenszīmi.',
     previewFile: (square: boolean): string => (square

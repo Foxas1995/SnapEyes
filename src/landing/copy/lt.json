@@ -337,9 +337,6 @@
       "duo_clean": {
         "d": "Ta pati pora be miltelių."
       },
-      "duo_thread": {
-        "d": "Dvi visos rainelės, sujungtos plona auksine gija."
-      },
       "duo_radiance": {
         "d": "Dvi rainelės skleidžia savo spalvų spindulius, kurie susitinka tarp jų."
       },
@@ -406,7 +403,7 @@
     "wallOnAria": "Rodyti ant sienos: {name}",
     "wallOffAria": "Rodyti plokščiai: {name}",
     "wallFile": "Kaina galioja skaitmeniniam failui. Spausdinimas nėra Jūsų užsakymo dalis.",
-    "wallFilePrints": "Kaina galioja skaitmeniniam failui. Spaudinį galėsite užsisakyti gavę failą.",
+    "wallFilePrints": "Kaina galioja skaitmeniniam failui. Kartu galite užsisakyti ir spaudinį.",
     "comboTitle": "Nuo dviejų iki {max} akių viename kūrinyje",
     "comboBody": "Jūsų ir Jūsų artimųjų akys. Kiekviena papildoma akis: +{price}.",
     "soonTag": "Netrukus",
@@ -479,7 +476,7 @@
       "Asmeniniam naudojimui"
     ],
     "notIncludes": "Spausdinimas nėra Jūsų užsakymo dalis.",
-    "notIncludesPrints": "Spausdinimas nėra Jūsų užsakymo dalis. Kai kūrinys bus paruoštas, savo užsakymo puslapyje galėsite užsisakyti jo spaudinį iš mūsų.",
+    "notIncludesPrints": "Spausdinimas į šią kainą neįeina. Spaudinį galite užsisakyti kartu su kūriniu arba vėliau savo užsakymo puslapyje.",
     "payOpen": "Saugus mokėjimas kortele per Stripe.",
     "gift": "Dovanai? Nupirkite dovanų kuponą: akį apdovanotas žmogus vėliau nusifotografuos pats.",
     "termsLink": "Pardavimo sąlygos",
@@ -552,7 +549,7 @@
         "id": "print",
         "q": "Ar spausdinate ir siunčiate kūrinį?",
         "a": "Ne. Spausdinimas nėra Jūsų užsakymo dalis: spaustuvė už jį ima atskirą mokestį, o jo kaina priklauso nuo spaustuvės, dydžio ir medžiagos. Jei kada nors pradėsime siūlyti spausdinimą, pranešime apie tai šiame puslapyje.",
-        "aPrints": "Su užsakymu ne: Jūsų užsakymas yra skaitmeninis failas. Jį galite patys atsispausdinti bet kur; spaustuvė už tai ima atskirą mokestį. Kai kūrinys bus paruoštas, savo užsakymo puslapyje galėsite užsisakyti ir spaudinį iš mūsų: po akriliniu stiklu, ant blizgaus metalo, ant drobės, kaip plakatą arba kaip akrilo bloką, pagamintą pagal užsakymą ir atsiųstą Jums."
+        "aPrints": "Taip, jei norite. Užsakydami kūrinį pasirenkate vien skaitmeninį failą arba failą su spaudiniu ant drobės ar blizgaus metalo, kurį pagaminame pagal užsakymą ir atsiunčiame Jums. Vėliau savo užsakymo puslapyje galite užsisakyti ir po akriliniu stiklu, kaip plakatą arba kaip akrilo bloką. Patį failą galite atsispausdinti bet kur; spaustuvė už tai ima atskirą mokestį."
       },
       {
         "id": "printit",

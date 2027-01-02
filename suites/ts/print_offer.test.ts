@@ -13,12 +13,10 @@ import {
 } from '../../src/order/printAddon';
 import { ORDER_COPY } from '../../src/order/copy';
 import type { OrderPrint, OrderStatus } from '../../src/order/api';
-import { BuyCard } from '../../src/try/BuyCard';
-import { COPY, setCopyLang } from '../../src/try/copy';
+import { COPY } from '../../src/try/copy';
 import { CHECKOUT_LEGAL } from '../../src/shared/legal';
 import { countryName, kindAbout, kindName, madeText, printCountries, printName, printProducts, printShipping, wayText } from '../../src/shared/prints';
 import { money } from '../../src/shared/markets';
-import type { Eye } from '../../src/try/multi';
 
 type Row = [string, boolean, string?];
 const text = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
@@ -47,10 +45,10 @@ export async function run(): Promise<Row[]> {
   const link = { o: '261121-0123456789abcdef', k: 'a'.repeat(32), s: null };
 
   check('offerPrints: the five prints of the reply with the server\'s prices and shipping; none without an offer, and what the page does not know or is not well formed is left out'
-    + ' - 1124: the eleven prints of the final list - 1125: twelve, the keyring is offered',
-    offerPrints(ready()).length === 12 && offerPrints(ready()).map((p) => p.id).join() === 'acrylic30,acrylic40,acrylic60,metal30,metal40,metal60,canvas40,canvas60,poster50,block10,block20,keyring' && offerPrints(ready())[1].ship.DE === 499
+    + ' - 1124: the eleven prints of the final list - 1125: twelve, the keyring is offered - 2027-01-02: fourteen, two wide ones',
+    offerPrints(ready()).length === 14 && offerPrints(ready()).map((p) => p.id).join() === 'acrylic30,acrylic40,acrylic60,metal30,metal40,metal60,metal60x40,canvas40,canvas60,canvas60x40,poster50,block10,block20,keyring' && offerPrints(ready())[1].ship.DE === 499
       && offerPrints(ready({ print_offer: undefined })).length === 0 && offerPrints(null).length === 0
-      && offerPrints(ready({ print_offer: { products: [...offer.products!, { id: 'mug', kind: 'poster', cm: 10, price: 900, ship: { LT: 100 } }, { id: 'poster50', kind: 'poster', cm: 50, price: 0, ship: { LT: 1 } }] } })).length === 12);
+      && offerPrints(ready({ print_offer: { products: [...offer.products!, { id: 'mug', kind: 'poster', cm: 10, price: 900, ship: { LT: 100 } }, { id: 'poster50', kind: 'poster', cm: 50, price: 0, ship: { LT: 1 } }] } })).length === 14);
   check('the country to preselect is the order\'s own market\'s (lt, hr); the common euro market names none', marketCountry('lt') === 'LT' && marketCountry('hr') === 'HR'
     && marketCountry('eu') === null && marketCountry(undefined) === null);
 
@@ -215,7 +213,7 @@ export async function run(): Promise<Row[]> {
   const hk = card({ st: ready({ print_offer: withKeyring }), initial: { choice: { product: 'keyring', country: 'LT' } } });
   check('the keyring, were it offered: the list names it without a size ("Keyring, EUR 15.00"), its picture is the upright tag, its line says what it is, and its shipping and total are shown'
     + ' - 1125: it IS offered, at 20 EUR, the last of the list',
-    offerPrints(ready()).filter((p) => p.kind === 'keyring').length === 1 && offerPrints(ready()).at(-1)?.id === 'keyring' && offerPrints(ready({ print_offer: withKeyring })).length === 12
+    offerPrints(ready()).filter((p) => p.kind === 'keyring').length === 1 && offerPrints(ready()).at(-1)?.id === 'keyring' && offerPrints(ready({ print_offer: withKeyring })).length === 14
       && text(card({ initial: { choice: { product: 'keyring', country: 'LT' } } })).includes(`Keyring, ${money(2000, 'eur', 'en')}`)
       && text(hk).includes(`Keyring, ${money(2000, 'eur', 'en')}`) && !/Keyring \d/.test(sp(text(hk))) && /data-kind="keyring"/.test(hk) && text(hk).includes(kindAbout('keyring', 'en'))
       && has(hk, 'print-shipping') && has(hk, 'print-total'), text(hk).slice(0, 300));
@@ -236,24 +234,9 @@ export async function run(): Promise<Row[]> {
         && text(hx).includes(o.consentMissing) && !text(hx).includes(W.title), text(hx).slice(0, 300));
   }
 
-  // /try without the picker
-  setCopyLang('en');
-  const eyeObj = (id: string): Eye => ({ id, before: 'data:,b', image: 'D', thumb: 'data:,t', pad: 1.12, fallback: false, usedSr: false, stored: false, glarePct: 0, sample: false, colourOff: false }) as Eye;
-  const prices = { one_eye_studio_black: 1997, one_eye_art: 2497, two_eyes: 3997, each_further_eye: 1500 };
-  const server = { on: true, currency: 'EUR', markets: ['eu', 'lt', 'hr'], products: offer.products };
-  const buy = renderToStaticMarkup(createElement(BuyCard, {
-    eyes: [eyeObj('e1')], style: 'solo.powder', styleName: 'Powder Burst', ordering: { open: true, prices, maxEyes: 8, prints: server, consent: { print: { en: 'SERVER BOX TEXT' } } },
-    preview: 'ready', stale: [], onRetake: noop, waiver: true, onWaiver: noop, busy: false, step: null, error: null, onBuy: noop,
-    state: { kind: 'normal' }, loading: false, advisory: [], wordsBlocked: false,
-  } as never));
-  check('/try: the buy card shows no print choice even while the server offers prints (the first checkout shows the artwork\'s price alone), and its button is the artwork\'s price and open',
-    !has(buy, 'print-pick') && !has(buy, 'print-product') && !text(buy).includes('SERVER BOX TEXT') && text(buy).includes(sp(`Continue to payment · ${money(2497, 'eur', 'en')}`))
-      && !/data-testid="buy"[^>]*disabled/.test(buy), text(buy).slice(0, 300));
-  const tryApp = read('src/try/TryApp.tsx'), buyCard = read('src/try/BuyCard.tsx');
-  check('/try sends no print with its checkout and holds no print state; the picker component stays for the order page and reads no /try dictionary',
-    !/PrintPick|printChoice|printConsent|printsOffered/.test(tryApp) && !/PrintPick|printChoice/.test(buyCard) && !/print(Shown)?[:,]/.test(tryApp.slice(tryApp.indexOf('out = await runCheckout'), tryApp.indexOf('out = await runCheckout') + 600))
-      && !/from '\.\/copy'/.test(read('src/try/PrintPick.tsx')) && read('src/order/PrintOffer.tsx').includes("from '../try/PrintPick'"));
-  check('the /try dictionaries carry no print picker words any more (they moved to the order page\'s), and keep the two answers of the server\'s print path',
-    LANGS.every((l) => !('print' in COPY[l]) && !!COPY[l].buy.errors.print_unavailable && !!COPY[l].buy.errors.print_changed));
+  // /try has its own three rows (print_rows.test.ts); the picker stays the order page's and reads no /try dictionary
+  check('the picker component stays for the order page and reads no /try dictionary; the /try dictionaries carry no picker words and keep the two answers of the server\'s print path',
+    !/from '\.\/copy'/.test(read('src/try/PrintPick.tsx')) && read('src/order/PrintOffer.tsx').includes("from '../try/PrintPick'") && !/\bPrintPick\b.*from/.test(read('src/try/TryApp.tsx'))
+      && LANGS.every((l) => !('print' in COPY[l]) && !!COPY[l].buy.errors.print_unavailable && !!COPY[l].buy.errors.print_changed));
   return out;
 }

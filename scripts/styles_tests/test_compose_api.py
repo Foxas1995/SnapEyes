@@ -322,6 +322,7 @@ check("when nothing can be bought the pick is null and so is its reason (the pag
 v1_sz = P.seal(P.unseal(S1_560), kind=P.KIND_COMPOSE)
 CT.ENGINES_BUILT_EXTRA.add("collision")
 PAIR = ("duo.kiss_collision", "duo.collision_infinity", "duo.clean")
+HARD_PAIR = PAIR[:2]      # 2027-01-02: Clean Infinity is advisory, so that a pair is never left without a style; the two with matter still wait for clean eyes
 with Show(*PAIR):
     t_ok = {t["id"]: t for t in comp({"sealed": [S1_560, sealed("green_round", 560)], "styles": []})["tiles"]}
     t_lid = {t["id"]: t for t in comp({"sealed": [S1_560, sealed("blue_lid", 560)], "styles": []})["tiles"]}
@@ -334,10 +335,10 @@ r_lidreply = comp({"sealed": [S1_560, sealed("blue_lid", 560)], "styles": []})
 check("an eye that fails a gate rule carries the reason codes of the failing rules in the reply's eyes (why), for the retake state; an eye that passes carries no why",
       "why" not in r_lidreply["eyes"][0] and r_lidreply["eyes"][1]["gate"]["lid"] is False and r_lidreply["eyes"][1]["why"]
       and all(c in GATE.WHY["lid"] + GATE.WHY["fill"] for c in r_lidreply["eyes"][1]["why"]), r_lidreply["eyes"])
-check("pair tiles: both eyes clean: every pair style available and Soon (stage preview); an eye that fails the lid rule greys them all (why gate); a bar pupil refuses every pair design (why bar_pupil: the engine refuses Kiss too)",
-      all(t_ok[i]["available"] and t_ok[i]["stage"] == "preview" for i in PAIR) and all(t_lid[i]["available"] is False and t_lid[i]["why"] == "gate" for i in PAIR)
+check("pair tiles: both eyes clean: every pair style available and Soon (stage preview); an eye that fails the lid rule greys the hard ones (why gate) and leaves Clean Infinity, advisory since 2027-01-02; a bar pupil refuses every pair design (why bar_pupil: the engine refuses Kiss too)",
+      all(t_ok[i]["available"] and t_ok[i]["stage"] == "preview" for i in PAIR) and all(t_lid[i]["available"] is False and t_lid[i]["why"] == "gate" for i in HARD_PAIR) and t_lid["duo.clean"]["available"] is True
       and all(t_bar[i]["available"] is False and t_bar[i]["why"] == "bar_pupil" for i in PAIR), {k: (v["available"], v["why"]) for k, v in t_bar.items()})
-check("a version 1 seal (no sealed gate value) holds the hard styles back with why reseal, never a guess", all(t_v1[i]["available"] is False and t_v1[i]["why"] == "reseal" for i in PAIR))
+check("a version 1 seal (no sealed gate value) holds the hard styles back with why reseal, never a guess", all(t_v1[i]["available"] is False and t_v1[i]["why"] == "reseal" for i in HARD_PAIR))
 check("one style asked for eyes that cannot take it is 422 style_unavailable with the tile's own why (gate, reseal): the state a batch reports as a tile",
       getattr(e_gate, "status", None) == 422 and e_gate.body["why"] == "gate" and e_reseal.body["why"] == "reseal" and e_gate.body["style"] == "duo.kiss_collision", (e_gate, e_reseal))
 # WP10 review: the collision engine refuses a bar pupil in EVERY design (it raises NotOffered), but the tile list named the infinity designs only: Kiss, the Trio, the
@@ -1142,7 +1143,7 @@ def is_set_ev(ev, gate_ok):
 
 fs = {}
 with Show(*PAIR), Show(*LEGACY, stage="retired"):
-    for label_, eyes_, body_ in (("lid list", LID_PAIR, {"styles": []}), ("lid batch", LID_PAIR, {"styles": list(PAIR)}), ("lid pick", LID_PAIR, {"style": "pick"}),
+    for label_, eyes_, body_ in (("lid list", LID_PAIR, {"styles": []}), ("lid batch", LID_PAIR, {"styles": list(HARD_PAIR)}), ("lid pick", LID_PAIR, {"style": "pick"}),
                                  ("lid kiss", LID_PAIR, {"style": "duo.kiss_collision"}), ("ok list", OK_PAIR, {"styles": []}), ("ok pick", OK_PAIR, {"style": "pick"}),
                                  ("ok retaken list", OK_PAIR, {"styles": [], "retake": 1})):
         fs[label_] = ev_run(dict({"sealed": eyes_, "lang": "lt", "market": "eu"}, **body_))

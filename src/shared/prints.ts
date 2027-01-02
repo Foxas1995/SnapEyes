@@ -13,7 +13,8 @@ import TIMES_SOURCE from '../../api/_lib/print_times.py?raw';
 import type { Lang } from './lang';
 
 export type PrintKind = 'acrylic' | 'metal' | 'canvas' | 'poster' | 'block' | 'keyring';
-export interface PrintProduct { id: string; kind: PrintKind; cm: number; sku: string; price: number; on: number }
+/** cm: the side of the square, or with h (a wide print, 3:2) its width; h: that print's height. */
+export interface PrintProduct { id: string; kind: PrintKind; cm: number; h?: number; sku: string; price: number; on: number }
 export interface PrintOffer { currency: string; markets: string[]; vat_pct: number; fee_pct: number; margin_floor: number; products: PrintProduct[] }
 export interface SkuRate { cost: number; blueprint: number; variant: number; design_mm: number[]; design_px: number[]; file_mm: number[]; file_px: number[]; trim_mm: number; dpi: number }
 export interface PrintRates { fetched: string; skus: Record<string, SkuRate>; shipping: Record<string, Record<string, number>> }
@@ -71,18 +72,18 @@ export function printMargin(id: string, country: string, offer: PrintOffer = PRI
 }
 
 const NBSP = ' ';
-export const printSize = (cm: number): string => `${cm}${NBSP}×${NBSP}${cm}${NBSP}cm`;
+export const printSize = (cm: number, h = cm): string => `${cm}${NBSP}×${NBSP}${h}${NBSP}cm`;
 const lng = (lang: string): Lang => (['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'].includes(lang) ? lang : 'en') as Lang;
 
 /** "Acrylic glass print 40 × 40 cm" in a language (api/_lib/prints.py product_name). */
 export function printName(id: string, lang: string): string {
   const p = printProduct(id);
-  return p ? printLabel(p.kind, p.cm, lang) : id;
+  return p ? printLabel(p.kind, p.cm, lang, p.h) : id;
 }
 
 export const kindName = (kind: PrintKind, lang: string): string => PRINT_NAMES.kinds[kind]?.[lng(lang)] ?? kind;
 /** The name a list shows: the kind with its size, or the kind alone for a thing that is not named by a size (cm 0: the keyring). */
-export const printLabel = (kind: PrintKind, cm: number, lang: string): string => (cm ? `${kindName(kind, lang)} ${printSize(cm)}` : kindName(kind, lang));
+export const printLabel = (kind: PrintKind, cm: number, lang: string, h?: number): string => (cm ? `${kindName(kind, lang)} ${printSize(cm, h)}` : kindName(kind, lang));
 /** "Production: about 2 business days." for a kind of print (api/_lib/prints.py time_text, its first sentence). */
 export const madeText = (kind: PrintKind, lang: string): string => PRINT_NAMES.times[lng(lang)].made.replace('{n}', String(PRINT_TIMES.production[kind]));
 /** "Delivery (Lithuania): then usually 4 to 6 working days.", or "... then usually about a week." for a country merchOne publishes no time for. */
@@ -111,7 +112,7 @@ export interface ServerPrints {
 
 /** The prints a page of this market may offer: the server's list when it says prints are on in this market, else none. Each with the server's
  *  own price and its shipping per country (the build's table only where the server sent nothing for a country). */
-export interface OfferedPrint { id: string; kind: PrintKind; cm: number; price: number; ship: Record<string, number> }
+export interface OfferedPrint { id: string; kind: PrintKind; cm: number; h?: number; price: number; ship: Record<string, number> }
 export function offeredPrints(server: ServerPrints | null | undefined, market: string): OfferedPrint[] {
   if (!server || server.on !== true || !Array.isArray(server.products) || !(server.markets ?? []).includes(market)) return [];
   const out: OfferedPrint[] = [];
@@ -121,9 +122,20 @@ export function offeredPrints(server: ServerPrints | null | undefined, market: s
     const ship: Record<string, number> = {};
     for (const [cc, v] of Object.entries(p.ship ?? {})) if (typeof v === 'number' && Number.isInteger(v) && v > 0) ship[cc] = v;
     if (!Object.keys(ship).length) continue;
-    out.push({ id: p.id, kind: mine.kind, cm: mine.cm, price: p.price, ship });
+    out.push({ id: p.id, kind: mine.kind, cm: mine.cm, ...(mine.h ? { h: mine.h } : {}), price: p.price, ship });
   }
   return out;
+}
+
+/** Is this picture wide, the shape the wide prints have (3:2, an artwork of two eyes)? An unknown size is not. */
+export const wideArt = (w: number | null | undefined, h: number | null | undefined): boolean => !!w && !!h && w / h > 1.3 && w / h < 1.7;
+
+/** The prints that suit an artwork's shape (the owner, 2026-11-25: a wide artwork looks poor on a square): a square one is never offered a wide print, a wide one
+ *  sees the wide prints first and, of the kinds that have one, no square. */
+export function fits(offered: readonly OfferedPrint[], wide: boolean): OfferedPrint[] {
+  if (!wide) return offered.filter((p) => !p.h);
+  const own = offered.filter((p) => p.h);
+  return [...own, ...offered.filter((p) => !p.h && !own.some((o) => o.kind === p.kind))];
 }
 
 /** The country to preselect: the visitor's country when prints ship there (GET /api/checkout country), else none (the customer picks). */

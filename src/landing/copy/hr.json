@@ -337,9 +337,6 @@
       "duo_clean": {
         "d": "Isti par, bez praha."
       },
-      "duo_thread": {
-        "d": "Dvije cijele šarenice spojene jednom tankom zlatnom niti."
-      },
       "duo_radiance": {
         "d": "Dvije šarenice šalju zrake u svojim bojama koje se susreću između njih."
       },
@@ -406,7 +403,7 @@
     "wallOnAria": "Prikažite {name} na zidu",
     "wallOffAria": "Prikažite {name} ravno",
     "wallFile": "Cijena se odnosi na digitalnu datoteku. Tisak nije dio vaše narudžbe.",
-    "wallFilePrints": "Cijena se odnosi na digitalnu datoteku. Otisak možete naručiti kad dobijete datoteku.",
+    "wallFilePrints": "Cijena se odnosi na digitalnu datoteku. Uz nju možete naručiti i otisak.",
     "comboTitle": "Više očiju na jednoj slici: od 2 do {max}",
     "comboBody": "Vaše oči i oči ljudi koje volite. Svako dodatno oko košta {price}.",
     "soonTag": "Uskoro",
@@ -479,7 +476,7 @@
       "Za osobnu upotrebu"
     ],
     "notIncludes": "Tisak nije dio vaše narudžbe.",
-    "notIncludesPrints": "Tisak nije dio vaše narudžbe. Kad vaše djelo bude gotovo, otisak možete naručiti od nas na stranici svoje narudžbe.",
+    "notIncludesPrints": "Tisak nije uključen u ovu cijenu. Otisak možete naručiti zajedno s djelom ili kasnije na stranici svoje narudžbe.",
     "payOpen": "Sigurno plaćanje karticom putem Stripea.",
     "gift": "Za poklon? Kupite poklon-bon: osoba kasnije sama fotografira svoje oko.",
     "termsLink": "Opći uvjeti prodaje",
@@ -552,7 +549,7 @@
         "id": "print",
         "q": "Tiskate li je i šaljete li je?",
         "a": "Ne. Tisak nije dio vaše narudžbe: tiskara ga naplaćuje zasebno, a cijena ovisi o tiskari, veličini i materijalu. Ako ikad dodamo tisak, reći ćemo to na ovoj stranici.",
-        "aPrints": "Uz narudžbu ne: vaša je narudžba digitalna datoteka. Možete je sami otisnuti bilo gdje; tiskara to naplaćuje zasebno. Kad vaše djelo bude gotovo, otisak možete naručiti i od nas na stranici svoje narudžbe: iza akrilnog stakla, na sjajnom metalu, na platnu, kao poster ili kao akrilni blok, izrađen po narudžbi i poslan na vašu adresu."
+        "aPrints": "Da, ako želite. Pri narudžbi birate samo digitalnu datoteku ili datoteku s otiskom na platnu ili sjajnom metalu, izrađenim po narudžbi i poslanim na vašu adresu. Kasnije ga na stranici svoje narudžbe možete naručiti i iza akrilnog stakla, kao poster ili kao akrilni blok. Samu datoteku možete otisnuti bilo gdje; tiskara to naplaćuje zasebno."
       },
       {
         "id": "printit",

@@ -315,9 +315,10 @@ check("the shipping rule: the cost with 19 % VAT rounded UP to the next .49 or .
 check("the offer: five prints at the owner's prices (59, 79, 129, 69, 35 EUR), every SKU in the rate table, prints offered on eu, lt and hr only"
       " - 1124: the final list of that day (the owner's decisions of 2026-11-24): eleven prints offered, the keyring twelfth in the list and not offered",
       [(p["id"], p["price"]) for p in PR.products()] == [("acrylic30", 5900), ("acrylic40", 7900), ("acrylic60", 12900), ("metal30", 5900), ("metal40", 7900),
-                                                         ("metal60", 12900), ("canvas40", 4900), ("canvas60", 6900), ("poster50", 3500), ("block10", 3900),
+                                                         ("metal60", 12900), ("metal60x40", 9900), ("canvas40", 4900), ("canvas60", 6900), ("canvas60x40", 5900),      # 2027-01-02: two wide prints
+                                                         ("poster50", 3500), ("block10", 3900),
                                                          ("block20", 7900), ("keyring", 2000)]      # 1125: the keyring is offered, at 20 EUR
-      and [(p["id"], p["price"], p["on"]) for p in PR.products(offered=False)][11:] == [("keyring", 2000, 1)]
+      and [(p["id"], p["price"], p["on"]) for p in PR.products(offered=False)][13:] == [("keyring", 2000, 1)]
       and all(PR.sku_rec(p["sku"]) for p in PR.products()) and PR.markets() == ("eu", "lt", "hr"), PR.products())
 check("the countries: the 27 member states of the EU, each with a rate for every print and a name in every language; no US, no GB",
       len(PR.countries()) == 27 and "US" not in PR.countries() and "GB" not in PR.countries()
@@ -478,7 +479,7 @@ check("the reply names the print and the total Stripe charges (the artwork, the 
 # 2026-11-25 (the owner's decision, the second one of that day): no box for the file but on the US market; the order is placed under the terms of that date
 check("the withdrawal waiver of the file is unchanged and recorded as before (its text is the version's) - 2026-11-25 (the owner's second decision of that day): "
       "no box for the file, the order records that it was placed under the terms of that date; the texts of the versions before are still read",
-      rec["checkout"]["consent"].get("kind") == "by_terms" and rec["checkout"]["consent"]["version"] == "2026-12-31" and rec["checkout"]["consent"]["box"] is False
+      rec["checkout"]["consent"].get("kind") == "by_terms" and rec["checkout"]["consent"]["version"] == "2027-01-02" and rec["checkout"]["consent"]["box"] is False
       and pay.consent_text("2026-10-28.2", "en") == pay.CONSENT_TEXT["en"]
       and pay.consent_text("2026-10-28.3", "en", "us") == pay.CONSENT_TEXT_US["en"], rec["checkout"]["consent"])
 # 2026-11-13: the same checkout in Finnish, Estonian and Latvian (a poster to the language's own country): Stripe's line, shipping and notes and the recorded print box
@@ -503,7 +504,7 @@ for l_, cc_ in (("fi", "FI"), ("et", "EE"), ("lv", "LV"), ("fr", "FR")):      # 
           and PR.SUBMIT_NOTE_PRINT[l_] not in [PR.SUBMIT_NOTE_PRINT[x] for x in PR.LANGS if x != l_] and PR.ITEM_DESC_PRINT[l_] not in [PR.ITEM_DESC_PRINT[x] for x in PR.LANGS if x != l_]
           and cp_l.get("product") == "poster50" and cp_l.get("country") == cc_ and cp_l.get("consent", {}).get("version") == "2026-12-31.1" and cp_l["consent"]["lang"] == l_
           and cp_l["consent"]["text"] == PR.PRINT_CONSENT_TEXT[l_] and cp_l["consent"]["text_sha256"] == hashlib.sha256(PR.PRINT_CONSENT_TEXT[l_].encode("utf-8")).hexdigest()[:16]
-          and rec_l.get("consent", {}).get("kind") == "by_terms" and rec_l["consent"]["version"] == "2026-12-31"
+          and rec_l.get("consent", {}).get("kind") == "by_terms" and rec_l["consent"]["version"] == "2027-01-02"
           and j_l.get("print") == {"product": "poster50", "country": cc_, "price": 3500, "ship": ship_l},
           (c_l, j_l, {k_: v for k_, v in p_l.items() if "line_items[1]" in k_ or k_.startswith(("custom_text", "shipping_options[0][shipping_rate_data][display"))}, cp_l))
 
@@ -666,7 +667,7 @@ check("the admin's cancel at merchOne (the order number typed): merchOne's DELET
 st = ops.ACTIONS["print_status"]({}, WHO)
 check("the admin page: the switch, merchOne configured, test orders, the webhook URL with its token, the offer with its margins, the open prints",
       st["switch"]["on"] is True and st["configured"] is True and st["live"] is False and PR.hook_token() in st["hook_url"]
-      and len(st["offer"]) == 12 and all(x["margin_min"] >= PR.PRINT_OFFER["margin_floor"] for x in st["offer"] if x["on"])
+      and len(st["offer"]) == 14 and all(x["margin_min"] >= PR.PRINT_OFFER["margin_floor"] for x in st["offer"] if x["on"])
       and [x["id"] for x in st["offer"] if not x["on"]] == [] and {x["id"]: x["margin_min"] for x in st["offer"]}["keyring"] == 1575 and any(r_["order"] == o8 for r_ in st["open"]), st["open"])
 ov = ops.ACTIONS["order"]({"order": o}, WHO)
 check("the admin's order detail has the print block (state, merchOne id, tracking, the file), no street address", (ov.get("print") or {}).get("state") == "shipped"
@@ -974,7 +975,7 @@ check("the status of a paid, delivered order without a print carries the offer: 
       "the print box in the eight languages; no SKU, no cost, and no print block - 1124: the six prints (the list is compared with the server's own)",
       c == 200 and sj.get("state") == "ready" and po.get("currency") == "EUR" and [p_["id"] for p_ in po.get("products") or []] == [p_["id"] for p_ in PR.products()]
       and {p_["id"]: p_ for p_ in po["products"]}["poster50"]["price"] == 3500 and {p_["id"]: p_ for p_ in po["products"]}["poster50"]["ship"]["LT"] == 849
-      and po["products"][2]["ship"]["DE"] == 699 and len(po["products"][0]["ship"]) == 27 and len(po["products"]) == 12
+      and po["products"][2]["ship"]["DE"] == 699 and len(po["products"][0]["ship"]) == 27 and len(po["products"]) == 14
       and po.get("consent") == PR.PRINT_CONSENT_TEXT and "sku" not in json.dumps(po) and "cost" not in json.dumps(po) and "print" not in sj, (c, sj.get("state"), po))
 ob, kb, sb = paid_file_order(delivered=False)
 c, sjb = get(f"/api/order?o={ob}&k={kb}")
@@ -1487,7 +1488,7 @@ check("the canvas is the unframed one (the SKUs without the black floating frame
       and PR.PRINT_NAMES["kinds"]["canvas"]["en"] == "Canvas on a wooden stretcher frame" and PR.PRINT_NAMES["kinds"]["canvas"]["lt"] == "Drobė ant medinio porėmio"
       and not re.search(r"black|floating|schwarz|Schattenfuge|juod|fekete|crn|must|meln", json.dumps([PR.PRINT_NAMES["kinds"]["canvas"], PR.PRINT_NAMES["about"]["canvas"]], ensure_ascii=False), re.I)
       and "ready to hang, without an outer frame" in PR.PRINT_NAMES["about"]["canvas"]["en"] and "be išorinio rėmo" in PR.PRINT_NAMES["about"]["canvas"]["lt"]
-      and not any("BF" in s_ for s_ in PR.PRINT_RATES["skus"]) and len(PR.PRINT_RATES["skus"]) == 12, sorted(PR.PRINT_RATES["skus"]))
+      and not any("BF" in s_ for s_ in PR.PRINT_RATES["skus"]) and len(PR.PRINT_RATES["skus"]) == 14, sorted(PR.PRINT_RATES["skus"]))
 check("glossy metal 30, 40 and 60 cm at the prices of the acrylic (merchOne's blueprint 46, the SKUs with the hanger set), the small block of 10 cm at 39 EUR; every "
       "kind has a name and a line that says what it is in the eight languages, no dash in any",
       [(PR.product(x)["sku"], PR.product(x)["price"], PR.sku_rec(PR.product(x)["sku"])["blueprint"]) for x in ("metal30", "metal40", "metal60", "block10")]
@@ -1499,12 +1500,28 @@ check("glossy metal 30, 40 and 60 cm at the prices of the acrylic (merchOne's bl
       and not re.search(DASH, json.dumps([PR.PRINT_NAMES["kinds"], PR.PRINT_NAMES["about"]], ensure_ascii=False)), [PR.product_name("metal40", l_) for l_ in PR.LANGS])
 mg12 = {p_["id"]: (min(PR.margin(p_["id"], cc_) for cc_ in PR.countries()), max(PR.margin(p_["id"], cc_) for cc_ in PR.countries())) for p_ in PR.products(offered=False)}
 check("what each earns, least to most over the 27 countries (the build's own table): metal 39.70, 47.64 and 67.41 EUR at least, the canvas 26.85 and 35.44, the small "
-      "block 22.68; the prints of 60 cm on metal and canvas ship dearer than the acrylic of 60 cm (13.49 EUR to Lithuania, 6.99 to Germany)",
+      "block 22.68; 2027-01-02: the wide metal 57.51 and the wide canvas 31.52; the square prints of 60 cm ship dearer (13.49 EUR to Lithuania, 6.99 to Germany; the acrylic one too "
+      "since the rates of that day), the wide ones as the prints of 40 cm (8.49 and 4.99)",
       mg12["metal30"] == (3970, 4003) and mg12["metal40"] == (4764, 4797) and mg12["metal60"] == (6741, 6773) and mg12["canvas40"] == (2685, 2717)
       and mg12["canvas60"] == (3544, 3577) and mg12["block10"] == (2268, 2301) and mg12["block20"] == (3878, 3910) and mg12["poster50"] == (2581, 2614)
       and all(v[0] >= PR.PRINT_OFFER["margin_floor"] for k_, v in mg12.items() if k_ != "keyring")
       and [PR.shipping(cc_, "metal60") for cc_ in ("LT", "DE")] == [1349, 699] == [PR.shipping(cc_, "canvas60") for cc_ in ("LT", "DE")]
-      and PR.shipping("LT", "acrylic60") == 849, mg12)
+      and [PR.shipping(cc_, "acrylic60") for cc_ in ("LT", "DE")] == [1349, 699] and mg12["metal60x40"] == (5751, 5783) and mg12["canvas60x40"] == (3152, 3184)
+      and all([PR.shipping(cc_, k_) for cc_ in ("LT", "DE")] == [849, 499] for k_ in ("metal60x40", "canvas60x40", "metal40", "canvas40")), mg12)
+# 2027-01-02: the two wide prints, for an artwork of two eyes (3:2): the file keeps the artwork whole, edge to edge, and the sizes are named by width and height
+wide_art = np.zeros((1200, 1800, 3), dtype=np.uint8)
+wide_art[:, :, 1] = np.linspace(20, 220, 1800)[None, :].astype(np.uint8)
+wb = io.BytesIO()
+Image.fromarray(wide_art).save(wb, "JPEG", quality=95)
+wm, wc = PR.make_print_file(wb.getvalue(), "ALP0600401HP"), PR.make_print_file(wb.getvalue(), "CVS0600401LMF2HC")
+wim = np.asarray(Image.open(io.BytesIO(wc[0])).convert("RGB")).astype(int)
+check("the wide prints: the file is 3:2 (the canvas exactly, the metal with its 2.5 mm trim on every side), the artwork fills it without a band of edge above or below, left stays left",
+      abs(wc[1]["width"] / wc[1]["height"] - 1.5) < 0.003 and wc[1]["art"] == [wc[1]["width"], wc[1]["height"]] and wm[1]["width"] > wm[1]["art"][0] and wm[1]["height"] > wm[1]["art"][1]
+      and wm[1]["width"] - wm[1]["art"][0] < 0.02 * wm[1]["width"] and abs(wm[1]["art"][0] / wm[1]["art"][1] - 1.5) < 0.003 and wim[5, 5, 1] < 40 < 190 < wim[5, -5, 1], (wm[1], wc[1]))
+check("their names say width and height in every language (60 x 40), the square ones stay as they were",
+      all(PR.product_name(k_, l_).endswith("60\u00a0\u00d7\u00a040\u00a0cm") or "60" in PR.product_name(k_, l_) and "40" in PR.product_name(k_, l_) for k_ in ("metal60x40", "canvas60x40") for l_ in PR.LANGS)
+      and all("40" not in PR.product_name("metal60", l_) for l_ in PR.LANGS)
+      and {p_["id"]: p_.get("h") for p_ in PR.public_info()["products"] if p_.get("h")} == {"metal60x40": 40, "canvas60x40": 40}, [PR.product_name("metal60x40", l_) for l_ in PR.LANGS])
 kb, kbi = PR.file_box("KRR0050041", 4096), PR.file_box("ALP0600601HP", 4096)
 ak = np.zeros((400, 400, 3), dtype=np.uint8)
 ak[:, :, 2] = 50
@@ -1529,8 +1546,8 @@ c, jkk = addon(okk, kkk, product="keyring", cc="LT", lang="lt")
 pkk = H.Fake.creates[-1][0]
 check("while the keyring is not offered (it earns 10.90 to 11.22 EUR, under the floor of 15 EUR: the owner decides), no page is told of it and nobody can buy it"
       " - 1125: the owner decided, the keyring is 20 EUR and offered. It earns 15.75 to 16.07 EUR, over the floor (the rule is as it was); the order page's offer "
-      "lists twelve prints with it last, and its checkout is a session of its own with its name without a size, 20 EUR and its own shipping (8.49 to Lithuania)",
-      mg12["keyring"] == (1575, 1607) and PR.PRINT_OFFER["margin_floor"] == 1500 and len(pok) == 12 and pok[-1] == "keyring" and c == 200
+      "lists fourteen prints with it last, and its checkout is a session of its own with its name without a size, 20 EUR and its own shipping (8.49 to Lithuania)",
+      mg12["keyring"] == (1575, 1607) and PR.PRINT_OFFER["margin_floor"] == 1500 and len(pok) == 14 and pok[-1] == "keyring" and c == 200
       and jkk.get("print") == {"product": "keyring", "country": "LT", "price": 2000, "ship": 849} and jkk.get("total") == 2849
       and pkk.get("line_items[0][price_data][product_data][name]") == "Raktų pakabukas" and pkk.get("line_items[0][price_data][unit_amount]") == "2000"
       and pkk.get("metadata[print_sku]") == "KRR0050041" and "keyring" in [x["id"] for x in (PR.public_info().get("products") or [])], (c, jkk, pok))

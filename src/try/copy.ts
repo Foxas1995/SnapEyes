@@ -350,7 +350,7 @@ const en = {
     artwork: 'Your artwork',
     composing: 'Composing…',
     // under the picture of the artwork on a wall (the result screen, only where prints are sold): prints are offered on the order page, no price here
-    wallLine: 'You can order it as a print once you have the file.',
+    wallLine: 'You can also order it on canvas or metal.',
     composeFailed: 'We could not compose this preview.',
     // under the artwork: the preview is a reduced, watermarked copy (api/compose.py, api/_lib/preview.py), the file is not.
     // previewFile only under an artwork that can be bought (not the AI sample alone); square: the single-eye artwork,
@@ -899,7 +899,7 @@ const de: TryCopy = {
     badgeFallback: 'Nur originalgetreu vergrößert',
     artwork: 'Ihr Kunstwerk',
     composing: 'Wird gestaltet…',
-    wallLine: 'Als Druck bestellen Sie es, sobald Sie die Datei haben.',
+    wallLine: 'Sie können es auch auf Leinwand oder Metall bestellen.',
     composeFailed: 'Diese Vorschau konnte nicht erstellt werden.',
     previewReduced: 'Vorschau verkleinert und mit Wasserzeichen.',
     previewFile: (square: boolean): string => (square

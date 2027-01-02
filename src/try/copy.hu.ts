@@ -311,7 +311,7 @@ export const hu: TryCopy = {
     badgeFallback: 'Csak hű nagyítás',
     artwork: 'Az alkotásod',
     composing: 'Összeállítás…',
-    wallLine: 'Nyomatot akkor rendelhetsz, amikor megkaptad a fájlt.',
+    wallLine: 'Vászonra vagy fémre nyomtatva is megrendelheted.',
     composeFailed: 'Ezt az előnézetet nem sikerült összeállítani.',
     previewReduced: 'Az előnézet kicsinyített és vízjeles.',
     previewFile: (square: boolean): string => (square

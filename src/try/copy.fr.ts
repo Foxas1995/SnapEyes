@@ -300,7 +300,7 @@ export const fr: TryCopy = {
     badgeFallback: 'Simple agrandissement fidèle',
     artwork: 'Votre œuvre',
     composing: 'Composition…',
-    wallLine: 'Vous pourrez commander un tirage dès réception du fichier.',
+    wallLine: 'Vous pouvez aussi la commander sur toile ou sur métal.',
     composeFailed: 'Nous n’avons pas pu créer cet aperçu.',
     previewReduced: 'Aperçu réduit, avec filigrane.',
     previewFile: (square: boolean): string => (square

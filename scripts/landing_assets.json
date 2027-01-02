@@ -224,12 +224,6 @@
     "src": "mixed"
    },
    {
-    "id": "duo_thread",
-    "file": "duo_thread_by",
-    "price": "two",
-    "src": "mixed"
-   },
-   {
     "id": "duo_radiance",
     "file": "duo_radiance_go",
     "price": "two",
@@ -383,7 +377,7 @@
    "nebula_duo",
    "universe_own",
    "spiral_galaxy_own",
-   "duo_thread_by",
+   "duo_galaxy_bd",
    "radiance_yg",
    "aurora_own",
    "nebula_own",

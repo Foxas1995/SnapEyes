@@ -337,9 +337,6 @@
       "duo_clean": {
         "d": "Sama pari ilman jauhetta."
       },
-      "duo_thread": {
-        "d": "Kaksi kokonaista iiristä, joita yhdistää yksi ohut kultalanka."
-      },
       "duo_radiance": {
         "d": "Kaksi iiristä lähettää omanvärisiään säteitä, jotka kohtaavat niiden välissä."
       },
@@ -406,7 +403,7 @@
     "wallOnAria": "Näytä {name} seinällä",
     "wallOffAria": "Näytä {name} ilman seinää",
     "wallFile": "Hinta koskee digitaalista tiedostoa. Tulostus ei kuulu tilaukseesi.",
-    "wallFilePrints": "Hinta koskee digitaalista tiedostoa. Tulosteen voit tilata, kun olet saanut tiedoston.",
+    "wallFilePrints": "Hinta koskee digitaalista tiedostoa. Voit tilata sen lisäksi tulosteen.",
     "comboTitle": "Kahdesta {max} silmään samassa taideteoksessa",
     "comboBody": "Sinun silmäsi ja rakkaittesi silmät. Jokainen lisäsilmä maksaa {price} lisää.",
     "soonTag": "Pian",
@@ -479,7 +476,7 @@
       "Henkilökohtaiseen käyttöön"
     ],
     "notIncludes": "Tulostus ei kuulu tilaukseesi.",
-    "notIncludesPrints": "Tulostus ei kuulu tilaukseesi. Kun taideteoksesi on valmis, voit tilata siitä tulosteen meiltä tilaussivultasi.",
+    "notIncludesPrints": "Tulostus ei sisälly tähän hintaan. Voit tilata tulosteen taideteoksesi yhteydessä tai myöhemmin tilaussivultasi.",
     "payOpen": "Turvallinen korttimaksu Stripen kautta.",
     "gift": "Annatko sen lahjaksi? Osta lahjakortti: saaja kuvaa oman silmänsä myöhemmin.",
     "termsLink": "Myyntiehdot",
@@ -552,7 +549,7 @@
         "id": "print",
         "q": "Tulostatteko tai lähetättekö sen?",
         "a": "Emme. Tulostus ei kuulu tilaukseesi: tulostuspalvelu veloittaa siitä erikseen, ja hinta riippuu palvelusta, koosta ja materiaalista. Jos joskus lisäämme tulostuksen, kerromme siitä tällä sivulla.",
-        "aPrints": "Emme tilauksesi mukana: tilauksesi on digitaalinen tiedosto. Voit tulostaa sen itse missä tahansa; tulostuspalvelu veloittaa siitä erikseen. Kun taideteoksesi on valmis, voit tilata tulosteen myös meiltä tilaussivultasi: akryylilasin taakse, kiiltävälle metallille, canvakselle, julisteeksi tai akryylilohkoksi, tilauksesi mukaan tehtynä ja sinulle lähetettynä."
+        "aPrints": "Kyllä, jos haluat. Tilatessasi valitset pelkän digitaalisen tiedoston tai tiedoston ja tulosteen canvakselle tai kiiltävälle metallille, tilauksesi mukaan tehtynä ja sinulle lähetettynä. Myöhemmin voit tilata sen tilaussivultasi myös akryylilasin taakse, julisteeksi tai akryylilohkoksi. Itse tiedoston voit tulostaa missä tahansa; tulostuspalvelu veloittaa siitä erikseen."
       },
       {
         "id": "printit",

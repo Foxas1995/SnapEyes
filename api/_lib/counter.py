@@ -38,8 +38,8 @@ PARTS = ("src", "med", "cmp", "trm", "cnt")        # utm_source, utm_medium, utm
 LANGS = ("en", "de", "lt", "hu", "hr", "fi", "et", "lv", "fr")
 MARKETS = ("eu", "lt", "hu", "au", "us", "uk", "hr")  # api/_lib/markets.py keys; a copy so that this file imports nothing (a test holds the two equal)
 # since 2026-12-25: cam (the camera button of /try was pressed), cam_on (our own camera showed a picture), cam_no (it was refused or failed), seen (the price of the finished artwork was on
-# screen), gift_go (the buy button of the voucher page); photo and result count a page load once, not every photo and every eye
-STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift", "mail", "later", "back", "cam", "cam_on", "cam_no", "seen", "gift_go")     # soft_*: /try offered a soft photo, and it was gone on with (2026-11-26); mail, later, back: an e-mail given before the result, after a refused photo, a visit by a letter's link (2026-12-02, api/_lib/lead.py)
+# screen), gift_go (the buy button of the voucher page), print_pick (a print was chosen with the artwork); photo and result count a page load once, not every photo and every eye
+STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift", "mail", "later", "back", "cam", "cam_on", "cam_no", "seen", "gift_go", "print_pick")     # soft_*: /try offered a soft photo, and it was gone on with (2026-11-26); mail, later, back: an e-mail given before the result, after a refused photo, a visit by a letter's link (2026-12-02, api/_lib/lead.py)
 REFERRERS = ("facebook", "instagram", "tiktok", "google", "direct", "other")
 TOOK_MAX_MS = 900_000       # a client measured time to a preview above fifteen minutes is not a time
 BEACON_WAIT = 0.6           # seconds a beacon waits for its event to be written

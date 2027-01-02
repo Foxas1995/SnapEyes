@@ -337,9 +337,6 @@
       "duo_clean": {
         "d": "Tas pats pāris, bez pulvera."
       },
-      "duo_thread": {
-        "d": "Divas veselas varavīksnenes, ko savieno viens tievs zelta pavediens."
-      },
       "duo_radiance": {
         "d": "Divas varavīksnenes raida starus savās krāsās, un tie satiekas pa vidu."
       },
@@ -406,7 +403,7 @@
     "wallOnAria": "Rādīt {name} uz sienas",
     "wallOffAria": "Rādīt {name} plakanā skatā",
     "wallFile": "Cena ir par digitālo failu. Druka nav jūsu pasūtījuma daļa.",
-    "wallFilePrints": "Cena ir par digitālo failu. Izdruku varēsiet pasūtīt, kad saņemsiet failu.",
+    "wallFilePrints": "Cena ir par digitālo failu. Kopā ar to varat pasūtīt arī izdruku.",
     "comboTitle": "No divām līdz {max} acīm vienā mākslas darbā",
     "comboBody": "Jūsu un jūsu mīļo cilvēku acis. Katra nākamā acs maksā papildus {price}.",
     "soonTag": "Drīzumā",
@@ -479,7 +476,7 @@
       "Personīgai lietošanai"
     ],
     "notIncludes": "Druka nav jūsu pasūtījuma daļa.",
-    "notIncludesPrints": "Druka nav jūsu pasūtījuma daļa. Kad jūsu mākslas darbs būs gatavs, savā pasūtījuma lapā varēsiet pasūtīt tā izdruku pie mums.",
+    "notIncludesPrints": "Druka šajā cenā nav iekļauta. Izdruku varat pasūtīt kopā ar mākslas darbu vai vēlāk savā pasūtījuma lapā.",
     "payOpen": "Droša maksāšana ar karti, izmantojot Stripe.",
     "gift": "Dāvināsiet? Nopērciet dāvanu karti: apdāvinātais savu aci nofotografēs vēlāk pats.",
     "termsLink": "Pārdošanas noteikumi",
@@ -552,7 +549,7 @@
         "id": "print",
         "q": "Vai jūs to drukājat vai sūtāt?",
         "a": "Nē. Druka nav jūsu pasūtījuma daļa: tipogrāfija par to prasa atsevišķu samaksu, un cena ir atkarīga no tipogrāfijas, izmēra un materiāla. Ja kādreiz piedāvāsim druku, pateiksim to šajā lapā.",
-        "aPrints": "Kopā ar pasūtījumu nē: jūsu pasūtījums ir digitālais fails. To varat izdrukāt jebkur paši; tipogrāfija par to prasa atsevišķu samaksu. Kad jūsu mākslas darbs būs gatavs, savā pasūtījuma lapā varēsiet pasūtīt izdruku arī pie mums: aiz akrila stikla, uz spīdīga metāla, uz audekla, kā plakātu vai kā akrila bloku, izgatavotu pēc pasūtījuma un nosūtītu jums."
+        "aPrints": "Jā, ja vēlaties. Pasūtot izvēlaties tikai digitālo failu vai failu ar izdruku uz audekla vai spīdīga metāla, ko izgatavojam pēc pasūtījuma un nosūtām jums. Vēlāk savā pasūtījuma lapā to varat pasūtīt arī aiz akrila stikla, kā plakātu vai kā akrila bloku. Pašu failu varat izdrukāt jebkur; tipogrāfija par to prasa atsevišķu samaksu."
       },
       {
         "id": "printit",

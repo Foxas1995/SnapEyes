@@ -39,6 +39,7 @@ export const FunnelPage: React.FC<{ call: Call }> = ({ call }) => {
             <h3 className="text-sm font-bold">Visas piltuvas</h3>
             {num(steps.landing) === 0 && num(steps.try) === 0 ? <p className={`text-sm ${MUTED}`}>Šiuo laikotarpiu dar nėra apsilankymų.</p> : <FunnelBars steps={steps} order={FUNNEL_STEPS} title="Piltuvas" />}
             {num(steps.cam) > 0 && <p className="text-sm">Paspaudė fotografuoti: <b>{num(steps.cam)}</b>, mūsų kamera įsijungė: <b>{num(steps.cam_on)}</b>, neįsijungė (neleista ar nepalaikoma): <b>{num(steps.cam_no)}</b>. Likę išėjo ties leidimo klausimu.</p>}
+            {num(steps.print_pick) > 0 && <p className="text-sm">Pirkimo kortelėje pasirinko spaudinį (drobę ar metalą): <b>{num(steps.print_pick)}</b>.</p>}
             {num(steps.gift) + num(steps.gift_go) > 0 && <p className="text-sm">Atidarė dovanų kuponą: <b>{num(steps.gift)}</b>, paspaudė jį pirkti: <b>{num(steps.gift_go)}</b>.</p>}
             {num(data.own?.try) + num(data.own?.landing) > 0 && <p className="text-sm">Savi bandymai (į skaičius viršuje neįeina): puslapis atidarytas <b>{num(data.own?.landing) + num(data.own?.try)}</b>, peržiūra parodyta <b>{num(data.own?.result)}</b>.</p>}
             <p className={`text-[11px] ${MUTED}`}>Kad jūsų bandymai neįeitų į skaičius, atidarykite puslapį per snapeyes.com/try?utm_source=own (galioja, kol uždarysite skirtuką).</p>

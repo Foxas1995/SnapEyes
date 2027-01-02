@@ -46,7 +46,7 @@ export type LegalLang = Lang;
  *  2026-12-02 (the owner's decision): the privacy policy says what the e-mail before the result on the Lithuanian /try and its letters keep (api/_lib/lead.py:
  *  the sections preview, operations, services, retention, storage and required), in every language of every edition; nothing else moved.
  *  2026-12-31 (the owner's decision, later the same day): the French /try asks for the e-mail too, so those sentences name the Lithuanian and the French page. */
-export const LEGAL_UPDATED = '2026-12-31';
+export const LEGAL_UPDATED = '2027-01-02';
 
 /** Which edition of the legal texts a market's customers read. "au" (the Australian market, api/_lib/markets.py): the
  *  terms with the Australian Consumer Law ("Your rights in Australia"), prices in A$ without GST, the withdrawal right
@@ -243,7 +243,7 @@ export interface CheckoutLegal {
   withdrawalConsent: string;
   /** Shown next to the checkbox when someone tries to continue without ticking it. */
   withdrawalConsentMissing: string;
-  /** The print box (src/try/PrintPick.tsx, shown by the order page's offer, src/order/PrintOffer.tsx): shown, unticked, only when the customer orders a print (the euro markets of the EU edition). A print is made
+  /** The print box (src/try/PrintRows.tsx on the buy card, and src/try/PrintPick.tsx in the order page's offer, src/order/PrintOffer.tsx): shown, unticked, only when the customer orders a print (the euro markets of the EU edition). A print is made
    *  to the consumer's specifications and clearly personalised, so the right of withdrawal does not apply to it (Art. 16(c) Directive 2011/83/EU);
    *  the box says so before the payment and keeps the rights for a faulty or damaged print. Identical to api/_lib/prints.py PRINT_CONSENT_TEXT. */
   printConsent: string;

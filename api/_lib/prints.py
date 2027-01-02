@@ -174,8 +174,9 @@ def margin(pid, country):
     return paid - with_vat(s["cost"] + sc) - -(-paid * int(PRINT_OFFER["fee_pct"]) // 100)
 
 
-def size_text(cm):
-    return f"{int(cm)} × {int(cm)} cm"
+def size_text(cm, h=None):
+    """The size as it is named: a square's side twice, or a wide print's width and height (h, api/_lib/print_offer.py)."""
+    return f"{int(cm)} × {int(h or cm)} cm"
 
 
 def lang_of(lang):
@@ -188,7 +189,7 @@ def product_name(pid, lang):
     if not p:
         return str(pid)
     name = PRINT_NAMES["kinds"][p["kind"]][lang_of(lang)]
-    return f"{name} {size_text(p['cm'])}" if p["cm"] else name       # cm 0: a thing that is not named by a size (the keyring)
+    return f"{name} {size_text(p['cm'], p.get('h'))}" if p["cm"] else name       # cm 0: a thing that is not named by a size (the keyring)
 
 
 def country_name(cc, lang):
@@ -291,11 +292,11 @@ def offer_problem(market=None):
 
 def public_info():
     """What GET /api/checkout says about prints: {on: false} while they cannot be bought; else the markets that offer them, the products (id,
-    kind, cm, price in cents) and the shipping per product and country (cents, VAT included), all in euros. No cost, no SKU, nothing secret."""
+    kind, cm, h on a wide print, price in cents) and the shipping per product and country (cents, VAT included), all in euros. No cost, no SKU, nothing secret."""
     if offer_problem():
         return {"on": False}
     return {"on": True, "currency": PRINT_OFFER["currency"].upper(), "markets": list(markets()),
-            "products": [{"id": p["id"], "kind": p["kind"], "cm": p["cm"], "price": p["price"],
+            "products": [{"id": p["id"], "kind": p["kind"], "cm": p["cm"], **({"h": p["h"]} if p.get("h") else {}), "price": p["price"],
                           "ship": {cc: shipping(cc, p["id"]) for cc in countries()}} for p in products()]}
 
 

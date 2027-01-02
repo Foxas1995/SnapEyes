@@ -22,8 +22,9 @@ Rules for the literal (JSON inside Python): double quotes only, no trailing comm
   products      the prints, in the order the checkout shows them:
                   id     a short key (lower case letters and digits): what the order records and the page sends
                   kind   "acrylic", "metal", "canvas", "poster", "block" or "keyring" (the words are in api/_lib/print_names.py)
-                  cm     the side of the square, in cm (every SnapEyes artwork is square); 0 for a thing that is not named by a size (the
-                         keyring: its name is the kind's name alone)
+                  cm     the side of the square, in cm; 0 for a thing that is not named by a size (the keyring: its name is the kind's name alone)
+                  h      only on a WIDE print (3:2, the shape of an artwork of two eyes): its height in cm, cm is then its width. Such a print is
+                         offered for a wide artwork only (src/shared/prints.ts fits)
                   sku    the merchOne SKU (api/_lib/print_rates.py must hold it: its cost and print file size)
                   price  the retail price in euro cents, final (no VAT is charged by SnapEyes); the shipping is added per country
                   on     1: offered; 0: kept for the orders made with it, not offered any more
@@ -43,7 +44,9 @@ Acrylic Block 10 x 10 cm at 39 EUR; and the Rectangular Keyring (blueprint 210, 
 THE KEYRING IS IN THE LIST WITH on 0: at 15 EUR it earns about 11 EUR (15 EUR less merchOne's 2.99 EUR with VAT and the payment fee; its
 shipping pays for itself), which is under margin_floor (15 EUR, the keyring's whole price), so the build would refuse it. The owner decides
 whether the floor gets an exception for it or its price changes; until then it is ready and not offered.
-2026-11-25, the owner decided: the keyring is 20 EUR and offered. It earns 15.75 to 16.07 EUR, over the floor; the rule is as it was."""
+2026-11-25, the owner decided: the keyring is 20 EUR and offered. It earns 15.75 to 16.07 EUR, over the floor; the rule is as it was.
+2026-11-25, the owner: a wide artwork (two eyes, 3:2) gets wide prints, it looks poor on a square. 2027-01-02: the canvas and the gloss metal of
+60 x 40 cm (merchOne 21.53 and 32.29 EUR without VAT), between the prices of the 40 and the 60 cm square."""
 PRINT_OFFER = {
     "currency": "eur",
     "markets": ["eu", "lt", "hr"],
@@ -57,8 +60,10 @@ PRINT_OFFER = {
         {"id": "metal30", "kind": "metal", "cm": 30, "sku": "ALP0300301HP", "price": 5900, "on": 1},
         {"id": "metal40", "kind": "metal", "cm": 40, "sku": "ALP0400401HP", "price": 7900, "on": 1},
         {"id": "metal60", "kind": "metal", "cm": 60, "sku": "ALP0600601HP", "price": 12900, "on": 1},
+        {"id": "metal60x40", "kind": "metal", "cm": 60, "h": 40, "sku": "ALP0600401HP", "price": 9900, "on": 1},
         {"id": "canvas40", "kind": "canvas", "cm": 40, "sku": "CVS0400401LMF2HC", "price": 4900, "on": 1},
         {"id": "canvas60", "kind": "canvas", "cm": 60, "sku": "CVS0600601LMF2HC", "price": 6900, "on": 1},
+        {"id": "canvas60x40", "kind": "canvas", "cm": 60, "h": 40, "sku": "CVS0600401LMF2HC", "price": 5900, "on": 1},
         {"id": "poster50", "kind": "poster", "cm": 50, "sku": "PSD0500501", "price": 3500, "on": 1},
         {"id": "block10", "kind": "block", "cm": 10, "sku": "ABS0100101", "price": 3900, "on": 1},
         {"id": "block20", "kind": "block", "cm": 20, "sku": "ABS0200201", "price": 7900, "on": 1},

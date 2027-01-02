@@ -301,7 +301,7 @@ export const hr: TryCopy = {
     badgeFallback: 'Samo vjerno povećanje',
     artwork: 'Vaše umjetničko djelo',
     composing: 'Slažemo…',
-    wallLine: 'Ispis možete naručiti čim dobijete datoteku.',
+    wallLine: 'Možete ga naručiti i na platnu ili metalu.',
     composeFailed: 'Ovaj pregled nismo uspjeli složiti.',
     previewReduced: 'Pregled je smanjen i ima vodeni žig.',
     previewFile: (square: boolean): string => (square

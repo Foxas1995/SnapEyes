@@ -166,8 +166,8 @@ for n in range(1, 9):
     left = {what: [s for s in live if C._problem(s, ps) is None] for what, ps in
             (("every eye fails both rules, bar pupils", [fail] * n), ("no eye was measured", [{}] * n), ("one eye fails", [{**fail, "gate": {"lid": {"ok": True}, "fill": {"ok": True}}}] * (n - 1) + [fail]))}
     check(f"{n} eye{'s' if n > 1 else ''}: a style can be shown when every eye fails, when one does, and when none was measured", all(left.values()), left)
-check("for two eyes it is Clean Duo, for three and more Family Orbit: the plain ones, without an effect; every other pair and family waits for clean eyes as before",
-      [s for s in C.STYLES if C.STYLES[s]["group"] in ("duo", "grp") and C.ceiling(s, max(2, C.STYLES[s]["eyes"][0])) == "live" and C.gate_policy(s) != "hard"] == ["duo.clean_duo", "grp.orbit"],
+check("for two eyes it is Clean Infinity, the plain one, and Radiance Duo (the collision family draws no bar pupil), for three and more Family Orbit; Clean Duo is retired; every other pair and family waits for clean eyes as before",
+      sorted(s for s in C.STYLES if C.STYLES[s]["group"] in ("duo", "grp") and C.ceiling(s, max(2, C.STYLES[s]["eyes"][0])) == "live" and C.gate_policy(s) != "hard") == ["duo.clean", "duo.radiance", "grp.orbit"],
       [(s, C.gate_policy(s)) for s in C.STYLES if C.STYLES[s]["group"] in ("duo", "grp")])
 
 n, m = sum(RESULTS), len(RESULTS)

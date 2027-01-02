@@ -21,7 +21,7 @@ FX_COLS = ("metric", "value", "src", "cmp", "dev", "br")
 FILTERS = ("market", "lang", "dev", "br")
 OWN = "own"          # the owner's own tests: a page opened with ?utm_source=own (the tab keeps the code). They are left out of every count below unless the filter asks for them
 GROUPS = {"src": 2, "cmp": 3, "trm": 4, "cnt": 5}          # how many of src, med, cmp, trm, cnt a row of the sources page is keyed by
-PAGE_STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift", "mail", "later", "back", "cam", "cam_on", "cam_no", "seen", "gift_go")     # mail, later, back: api/_lib/lead.py; soft_*: a soft photo offered and gone on with (src/try/soft.ts)
+PAGE_STEPS = ("landing", "try", "photo", "result", "soon", "buy", "order", "soft_offer", "soft_go", "gift", "mail", "later", "back", "cam", "cam_on", "cam_no", "seen", "gift_go", "print_pick")     # mail, later, back: api/_lib/lead.py; soft_*: a soft photo offered and gone on with (src/try/soft.ts)
 SERVER_STEPS = ("an", "anok", "en", "rs", "sv", "co", "pd", "help")
 FUNNEL = ("landing", "try", "photo", "result", "seen", "buy", "order")      # the page steps in the order a visit meets them (soon is a branch of buy)
 PHOTO_METRICS = ("an_verdict", "an_res", "an_ori", "an_iris", "an_source", "an_how", "an_lm", "an_lres", "an_zoom", "an_torch", "an_lfail", "an_dark", "an_zv", "an_lit", "an_by", "en_cls", "en_pupil", "en_gate", "en_reason", "set_eyes", "sv_style")

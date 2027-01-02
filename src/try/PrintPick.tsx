@@ -2,9 +2,9 @@ import React from 'react';
 import type { Lang } from '../shared/lang';
 import { countriesByName, countryName, type OfferedPrint, type PrintKind, kindAbout, madeText, printLabel, wayText } from '../shared/prints';
 
-// The print picker. It was the print option of /try's buy card; since 2026-11-21 a print is offered AFTER the purchase, on the order page
-// (src/order/PrintOffer.tsx), and the buy card shows none (the owner: a big price at the first checkout scares). The component takes its
-// words and its language from the page that shows it, so the order page does not load /try's dictionary for it.
+// The print picker of the order page (src/order/PrintOffer.tsx): every print, after the purchase. The buy card of /try offers two of them with the artwork
+// (./PrintRows.tsx, since 2027-01-02) and shares the picture of a print (PrintMock). The component takes its words and its language from the page that shows it,
+// so the order page does not load /try's dictionary for it.
 
 /** The words of the picker (src/order/copy*.ts offer has them). none: the first line of the list, chosen while no print is. */
 export interface PrintWords {
@@ -68,7 +68,7 @@ export const PrintPick: React.FC<Props> = (p) => {
         }}>
         <option value="">{w.none}</option>
         {p.offered.map((o) => (
-          <option key={o.id} value={o.id}>{w.option(printLabel(o.kind, o.cm, lang), p.fmt(o.price))}</option>
+          <option key={o.id} value={o.id}>{w.option(printLabel(o.kind, o.cm, lang, o.h), p.fmt(o.price))}</option>
         ))}
       </select>
       {sel && (
@@ -76,7 +76,7 @@ export const PrintPick: React.FC<Props> = (p) => {
           {kindAbout(sel.kind, lang) && <p data-testid="print-about" className="mt-2 text-[11px] text-zinc-300 leading-relaxed">{kindAbout(sel.kind, lang)}</p>}
           <p data-testid="print-made" className="mt-1 text-[11px] text-zinc-300 leading-relaxed">{madeText(sel.kind, lang)}</p>
           <div className="mt-3 flex gap-3 items-start">
-            <PrintMock kind={sel.kind} src={p.artSrc} alt={w.mockAlt(printLabel(sel.kind, sel.cm, lang))} />
+            <PrintMock kind={sel.kind} wide={!!sel.h} src={p.artSrc} alt={w.mockAlt(printLabel(sel.kind, sel.cm, lang, sel.h))} />
             <div className="flex-1 min-w-0">
               <label className="block text-[11px] text-zinc-300" htmlFor="print-country">{w.country}</label>
               <select id="print-country" data-testid="print-country" className={SELECT} disabled={p.busy} value={p.choice.country}
@@ -118,10 +118,10 @@ const MOCK: Record<PrintKind, { outer: string; inner: string; gloss: boolean; bo
   keyring: { outer: 'p-[3px] bg-gradient-to-br from-white/50 via-white/10 to-white/30 shadow-[0_3px_10px_rgba(0,0,0,0.55)]', inner: 'rounded-[5px]', gloss: true, box: 'w-[70px] h-24 mx-[13px] rounded-[8px]' },
 };
 
-export const PrintMock: React.FC<{ kind: PrintKind; src?: string; alt: string }> = ({ kind, src, alt }) => {
+export const PrintMock: React.FC<{ kind: PrintKind; wide?: boolean; src?: string; alt: string }> = ({ kind, wide, src, alt }) => {
   const m = MOCK[kind];
   return (
-    <div data-testid="print-mock" data-kind={kind} className={`relative ${m.box ?? 'w-24 h-24 rounded-[3px]'} shrink-0 ${m.outer}`}>
+    <div data-testid="print-mock" data-kind={kind} className={`relative ${m.box ?? (wide ? 'w-28 h-[75px] rounded-[3px]' : 'w-24 h-24 rounded-[3px]')} shrink-0 ${m.outer}`}>
       {kind === 'keyring' && <span aria-hidden="true" className="absolute -top-2 left-1/2 -ml-[6px] w-3 h-3 rounded-full border-2 border-zinc-300" />}
       <div className={`relative w-full h-full overflow-hidden bg-black ${m.inner}`}>
         {src ? <img src={src} alt={alt} draggable={false} className="w-full h-full object-contain select-none" /> : <span className="sr-only">{alt}</span>}

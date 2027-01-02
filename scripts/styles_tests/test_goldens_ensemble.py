@@ -120,7 +120,7 @@ check("importing the style package and the catalogue loads no engine family (the
 reg = {sid: CT.STYLES[sid] for sid in STYLES}
 eng = {sid: CT.ENGINE[sid] for sid in STYLES}
 check("the registry has the twelve styles (Galaxy Duo, Galaxy Family and Powder Family since 2026-11-02) at a live ceiling (since 2026-10-27; never orderable until the owner's tick: the default holds them at preview), in the art price class, with the HARD gate and the lid rule",
-      all(d["stage"] == "live" and d["stage_by_eyes"] == {} and d["price_class"] == "art" and d["gate"] == ("advisory" if s in ("duo.clean_duo", "grp.orbit") else "hard") and d["legacy"] == 0 for s, d in reg.items())
+      all(d["stage"] == ("retired" if s == "duo.clean_duo" else "live") and d["stage_by_eyes"] == {} and d["price_class"] == "art" and d["gate"] == ("advisory" if s in ("duo.clean_duo", "duo.radiance", "grp.orbit") else "hard") and d["legacy"] == 0 for s, d in reg.items())
       and all(e["gate_rules"] == "lid" and e["plates"] == [] and e["atlas"] == [] for e in eng.values()), {s: (d["stage"], d["gate"]) for s, d in reg.items()})
 check("their engine is the ensemble family with the design of each look; the names are the owner's (Clean Duo, Radiance Duo, Family Orbit, Light Circle, Radiance Family, "
       "Nebula Duo, Nebula Family, Supernova Duo, Supernova Family, Galaxy Duo, Galaxy Family, Powder Family)",
@@ -146,9 +146,10 @@ check("a working copy of 2048 px for every eye count (the master reads each eye 
       {s: reg[s]["tile_order"] for s in STYLES})
 CT.set_override_source(lambda sid, n: None)
 # Supernova Family was sold up to seven eyes (2026-10-22: 54 of the 52 s of a 60 s call); eight too since 2026-10-28 (112 s of 120)
-check("with no tick of the owner every new style is at preview for every eye count it takes (Supernova Family at eight eyes too since 2026-10-28): previewable for a customer, renderable, and orderable for no one",
+check("with no tick of the owner every new style is at preview for every eye count it takes (Supernova Family at eight eyes too since 2026-10-28): previewable for a customer, renderable, and orderable for no one; Clean Duo, retired on 2027-01-02, is still renderable and nothing else",
       all(CT.stage_of(s, n) == "preview" and CT.previewable(s, n) and CT.renderable(s, n) and not CT.orderable(s, n, strict=False)
-          for s in STYLES for n in range(reg[s]["eyes"][0], reg[s]["eyes"][1] + 1)), "")
+          for s in STYLES if s != "duo.clean_duo" for n in range(reg[s]["eyes"][0], reg[s]["eyes"][1] + 1))
+      and CT.renderable("duo.clean_duo", 2) and not CT.previewable("duo.clean_duo", 2) and not CT.orderable("duo.clean_duo", 2, strict=False), "")
 check("the canvases the registry lists are canvases each look draws, its default first where the default does not depend on the eye count",
       all(set(eng[s]["canvases"]) <= set(HL.looks()[STYLES[s]]["canvases"]) for s in STYLES)
       and eng["duo.clean_duo"]["canvases"][0] == "3:2" and eng["grp.orbit"]["canvases"][0] == "1:1", {s: eng[s]["canvases"] for s in STYLES})

@@ -671,9 +671,9 @@ const BANNED_CLAIMS = /ready to print|print[- ]ready|druckfertig|druckbereit|100
 const LABEL_KEYS_GONE = ['example.chip', 'example.vis', 'example.photo', 'final.chip', 'wall.stageLabel', 'more.railLabel'];
 const VIS_WORD_STAYS = ['faq.items.3.a'];
 // 2026-11-21: the pricing line has a second wording for the state in which the server sells prints (pricing.notIncludesPrints, src/landing/ordering.ts
-// usePrintsOffered): it KEEPS the sentence (a print is an order of its own, made from the order page after the artwork is ready) and adds where a print is ordered,
-// so it is one of the strings that say it. The FAQ answer's prints wording (faq.items.1.aPrints) does not hold the sentence: it says what the order is instead.
-const PRINTING_KEYS = ['pricing.notIncludes', 'pricing.notIncludesPrints', 'faq.items.1.a', 'styles.wallFile'];
+// usePrintsOffered). 2027-01-02: a print can be ordered together with the artwork, so that wording no longer holds the sentence (it says printing is not in this price
+// and that a print can be added). The FAQ answer's prints wording (faq.items.1.aPrints) does not hold the sentence: it says what the order is instead.
+const PRINTING_KEYS = ['pricing.notIncludes', 'faq.items.1.a', 'styles.wallFile'];
 const HONESTY = {
   en: {
     visWord: /visuali[sz]ation/i,

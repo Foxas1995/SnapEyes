@@ -76,21 +76,21 @@ export async function run(): Promise<Row[]> {
         && byId(on, 'print').q === item('print').q && on.length === open.length && on.every((e, i) => e.id === open[i].id && (e.id === 'print' || e.id === 'printit' || e.a === open[i].a) && e.q === open[i].q)
         && c.faq.items.filter((i) => 'aPrints' in i).map((i) => i.id).join() === 'print,printit');
     check(`${l}: the prints wording of "Can I print it?" is the old answer with ONE sentence replaced (the one that says we do not print or ship), its tokens kept; the answer `
-      + '"Do you print or ship it?" and the pricing line name no price, hold no dash, and the pricing line keeps its sentence of before',
+      + '"Do you print or ship it?" and the pricing line name no price, hold no dash, and the pricing line with prints is a sentence of its own (2027-01-02: a print can be ordered with the artwork or later)',
       lost.length === 1 && gained.length === 1 && (item('printit').aPrints ?? '').includes('{printMax}') && (item('printit').aPrints ?? '').includes('{printMaxCm}')
         && !/[0-9€$]/.test((item('print').aPrints ?? '') + gained[0]) && !DASH.test((item('print').aPrints ?? '') + gained[0] + c.pricing.notIncludesPrints)
-        && c.pricing.notIncludesPrints.startsWith(`${c.pricing.notIncludes} `) && !/[0-9€$]/.test(c.pricing.notIncludesPrints)
+        && c.pricing.notIncludesPrints.length > 60 && !c.pricing.notIncludesPrints.startsWith(c.pricing.notIncludes) && !/[0-9€$]/.test(c.pricing.notIncludesPrints)
         && (item('print').aPrints ?? '').length > 120 && item('print').aPrints !== item('print').a, `${lost.length} lost, ${gained.length} gained`);
   }
-  check('nine different wordings (none is a copy of another language), and the English one says the three things: the order is the digital file, it can be printed anywhere, '
-    + 'and a print can be ordered from us on the order page once the artwork is ready',
+  check('nine different wordings (none is a copy of another language), and the English one says the three things: the choice at the order (the file alone, or with a print on canvas or metal), what can be ordered later, '
+    + 'and that the file can be printed anywhere',
     new Set(LANGS.map((l) => (COPIES[l].faq.items.find((i) => i.id === 'print') as { aPrints?: string }).aPrints)).size === LANGS.length
       && new Set(LANGS.map((l) => COPIES[l].pricing.notIncludesPrints)).size === LANGS.length
-      && /your order is the digital file/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)
-      && /print it anywhere yourself/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)
-      && /Once your artwork is ready, you can also order a print from us on your order page/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)
+      && /you choose the digital file alone or the file with a print on canvas or glossy metal, made to order and shipped to you/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)
+      && /The file itself you can print anywhere/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)
+      && /Later, on your order page, you can also order it/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)
       // 2026-11-24: the list of that day (acrylic glass, glossy metal, canvas, poster, acrylic block); no digit in the answer (check:landing holds that)
-      && /behind acrylic glass, on glossy metal, on canvas, as a poster or as an acrylic block, each made to order and shipped to you/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)
+      && /behind acrylic glass, as a poster or as an acrylic block/.test((en.faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)
       && LANGS.every((l) => !/\d/.test((COPIES[l].faq.items.find((i) => i.id === 'print') as { aPrints: string }).aPrints)));
   // the Australian market replaces FAQ items by its own (no print is sold there, and the store names no such market): its copy keeps what it had
   const au = copyForMarket(COPIES.en, 'au' as never);

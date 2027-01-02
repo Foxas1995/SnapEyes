@@ -74,7 +74,7 @@ for name in ('Halo', 'Sparks', 'Aurora', 'Nebula', 'Supernova', 'Spiral Galaxy')
     ITEMS[f'{key}_own'] = (src, 'square', 1.0)
 # Kiss Collision is the landing's own tile of it (our own eye and the dark brown example eye, drv_w06), not /try's picture of the style, whose brown eye
 # (drv_w03) shows eyelid skin at the top of its iris (the owner's sample rule)
-for name in ('duo_infinity_by', 'duo_clean_by', 'duo_thread_by', 'duo_radiance_bd', 'duo_kiss_bb'):
+for name in ('duo_infinity_by', 'duo_clean_by', 'duo_galaxy_bd', 'duo_radiance_bd', 'duo_kiss_bb'):
     ITEMS[name] = (art(name), 'wide', 1.0)
 ITEMS['fam_radiance_4'] = (art('fam_radiance_4'), 'wide', 0.95)
 ITEMS['fam_trio'] = (art('fam_trio'), 'square', 1.0)
