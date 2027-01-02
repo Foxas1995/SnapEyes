@@ -100,7 +100,7 @@ def patch_retouched():
 
 
 def scratch_render(design, eyes, fmt, size, names, date, bg, clean, opts, layout):
-    o = dict(CC.PRODUCTION)
+    o = dict(CC.PRODUCTION, **CC.WOVEN)
     o.update(opts)
     return CO.render(design, eyes, fmt=fmt, size=size, names=names or None, date=date or None, bg=bg, clean=clean, opts=o, layout=layout)
 

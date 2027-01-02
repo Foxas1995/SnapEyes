@@ -346,6 +346,9 @@
       "fam_4": {
         "d": "Quatre iris, avec de la poudre à leurs couleurs."
       },
+      "fam_chain": {
+        "d": "Trois iris alignés, chacun se fond dans le suivant."
+      },
       "fam_orbit": {
         "d": "Un iris au centre, la famille en orbite autour de lui."
       },

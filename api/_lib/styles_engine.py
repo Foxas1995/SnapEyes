@@ -378,12 +378,12 @@ ENGINE = {
         "wave": "R2"
     },
     "grp.chain": {
-        "engine": {"module": "collision", "design": "chain"},
+        "engine": {"module": "collision", "design": "chain", "clean": 1},
         "design_by_eyes": {},
         "canvases": ["3:2", "3:1", "9:19.5"],
         "gate_rules": "lid",
-        "plates": ["P-SN-CLOUD", "P-CX-JET"],
-        "atlas": ["chips"],
+        "plates": [],
+        "atlas": [],
         "steps": {},
         "fill_side": 1536,
         "wave": "R2"

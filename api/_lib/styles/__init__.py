@@ -38,7 +38,7 @@ ENGINE_FAMILIES = ("singles", "collision", "universe", "lumen", "ensemble")     
 # hashes of the golden files and v3steps compares them), and when paid masters change that no golden holds (9): a plan records the version it was
 # made under and the master step holds an order whose plan was made under another one (engine_skew: a deploy between payment and master must never
 # draw a picture the preview did not show).
-ENGINE_V = 16         # 1: step A (the prototype's seed, from the bytes of the iris); 2: step B of the seed change for the singles (WP5B: from the eye ids and the plan's
+ENGINE_V = 17         # 1: step A (the prototype's seed, from the bytes of the iris); 2: step B of the seed change for the singles (WP5B: from the eye ids and the plan's
                       # seed key); 3: step B for the collision family (WP7B: the same seed, the names out of it, the pixel decisions made once and frozen in the plan);
                       # 4: step B for the universe family (WP8B: the same seed, the per eye seeds derived from it, the plates version in every pick, the pair's fallback frozen);
                       # 5: the finish of the pair designs of the collision family (pairs design phase 1: an antialiased crumble, the hairline only where both bands are dark, finer
@@ -90,6 +90,8 @@ ENGINE_V = 16         # 1: step A (the prototype's seed, from the bytes of the i
                       # 16: Iris Echo of an eye with a wide pupil (2026-12-31, the owner's own eye: a broad black ring round the iris): the echo starts at the pupil's
                       #   edge behind the iris (lumen echo.py echo_rho). Every other picture, and Iris Echo of an eye whose pupil hides behind the iris, draws byte
                       #   for byte as under 15 (no golden changed); a plan made under 15 holds with engine_skew all the same (one version for every style)
+                      # 17 (2027-01-02): the infinities and the chain join as one flowing picture (collision/flow.py: one pupil size, a lit rim, soft shadows, no seam), the plain pair larger; the chain
+                      #   is offered for three and four eyes and is drawn without powder
 SAME_PICTURES = ((14, 13),)  # (ENGINE_V, an earlier version whose every plan this one draws byte for byte as it did): steps.check_skew lets such a plan through
 
 

@@ -133,9 +133,9 @@ def raises(fn, exc):
 
 # ============================================================================================ 1. the family in the repository
 section("1. the family in the repository")
-check("the family has its modules (the prototype's collision.py is engine.py; the compositor, the scenes, the seam plan and the lens mode are its own; the powder, the "
+check("the family has its modules (the prototype's collision.py is engine.py; the compositor, the scenes, the seam plan, the lens mode and the flowing join of 2027-01-02 are its own; the powder, the "
       "raster, the extras, the fill, the haze, the kit and the JET and RIVER plates), and the style catalogue sees the family built",
-      FAMILY_FILES == ["__init__.py", "compositor.py", "engine.py", "extra.py", "fill.py", "haze.py", "jetplates.py", "kit.py", "lens_mode.py", "powder.py", "raster.py",
+      FAMILY_FILES == ["__init__.py", "compositor.py", "engine.py", "extra.py", "fill.py", "flow.py", "haze.py", "jetplates.py", "kit.py", "lens_mode.py", "powder.py", "raster.py",
                        "scenes.py", "seam_plan.py"]
       and CT.engine_built("collision") and ST.family("collision").__name__ == "_lib.styles.collision" and len(COLLISION_STYLES) == 5, (FAMILY_FILES, COLLISION_STYLES))
 mods = [os.path.join(FAMILY, f) for f in FAMILY_FILES]
@@ -211,20 +211,20 @@ check("the cost table is honest about the Trio (review of WP7A) and WP7B caps it
       and 52.0 < trio4["need_s"] < 53.0 and (trio4["ok"] if CO.WORK_BUDGET_S > 53.0 else (trio4["why"] == "time" and not trio4["ok"]))
       and abs(CO.break_even_factor("collision.trio", 3, side=4096, budget=52.0) - 1.58) < 0.01
       and trio2["ok"] and 39.0 < trio2["need_s"] < 41.0 and 1000 < trio4["est_mb"] < CO.MEM_BUDGET_MB
-      and all(CO.measured(k, n, sd) is None for k, n, sd in (("collision.family", 8, 2048), ("collision.infinity", 2, 2048), ("singles.powder", 1, 4096), ("collision.trio", 3, None)))
+      and all(CO.measured(k, n, sd) is None for k, n, sd in (("collision.family", 8, 2048), ("collision.kiss", 2, 2048), ("singles.powder", 1, 4096), ("collision.trio", 3, None)))
       and CO.cpu("collision.family", 8, 2048) == 16.8, (trio4, trio2))
 # WP18 (the catalogue switch): this check said that no stage was raised (every collision style at the laboratory ceiling). The cutover raised Family Colours to a live
 # ceiling for three eyes and to preview for four to eight, the three pair designs to preview; the chain stays in the laboratory; the registry's EFFECTIVE_DEFAULT holds
 # everything at preview until the owner's tick.
 check("the stages: the three pair designs and Family Colours for three to eight eyes have a live ceiling (the owner raised them on 2026-10-27, after the 4K master of each was "
-      "drawn on production), the chain stays in the laboratory; the default holds them at preview, so nothing is orderable before the owner's tick, and the admin can look at all five",
+      "drawn on production), and so has the chain for three and four eyes since 2027-01-02 (five and six stay in the laboratory); the default holds them at preview, so nothing is orderable before the owner's tick, and the admin can look at all five",
       all(CT.ceiling(i, 2) == "live" for i in ("duo.collision_infinity", "duo.clean", "duo.kiss_collision"))
       and [CT.ceiling("grp.collision", n) for n in range(3, 9)] == ["live"] * 6
-      and all(CT.ceiling("grp.chain", n) == "lab" for n in range(3, 7))
+      and [CT.ceiling("grp.chain", n) for n in range(3, 7)] == ["live", "live", "lab", "lab"]
       and all(not CT.orderable(i, n, strict=False) for i in COLLISION_STYLES for n in range(CT.eyes_range(i)[0], CT.eyes_range(i)[1] + 1))
-      and all(CT.stage_with(i, n, None) == ("lab" if i == "grp.chain" else "preview") for i in COLLISION_STYLES for n in range(CT.eyes_range(i)[0], CT.eyes_range(i)[1] + 1))
-      and all(CT.previewable(i, n) for i in COLLISION_STYLES if i != "grp.chain" for n in range(CT.eyes_range(i)[0], CT.eyes_range(i)[1] + 1))
-      and not any(CT.previewable("grp.chain", n) for n in range(3, 7))
+      and all(CT.stage_with(i, n, None) == ("lab" if i == "grp.chain" and n > 4 else "preview") for i in COLLISION_STYLES for n in range(CT.eyes_range(i)[0], CT.eyes_range(i)[1] + 1))
+      and all(CT.previewable(i, n) for i in COLLISION_STYLES for n in range(CT.eyes_range(i)[0], CT.eyes_range(i)[1] + 1) if i != "grp.chain" or n < 5)
+      and not any(CT.previewable("grp.chain", n) for n in (5, 6))
       and all(CT.previewable(i, n, admin=True) for i in COLLISION_STYLES for n in range(CT.eyes_range(i)[0], CT.eyes_range(i)[1] + 1)),
       [(i, CT.ceiling(i, 3 if i.startswith("grp") else 2), CT.stage_with(i, 3 if i.startswith("grp") else 2, None)) for i in COLLISION_STYLES])
 check("the family is the only place that writes the scene keys: they are the registry's ids (part of the prototype's seed, which only opts seed_mode legacy still uses), and scripts/check_styles.mjs allows exactly that file",
@@ -243,6 +243,11 @@ check("the recording used the plates the owner's boards had: exactly the two ret
 check("the step B recording is the step B recording: it says step B, holds the frozen decisions of every case, and names the sha256 of the step A file it was made beside",
       GOLD.get("step") == "B" and all("frozen" in g for g in G.values()) and GOLD.get("stepA_file_sha256") and GOLD_A.get("step") is None
       and GOLD["fixtures"] == GOLD_A["fixtures"] and sorted(G) == sorted(G_A), (GOLD.get("step"), GOLD_A.get("step")))
+
+# 2027-01-02: the infinities and the chain of a customer join by collision/flow.py (PRODUCTION join "flow"), held by test_infinity_flow.py. This suite keeps pinning the shared engine (the
+# scenes, the powder, the compositor, the words, the plan freeze) through the woven lens of before, which every other value of the option still draws: the recordings are of it.
+JOIN_LIVE = CX.PRODUCTION["join"]
+CX.PRODUCTION.update(CC.WOVEN)
 
 LAST = {}
 SEEN = {"t": [], "plans": {}, "black": {}, "k": {}}
@@ -310,7 +315,7 @@ with mock.patch.dict(CMP.PRESETS["ref"], {"a_in": 0.70}), mock.patch.dict(CMP.PR
     moved = CC.render_case(port_render, C.Iris, FIX, [c for c in ALL if c["key"] == "infinity.blue+green.3:2.1024"][0], {})
 check("the replay can fail: a change of the strength of the contact edge moves the hash of a pair", moved["sha"] != G["infinity.blue+green.3:2.1024"]["sha"])
 check("the production switches of the family are what the recording passed: the contact edge of the owner's reference and the prototype's own defaults for everything else",
-      CX.PRODUCTION == CC.PRODUCTION and CX.PRODUCTION["edge"] == "ref" and CX.PRODUCTION["zone_c"] is True and CX.PRODUCTION["seam"] == "plan" and CX.PRODUCTION["seam_dust"] is False,
+      CX.PRODUCTION == dict(CC.PRODUCTION, **CC.WOVEN) and JOIN_LIVE == CC.PRODUCTION["join"] == "flow" and CX.PRODUCTION["edge"] == "ref" and CX.PRODUCTION["zone_c"] is True and CX.PRODUCTION["seam"] == "plan" and CX.PRODUCTION["seam_dust"] is False,
       CX.PRODUCTION)
 
 section("2b. step A: the scratch prototype's own pictures drawn with the prototype's seed (opts seed_mode legacy): the proof that step B changed the seed and the place of the decisions and nothing else")
@@ -581,7 +586,7 @@ a = CC.render_case(port_render, C.Iris, FIX, [c for c in ALL if c["key"] == "kis
 check("the same eyes twice in one process give the same picture; so does a fresh Iris of the same bytes", a["sha"] == G["kiss.blue+brown.3:2.1024"]["sha"])
 code = ("import sys; sys.path.insert(0, %r); sys.path.insert(0, %r); import hashlib, numpy as np, collision_cases as CC; from _lib.styles import core as C, collision as CX; C.IRIS_FINISH = False; "
         "fx = {n: CC.fixture_bytes(n) for n in ('blue', 'brown', 'green')}; "
-        "r = CX.render('infinity', [C.Iris(fx['blue'], 'a'), C.Iris(fx['green'], 'b')], '3:2', 512, ['Anna', 'Max']); "
+        "CX.PRODUCTION['join'] = 'woven'; r = CX.render('infinity', [C.Iris(fx['blue'], 'a'), C.Iris(fx['green'], 'b')], '3:2', 512, ['Anna', 'Max']); "
         "t = CX.render('trio', [C.Iris(fx[n], n) for n in ('blue', 'brown', 'green')], '1:1', 512); "
         "print(hashlib.sha256(np.ascontiguousarray(np.asarray(r.img)).tobytes()).hexdigest(), hashlib.sha256(np.ascontiguousarray(np.asarray(t.img)).tobytes()).hexdigest())") % (API, HERE)
 hs = []
@@ -1190,7 +1195,7 @@ section("10. pairs design phase 1 (2026-10-14): the finish of the two-iris desig
 
 
 def finish_render(design, names_, fmt, size, opts, clean=False, layout=None):
-    return CX.render(design, [EYEOBJ[n] for n in names_], fmt, size, None, None, "dark", clean, dict(CC.PRODUCTION, **opts), layout)
+    return CX.render(design, [EYEOBJ[n] for n in names_], fmt, size, None, None, "dark", clean, dict(CC.PRODUCTION, **CC.WOVEN, **opts), layout)
 
 
 def pix_sha(r):

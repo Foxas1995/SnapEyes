@@ -276,6 +276,13 @@ export const GALLERY: {
       "square": true
     },
     {
+      "id": "fam_chain",
+      "file": "fam_chain",
+      "price": "n",
+      "n": 3,
+      "src": "mixed"
+    },
+    {
       "id": "fam_nebula",
       "file": "fam_nebula_5",
       "price": "n",

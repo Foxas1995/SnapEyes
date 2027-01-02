@@ -14,6 +14,7 @@
 //   echo                             -> Iris Echo (2026-10-27, in Celestial Gold's place: the owner took Celestial Gold off)
 //   (Clean Duo, two irises and one gold thread, left on 2027-01-02: the owner does not like its look; Clean Infinity is the pair without an effect)
 //   duo_radiance                     -> Radiance Duo
+//   fam_chain                        -> Infinity Chain at three eyes (2027-01-02)
 //   fam_orbit, fam_circle, fam_radiance  -> Family Orbit, Light Circle and Radiance Family at four eyes
 //   duo_nebula, duo_supernova, fam_nebula, fam_supernova  -> Nebula Duo, Supernova Duo, Nebula Family (five eyes since 2026-11-02: 3:2, its picture fills the tile; at six and over it draws on 1:1 and its sky would stop short of the tile's edges) and Supernova Family (four eyes); added 2026-10-27
 //   duo_galaxy, fam_galaxy, fam_powder  -> Galaxy Duo, Galaxy Family (eight eyes) and Powder Family (six eyes), on black, so their 1:1 pictures sit in the tile without a seam; added 2026-11-02
@@ -52,6 +53,7 @@ export const TILE_STYLE: Readonly<Record<string, TileStyle>> = {
   fam_trio: { id: 'grp.collision', eyes: 3 },
   fam_4: { id: 'grp.collision', eyes: 4 },
   duo_radiance: { id: 'duo.radiance', eyes: 2 },
+  fam_chain: { id: 'grp.chain', eyes: 3 },
   fam_orbit: { id: 'grp.orbit', eyes: 4 },
   fam_circle: { id: 'grp.light_circle', eyes: 4 },
   fam_radiance: { id: 'grp.radiance', eyes: 4 },

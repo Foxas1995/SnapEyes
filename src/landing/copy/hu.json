@@ -346,6 +346,9 @@
       "fam_4": {
         "d": "Négy írisz, porral a saját színeikben."
       },
+      "fam_chain": {
+        "d": "Három írisz egy sorban, mindegyik átfolyik a következőbe."
+      },
       "fam_orbit": {
         "d": "Egy írisz középen, a család körülötte kering."
       },

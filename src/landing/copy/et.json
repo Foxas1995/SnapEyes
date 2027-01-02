@@ -346,6 +346,9 @@
       "fam_4": {
         "d": "Neli iirist, pulbriga nende endi värvides."
       },
+      "fam_chain": {
+        "d": "Kolm iirist reas, üks läheb sujuvalt üle teiseks."
+      },
       "fam_orbit": {
         "d": "Üks iiris keskel, pere tiirleb selle ümber."
       },

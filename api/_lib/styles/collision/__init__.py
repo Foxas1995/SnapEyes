@@ -62,6 +62,7 @@ from .. import text as TX
 from . import compositor as CC
 from . import engine as E
 from . import fill as FL
+from . import flow as FW
 from . import jetplates as JP
 from . import scenes as CL
 
@@ -83,8 +84,9 @@ MIX_MAX = 0.03                                                              # ..
 # one's (compositor._tone_layers; 0 is off, the picture of phase 2). Only the pixels of the band move, and they fade to no change at its edge; the fibres keep their contrast and colour.
 # tongue (pairs design phase 3, step 2): the tongues of the colour crossfade of the texture seam, "thin" as in phase 2 (reach 0.065 R, thin slivers) or "round" (seam_plan.TONGUE_ROUND: reach 0.05 R, rounder ends).
 PAIR_FINISH = {"rim": "both", "crumble_aa": 2.2, "dust": "fine", "valley": "deep", "seam_follow": "texture", "band_tone": 0.30, "tongue": "round"}
-PRODUCTION = {"edge": "ref", "zone_c": True, "seam": "plan", "seam_dust": False, "lens_mode": "auto", "trio_base": "crumble", **PAIR_FINISH}
-OPT_KEYS = frozenset(("edge", "zone_c", "seam", "seam_dust", "kiss_d", "hairline", "plates", "breakup", "rotate", "trio_base", "lens_mode", "plan_mode", "beta", "seed_mode",
+# join "flow" (2027-01-02, flow.py): the infinities and the chain join as the studio pictures the owner chose; without it, the woven lens of before.
+PRODUCTION = {"join": "flow", "edge": "ref", "zone_c": True, "seam": "plan", "seam_dust": False, "lens_mode": "auto", "trio_base": "crumble", **PAIR_FINISH}
+OPT_KEYS = frozenset(("join", "edge", "zone_c", "seam", "seam_dust", "kiss_d", "hairline", "plates", "breakup", "rotate", "trio_base", "lens_mode", "plan_mode", "beta", "seed_mode",
                       "support_budget", "strict_gate", "allow_bar", "exact_scale", "auto_hairline", "mem", "prm", "fill", "keep_cv", "flood", "seam_hw",
                       "seam_amp", "seam_lam", "seam_bend", "seam_fine", "seam_wave", "blend", "pad", "dp_sigma", "dp_rho",
                       "rim", "crumble_aa", "dust", "valley", "hair", "seam_follow", "seam_tex", "band_tone", "tongue"))
@@ -143,13 +145,13 @@ def _scene_of(design, n, layout, fmt, clean=False):
     with the arguments engine.render gives them. Raises what the constructor raises for a canvas it has no constants for (a KeyError of the eye count,
     a ValueError)."""
     if design in ("infinity", "kiss"):
-        return CL.pair_scene(fmt, 1024, 1.3, False, False, "clean" if clean else design)
+        return CL.pair_scene(fmt, 1024, 1.3, False, False, "clean" if clean else design, flow=PRODUCTION["join"] == "flow")
     if design == "trio":
         return CL.trio_scene(fmt, 1024, False, False)
     if design == "family":
         return CL.family_scene(n, layout, fmt, 1024, False, False)
     if design == "chain":
-        return CL.chain_scene(n, fmt, 1024, False, False)
+        return CL.chain_scene(n, fmt, 1024, False, False, flow=PRODUCTION["join"] == "flow")
     raise ValueError(design)
 
 
@@ -403,13 +405,17 @@ def selfcheck(r, design, spec_ids, names, date):
     from .. import selfcheck as SC
     t0 = time.perf_counter()
     img8 = r.img8
-    masks, minfo = CC.pure_masks(r.scene, r.tiles, r.cfg, pupil_fns=r.comp.pupils)
-    crops = []
-    for d, tl, m in zip(r.discs, r.tiles, masks):
-        t = d.g.shape[0]
-        ox, oy = d.x0 - tl.x0, d.y0 - tl.y0
-        crops.append(m[oy:oy + t, ox:ox + t])
-    del masks
+    flow = r.info.get("join") == "flow"                  # flow.py: no seam band and no contact strip, one iris flows into the other (its own masks and its own T2)
+    if flow:
+        crops, minfo = FW.pure_masks(r.comp, r.discs), None
+    else:
+        masks, minfo = CC.pure_masks(r.scene, r.tiles, r.cfg, pupil_fns=r.comp.pupils)
+        crops = []
+        for d, tl, m in zip(r.discs, r.tiles, masks):
+            t = d.g.shape[0]
+            ox, oy = d.x0 - tl.x0, d.y0 - tl.y0
+            crops.append(m[oy:oy + t, ox:ox + t])
+        del masks
     sdm = getattr(r, "seam_dust_mask", None)
     if sdm is not None:                                  # the D15 dust (a laboratory switch, off in production) lies on the back iris by design
         for k, d in enumerate(r.discs):
@@ -425,6 +431,9 @@ def selfcheck(r, design, spec_ids, names, date):
         p = SC.iris_pixels(img8, d, mask=fn(xs, ys, 0.01))
         per.append(p["bad"])
         bad += p["bad"]
+    if flow:
+        per = FW.pupils_dark(img8, r.discs, r.comp.pupils)
+        bad = sum(per)
     rep["checks"]["t2"] = {"ok": bad == 0, "violations": bad, "per_iris": per}
     used = r.info.get("design_used", design)
     floors = t3_floors(used, r.scene, r.opts)
@@ -525,10 +534,13 @@ def resolve(spec, profiles=None, eyes=None):
     pups = [_pupil_of(p) for p in (profiles or [])]
     if design in ("infinity", "kiss"):
         kind = "clean" if clean else design
-        sc = CL.pair_scene(fmt, 1024, 1.3, has_text, False, kind)
+        flow = design == "infinity" and PRODUCTION["join"] == "flow"
+        sc = CL.pair_scene(fmt, 1024, 1.3, has_text, False, kind, flow=flow)
         u = (sc.rules[0].ux, sc.rules[0].uy)
         if design == "kiss":
             d_over_R = CL.D_KISS
+        elif flow:
+            d_over_R = FW.D_PAIR                         # every infinity is drawn at one distance (flow.py): no pupil turns it into the Kiss
         elif len(pups) == 2 and all(p is not None for p in pups):
             d_over_R, raw, over = CL.solve_infinity_d(PUPM.reach(pups[0], u), PUPM.reach(pups[1], (-u[0], -u[1])))
             if over:
@@ -555,7 +567,7 @@ def _log(r, used):
     """The facts of a render a Preview carries (small, JSON safe after steps._plain)."""
     i = r.info
     keep = ("design", "bg", "clean", "n", "gate_fail", "pupil_classes", "d_raw", "overlap_fallback", "lens_mode_used", "lens_K", "stack_d", "front", "rules",
-            "d_over_R", "wind_deg", "counts", "edge_modes", "auto_hairline", "edge_delta_320", "breakup_px", "plan_s", "vis", "chain_d_need")
+            "d_over_R", "wind_deg", "counts", "join", "edge_modes", "auto_hairline", "edge_delta_320", "breakup_px", "plan_s", "vis", "chain_d_need")
     log = {k: i[k] for k in keep if k in i}
     log["design_used"] = used
     log["fallback"] = i.get("fallback") or ("overlap_fallback" if i.get("overlap_fallback") else None)
@@ -581,7 +593,7 @@ def preview(eyes, spec, size=1024, check=False):
     r = render(design, eyes, fmt, size, names, date, "dark", clean, o, layout if design == "family" else None, key=key, frozen=fz)
     used = r.info.get("design_used", design)
     graded = [d.iris.graded(d.Sd) for d in r.discs]
-    r.comp.P = r.comp.A = None                           # the premultiplied layers only paste the irises; the checks read the front-most map and the geometry
+    r.comp.P = r.comp.A = r.comp.opens = None                           # the premultiplied layers only paste the irises; the checks read the front-most map and the geometry
     for tk in r.tiles:
         tk.rgb = tk.a = None                              # ... and the tiles' pixels are not read by pure_masks either (a 4096 px iris tile is 87 MB of float32)
     rep = selfcheck(r, design, [spec["style"], used, layout], names, date) if check else None

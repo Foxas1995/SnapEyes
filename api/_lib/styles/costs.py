@@ -269,13 +269,27 @@ PREVIEW.update({
 # this machine's yardstick was 0.951 of the spike's core, so the seconds are the measured ones divided by 0.951). A tuple, edited by hand with a measurement:
 #   collision.trio 4096: 23.5 s of render (two runs 23.5 and 23.6) and 3.1 s of self check = 26.6 s, 992 MB   -> 28.0 s (the spike's row: 15.4 s, 929 MB)
 #   collision.trio 2048: 16.1 s of render and 3.2 s of self check = 19.3 s, 778 MB                            -> 20.2 s (the spike's capped row: 11.5 s, 785 MB)
+#   the join of collision/flow.py (2027-01-02, this machine with other work beside it, so an upper bound: render and self check divided by 0.951): the pair with powder
+#   13.8 + 1.8 s, 566 MB; the plain pair, whose irises are a third larger, 16.4 + 2.8 s, 822 MB; the plain chain of four 15.5 + 2.2 s, 473 MB (three eyes: the same row)
 # At the slow factor 1.6 the trio from 4096 px sources needs 52.5 s of the 52 s budget (break-even factor 1.58: the spike's 2.80 was the 2048 px copy's), from a
 # 2048 px copy 40.0 s (break-even 2.17). The pairs, the families and the chains were measured too (suites/baseline.md section 13) and are also above their spike rows; they are not
 # here until the plan freeze re-bakes the whole table in one reviewed change, because the plan's section 10.3 and three suites pin the spike's figures.
 MEASURED = (
     ("collision.trio", 3, 4096, 28.0, 992),
     ("collision.trio", 3, 2048, 20.2, 778),
+    ("collision.infinity", 2, 4096, 16.4, 566),
+    ("collision.infinity", 2, 2048, 16.4, 566),
+    ("collision.infinity.clean", 2, 4096, 20.2, 822),
+    ("collision.infinity.clean", 2, 2048, 20.2, 822),
+    ("collision.chain.clean", 3, 4096, 18.6, 473),
+    ("collision.chain.clean", 3, 2048, 18.6, 473),
+    ("collision.chain.clean", 4, 4096, 18.6, 473),
+    ("collision.chain.clean", 4, 2048, 18.6, 473),
 )
+
+# The plain chain (ENGINE_V 17, 2027-01-02) had no row: the chain with its powder is the upper bound of every one (the same irises, and matter on top).
+MASTER["collision.chain.clean"] = dict(MASTER["collision.chain"])
+PREVIEW["collision.chain.clean"] = dict(PREVIEW["collision.chain"])
 
 
 # ----------------------------------------------------------------------------- keys

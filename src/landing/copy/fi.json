@@ -346,6 +346,9 @@
       "fam_4": {
         "d": "Neljä iiristä, jauhe kunkin omissa väreissä."
       },
+      "fam_chain": {
+        "d": "Kolme iiristä rivissä, ne sulautuvat toisiinsa."
+      },
       "fam_orbit": {
         "d": "Yksi iiris keskellä, perhe kiertoradalla sen ympärillä."
       },

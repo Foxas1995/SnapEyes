@@ -224,6 +224,12 @@ _CLEAN = {
     "3:2": (0.0, 0.315, 0.296, "H"), "5:4": (0.0, 0.315, 0.296, "H"), "1:1": (35.0, 0.21, 0.197, "S"),
     "4:5": (60.0, 0.20, 0.188, "H"), "9:19.5": (-90.0, 0.29, 0.273, "W"),
 }
+# 2027-01-02, the join of flow.py and the owner's studio pictures: the plain pair spans nine tenths of the width and lies flat on every canvas but the wallpaper, the chain nearly as much.
+_FLOW = {
+    "3:2": (0.0, 0.272, 0.256, "W"), "5:4": (0.0, 0.272, 0.256, "W"), "1:1": (0.0, 0.271, 0.255, "W"),
+    "4:5": (0.0, 0.271, 0.255, "W"), "9:19.5": (-90.0, 0.37, 0.348, "W"),
+}
+_FLOW_CHAIN = {"3:1": {4: 0.147, 5: 0.121, 6: 0.103}, "3:2": {3: 0.190, 4: 0.1475}, "9:19.5": {3: 0.32, 4: 0.25}}
 
 
 def _base(dim, W, H, S):
@@ -231,13 +237,13 @@ def _base(dim, W, H, S):
 
 
 def pair_scene(fmt="3:2", size=1024, d_over_R=1.275, names=False, has_date=False, kind="infinity", axis_deg=None,
-               R_scale=1.0, flip=False, key=None, front=None):
+               R_scale=1.0, flip=False, key=None, front=None, flow=False):
     """Two irises. kind: 'infinity' (Collision Infinity: S weave), 'clean' (Clean Infinity: bigger, weave, no matter),
     'kiss' (Kiss Collision: single front, crumble). front: for kiss 'a' | 'b' (which iris is in front)."""
     W, H = canvas_size(fmt, size)
     S = min(W, H)
     wall = fmt == "9:19.5"
-    table = {"infinity": _INF, "clean": _CLEAN, "kiss": _KISS}[kind]
+    table = {"infinity": _INF, "clean": _CLEAN, "kiss": _KISS}[kind] if not (flow and kind == "clean") else _FLOW
     ax, r0, r1, dim = table[fmt]
     Rr = (r1 if names else r0) * _base(dim, W, H, S) * R_scale
     if axis_deg is not None:
@@ -331,13 +337,17 @@ def trio_scene(fmt="1:1", size=1024, names=False, has_date=False, rotate=0, key=
 
 
 # ----------------------------------------------------------------------------- chains (Infinity Chain)
-def chain_scene(n, fmt="3:2", size=1024, names=False, has_date=False, key="grp.chain", d_over_R=None):
+def chain_scene(n, fmt="3:2", size=1024, names=False, has_date=False, key="grp.chain", d_over_R=None, flow=False):
     """Irises on a line, d = 1.40 R, S weave on every link (iris i in front on the +v = upper half of lens (i, i+1))."""
     if n < 3 or n > 6:
         raise ValueError("chain: 3-6 irises")
     W, H = canvas_size(fmt, size)
     S = min(W, H)
     d_ = max(D_CHAIN, d_over_R or 0.0)
+    if flow:
+        if n not in _FLOW_CHAIN.get(fmt, {}):
+            raise ValueError("chain: no scene for %d eyes on %s" % (n, fmt))
+        return _chain_line(n, fmt, W, H, S, _FLOW_CHAIN[fmt][n] * W * (0.94 if names else 1.0), (0.46 if names else 0.50) * H, names, has_date, key, d_)
     scale = ((n - 1) * D_CHAIN + 2.0) / ((n - 1) * d_ + 2.0)          # a wider spacing (big pupils) shrinks the irises, the chain keeps its width
     if fmt == "3:1":
         Rr = {4: 0.113, 5: 0.105, 6: 0.101}[n] * W * (0.94 if names else 1.0) * scale
@@ -352,6 +362,12 @@ def chain_scene(n, fmt="3:2", size=1024, names=False, has_date=False, key="grp.c
         return _column_chain(n, W, H, S, Rr, names, key, d_)
     else:
         raise ValueError("chain: 3:1, 3:2 or 9:19.5")
+    return _chain_line(n, fmt, W, H, S, Rr, cy, names, has_date, key, d_)
+
+
+def _chain_line(n, fmt, W, H, S, Rr, cy, names, has_date, key, d_):
+    if fmt == "9:19.5":
+        return _column_chain(n, W, H, S, Rr, names, key, d_)
     d = d_ * Rr
     total = (n - 1) * d
     x0 = W / 2 - total / 2

@@ -42,6 +42,7 @@ from . import powder as PW
 from . import raster as RS
 from . import scenes as CL
 from . import seam_plan as SP
+from . import flow as FW
 
 BG_DARK = (2, 2, 4)                      # #020204: near-black that still counts as black in the Y < 3/255 share (T4); the brief says #040406
 BG_CLEAN = (0, 0, 0)
@@ -508,15 +509,20 @@ def render(design, irises, fmt=None, size=1024, names=None, date=None, bg="dark"
         raise ValueError("input gate: eyelid or skin remnants in iris %s (restoration must remove them)" % info["gate_fail"])
     if (design in ("infinity", "kiss") and n != 2) or (design == "trio" and n != 3):
         raise ValueError("wrong number of eyes for " + design)
+    flow = o.get("join") == "flow" and (design == "chain" or (design == "infinity" and frozen.get("fallback") != "overlap_fallback" and frozen.get("lens") != "stack"))
     kind = {"infinity": "clean" if clean else "infinity", "kiss": "kiss"}.get(design)
     plan_pre = None
     if design in ("infinity", "kiss"):
         fmt = fmt or "3:2"
-        tmp = CL.pair_scene(fmt, size, 1.3, has_names, bool(date), kind)
+        tmp = CL.pair_scene(fmt, size, 1.3, has_names, bool(date), kind, flow=flow)
         u = (tmp.rules[0].ux, tmp.rules[0].uy)
         ra = PUPM.reach(pups[0], u)
         rb = PUPM.reach(pups[1], (-u[0], -u[1]))
-        if design == "infinity":
+        if flow:
+            # 2027-01-02: one distance for every pair (the pupils are drawn at one size, flow.prepare): no geometry to solve, no fallback, no stack lens
+            d_over_R = FW.D_PAIR
+            info.update(d_raw=d_over_R, reach=(ra, rb), overlap_fallback=False, lens_mode_used="weave", join="flow")
+        elif design == "infinity":
             d_over_R, raw, over = CL.solve_infinity_d(ra, rb)
             if "fallback" in frozen:
                 if frozen["fallback"] == "overlap_fallback":
@@ -539,7 +545,7 @@ def render(design, irises, fmt=None, size=1024, names=None, date=None, bg="dark"
                     info.update(stack_d=d_over_R, fallback="stack_contrast")
         else:
             d_over_R = o.get("kiss_d", CL.D_KISS)
-        build = lambda sz: CL.pair_scene(fmt, sz, d_over_R, has_names, bool(date), kind)
+        build = lambda sz: CL.pair_scene(fmt, sz, d_over_R, has_names, bool(date), kind, flow=flow)
     elif design == "trio":
         # the contacts of the measured isosceles are opened only as far as the pupils need (CL.trio_distances): a pupil that reaches into the partner's limb would have the front iris cut
         build = lambda sz: CL.trio_scene(fmt or "1:1", sz, has_names, bool(date), rotate=o.get("rotate", 0), base_mode=o.get("trio_base", "crumble"),
@@ -549,9 +555,11 @@ def render(design, irises, fmt=None, size=1024, names=None, date=None, bg="dark"
     elif design == "chain":
         fmt_c = fmt or ("3:2" if n <= 4 else "3:1")
         u_c = (0.0, 1.0) if fmt_c == "9:19.5" else (1.0, 0.0)
-        d_need = max(1.0 + max(PUPM.reach(pups[i], u_c), PUPM.reach(pups[i + 1], (-u_c[0], -u_c[1]))) + CL.D_INF_MARGIN for i in range(n - 1))
+        d_need = FW.D_CHAIN if flow else max(1.0 + max(PUPM.reach(pups[i], u_c), PUPM.reach(pups[i + 1], (-u_c[0], -u_c[1]))) + CL.D_INF_MARGIN for i in range(n - 1))
         info["chain_d_need"] = d_need
-        build = lambda sz: CL.chain_scene(n, fmt_c, sz, has_names, bool(date), d_over_R=d_need)
+        if flow:
+            info["join"] = "flow"
+        build = lambda sz: CL.chain_scene(n, fmt_c, sz, has_names, bool(date), d_over_R=d_need, flow=flow)
     else:
         raise ValueError(design)
     sc = build(size)
@@ -607,6 +615,13 @@ def render(design, irises, fmt=None, size=1024, names=None, date=None, bg="dark"
         res.img = res.img8 = res.comp = None
         res.info, res.scene, res.discs, res.irises, res.opts = info, sc, discs, irises, o
         return res
+    opens = None
+    if flow:
+        opens = []
+        for d_, p_ in zip(discs, pups):
+            op_, d_.g = FW.prepare(d_.g, p_)
+            opens.append(op_)
+        pups = [FW.pupil_after(p_) for p_ in pups]
     pals = make_pals(irises)
     geo = PW.Geo(sc)
     geo_can = PW.Geo(sc_can)
@@ -626,7 +641,7 @@ def render(design, irises, fmt=None, size=1024, names=None, date=None, bg="dark"
                  **({k_: o[k_] for k_ in PAIR_CFG_KEYS if k_ in o} if design in PAIR_DESIGNS else {}),
                  **({"hair_alpha": hair["alpha"], "hair_w": hair["w"], "hair_shift": hair["shift"]} if hair else {}))
     t_plan = time.perf_counter()
-    if seam_mode == "plan":
+    if seam_mode == "plan" and not flow:
         cfg.plans = {}
         for ri, r in enumerate(sc.rules):
             if r.mode != "weave":
@@ -653,7 +668,7 @@ def render(design, irises, fmt=None, size=1024, names=None, date=None, bg="dark"
                 cfg.dp_sigma = SP.TEXTURE_SEAM["split"]
     info["plan_s"] = round(time.perf_counter() - t_plan, 3)
     pupil_fns = {k: _pupil_fn(discs[k], pups[k]) for k in range(n)}
-    comp = CC.Compositor(sc, tiles, cfg, edge_modes, hair_cols, pupil_fns)
+    comp = FW.Flow(sc, tiles, cfg, edge_modes, hair_cols, pupil_fns).set_open(opens) if flow else CC.Compositor(sc, tiles, cfg, edge_modes, hair_cols, pupil_fns)
     # -- background and matter -----------------------------------------------------------------
     rnd = C.Rand(seed, "collision")
     mstats = {}

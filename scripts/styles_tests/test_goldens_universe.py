@@ -1991,10 +1991,10 @@ e_sk = raises(lambda: STP.check_skew(dict(plan13, engine_v=12)), STP.Hold)
 # the record that 14 drew every picture of 13 as it was, and a plan made under 15 is drawn
 e_13, e_14 = raises(lambda: STP.check_skew(plan13), STP.Hold), raises(lambda: STP.check_skew(plan14), STP.Hold)
 check("a plan made under ENGINE_V 13 was drawn as it was paid for under 14 (SAME_PICTURES: no picture of 13 changed), an older one held (engine_skew); since 15 (2026-12-10, the owner's softer "
-      "look changed every picture) a 13 or 14 plan is held and a 15 plan drawn; the master draws the plan's own look (a 13 plan without a look drew Echo, the default of 13, and draws Echo; "
+      "look changed every picture) a 13 or 14 plan is held and a plan of the running version drawn; the master draws the plan's own look (a 13 plan without a look drew Echo, the default of 13, and draws Echo; "
       "a 14 plan draws Lens), and the seed key of that look is the one of 13",
-      ST.ENGINE_V == 16 and ST.SAME_PICTURES == ((14, 13),) and getattr(e_13, "reason", None) == "engine_skew" and getattr(e_14, "reason", None) == "engine_skew"
-      and STP.check_skew(dict(plan14, engine_v=16)) is None
+      ST.ENGINE_V == 17 and ST.SAME_PICTURES == ((14, 13),) and getattr(e_13, "reason", None) == "engine_skew" and getattr(e_14, "reason", None) == "engine_skew"
+      and STP.check_skew(dict(plan14, engine_v=17)) is None
       and isinstance(e_sk, STP.Hold) and e_sk.reason == "engine_skew" and STP.master_opts(plan13)["look"] == "echo" and STP.master_opts(plan14)["look"] == "lens"
       and STP.master_opts(dict(plan13, design_used="vortex", opts={"look": "vortex"}))["look"] == "vortex"
       and U.seed_key("solo.universe", "echo", "single", {"look": "echo"})["opts"]["look"] is None

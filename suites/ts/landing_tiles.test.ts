@@ -57,8 +57,8 @@ export async function run(): Promise<R> {
   // --- names: the registry's, and no tile name in any language of the copy
   check('every tile prints the registry\'s name of the style it stands for (tileName), and the name is one of the registry\'s',
     ids.every((id) => { const r = tileRow(id); return !!r && tileName(id) === STYLES[r.id].name && tileName(id) === styleName(r.id); }), ids.map((id) => `${id}=${tileName(id)}`).join());
-  check('the names of the 29 tiles (Clean Duo left on 2027-01-02, the owner): the light family and the cosmos pairs and families have their tiles since 2026-10-27 (the owner raised them to live), Spiral Galaxy since 2026-10-30, Galaxy Duo, Galaxy Family and Powder Family since 2026-11-02, Iris Echo stands where Celestial Gold stood and the two extra Family Colours tiles are gone (the owner, 2026-10-27); Collision Infinity twice, Family Colours twice; no tile for the held Universe pair and family: release review H-M3',
-    ids.map(tileName).join(', ') === 'Radiance, Supernova, Nebula, Powder Burst, Universe, Halo, Iris Echo, Sparks, Aurora, Spiral Galaxy, Splash, Clean Iris, Collision Infinity, Collision Infinity, Nebula Duo, Supernova Duo, Galaxy Duo, Kiss Collision, Clean Infinity, Radiance Duo, Family Colours, Nebula Family, Supernova Family, Galaxy Family, Powder Family, Family Colours, Family Orbit, Light Circle, Radiance Family',
+  check('the names of the 30 tiles (Clean Duo left on 2027-01-02 and Infinity Chain came, the owner): the light family and the cosmos pairs and families have their tiles since 2026-10-27 (the owner raised them to live), Spiral Galaxy since 2026-10-30, Galaxy Duo, Galaxy Family and Powder Family since 2026-11-02, Iris Echo stands where Celestial Gold stood and the two extra Family Colours tiles are gone (the owner, 2026-10-27); Collision Infinity twice, Family Colours twice; no tile for the held Universe pair and family: release review H-M3',
+    ids.map(tileName).join(', ') === 'Radiance, Supernova, Nebula, Powder Burst, Universe, Halo, Iris Echo, Sparks, Aurora, Spiral Galaxy, Splash, Clean Iris, Collision Infinity, Collision Infinity, Nebula Duo, Supernova Duo, Galaxy Duo, Kiss Collision, Clean Infinity, Radiance Duo, Family Colours, Infinity Chain, Nebula Family, Supernova Family, Galaxy Family, Powder Family, Family Colours, Family Orbit, Light Circle, Radiance Family',
     ids.map(tileName).join(', '));
   check('a tile id the table does not know (or a hostile one: constructor, __proto__) has no row, no name, and is never for sale',
     ['nope', 'constructor', '__proto__', 'toString', ''].every((id) => tileRow(id) === null && tileName(id) === '' && tileState(id, trio).sale === 'soon' && tileState(id, trio).style === null), '');
@@ -137,7 +137,7 @@ export async function run(): Promise<R> {
   const rendered = await renderGate(states);
   const tileHtml = (si: number, lang: (typeof ALL)[number], id: string) => rendered.scenarios[si].langs[lang]!.tiles.find((t) => t.id === id)!.html;
   const shows = (html: string) => ({ chip: /class="lp-soon"/.test(html), price: /<b>/.test(html), state: /data-state="(\w+)"/.exec(html)?.[1] });
-  check('rendered: closed, every tile of the page says Soon in its own language and prints no price; the open page with one style ticked prints a price on that one tile only and Soon on the 28 others (Clean Duo left on 2027-01-02; the tile of Spiral Galaxy since 2026-10-30, the three of 2026-11-02); open with nothing ticked is as closed',
+  check('rendered: closed, every tile of the page says Soon in its own language and prints no price; the open page with one style ticked prints a price on that one tile only and Soon on the 29 others (Clean Duo left and Infinity Chain came on 2027-01-02; the tile of Spiral Galaxy since 2026-10-30, the three of 2026-11-02); open with nothing ticked is as closed',
     rendered.errors.length === 0 && rendered.pictures.length === 0
     && new Set(ALL.map((lang) => rendered.scenarios[0].langs[lang]!.soon)).size === ALL.length
     && ALL.every((lang) => {
@@ -145,7 +145,7 @@ export async function run(): Promise<R> {
       return rendered.scenarios[0].langs[lang]!.tiles.every((t) => shows(t.html).chip && !shows(t.html).price && t.html.includes(`>${soon}</span>`))
         && rendered.scenarios[2].langs[lang]!.tiles.every((t) => shows(t.html).chip && !shows(t.html).price)
         && rendered.scenarios[1].langs[lang]!.tiles.filter((t) => shows(t.html).price).map((t) => t.id).join() === 'powder'
-        && rendered.scenarios[1].langs[lang]!.tiles.filter((t) => shows(t.html).chip).length === 28;
+        && rendered.scenarios[1].langs[lang]!.tiles.filter((t) => shows(t.html).chip).length === 29;
     }), JSON.stringify([rendered.errors, rendered.pictures]));
   check('rendered: a tile for sale is marked "sale" and shows no Soon chip, a tile that cannot be bought is marked "soon", and the tile heading is the registry\'s name',
     shows(tileHtml(1, 'en', 'powder')).state === 'sale' && !shows(tileHtml(1, 'en', 'powder')).chip && shows(tileHtml(1, 'en', 'duo_kiss')).state === 'soon' && tileHtml(1, 'en', 'duo_kiss').includes('<h3>Kiss Collision</h3>')

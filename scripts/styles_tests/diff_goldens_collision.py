@@ -109,7 +109,7 @@ def main():
             for n in c["eyes"]:
                 irises.setdefault(n, C.Iris(fx[n], n))
             eyes = [irises[n] for n in c["eyes"]]
-            o = dict(CC.PRODUCTION)
+            o = dict(CC.PRODUCTION, **CC.WOVEN)
             o.update(c["opts"])
             ra = CX.render(c["design"], eyes, c["fmt"], c["size"], c["names"], c["date"], c["bg"], c["clean"], dict(o, seed_mode="legacy"), c["layout"])
             rb = CX.render(c["design"], eyes, c["fmt"], c["size"], c["names"], c["date"], c["bg"], c["clean"], o, c["layout"])

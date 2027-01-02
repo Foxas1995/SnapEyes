@@ -69,7 +69,7 @@ def machine():
 
 
 def render(design, eyes, fmt, size, names, date, bg, clean, opts, layout):
-    o = dict(CC.PRODUCTION)
+    o = dict(CC.PRODUCTION, **CC.WOVEN)
     o.update(opts)
     return CX.render(design, eyes, fmt, size, names, date, bg, clean, o, layout)
 

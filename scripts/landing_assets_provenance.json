@@ -37,7 +37,12 @@
    "rights": "as above",
    "label": "mixed"
   },
-  "art/duo_infinity_bb_*, duo_infinity_bb_uni_*, duo_kiss_bb_*": {
+  "art/fam_chain_*, duo_infinity_bb_* (2027-01-02, the join of collision/flow.py; duo_infinity_by and duo_clean_by were drawn again with it)": {
+   "eyes": "own215120 + the brown eye of the gallery (art/clean_br_900, cut out again) + drv_w04",
+   "rights": "as above",
+   "label": "mixed"
+  },
+  "art/duo_infinity_bb_uni_*, duo_kiss_bb_*": {
    "eyes": "own215120 + drv_w06 (round 2c collision engine; Infinity Universe is the Universe Duo variant B; the render script is kept outside this repository, with the picture sources)",
    "rights": "as above",
    "label": "mixed"

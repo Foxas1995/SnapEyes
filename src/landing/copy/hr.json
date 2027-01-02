@@ -346,6 +346,9 @@
       "fam_4": {
         "d": "Četiri šarenice, s prahom u njihovim vlastitim bojama."
       },
+      "fam_chain": {
+        "d": "Tri šarenice u nizu, svaka se prelijeva u sljedeću."
+      },
       "fam_orbit": {
         "d": "Jedna šarenica u sredini, a obitelj kruži oko nje."
       },

@@ -17,6 +17,7 @@ one pupil far bigger than the others. A command reads only the eyes of the tiles
   Kiss Collision   own eye and the brown one
   Infinity pairs   own eye and the yellow green one (the high contrast pair that shows the smooth seam)
   Family Colours   all three, the Trio
+  Infinity Chain   own eye, the brown one of the landing gallery (its Clean Iris picture art/clean_br_900, cut out again: brown_gallery) and the yellow green one (2027-01-02)
   Clean Duo        own eye and the yellow green one; Radiance Duo: own eye and the dark brown one
   Family Orbit, Light Circle, Radiance Family: four eyes (own, yellow green, dark brown, violet brown; Family Orbit has the owner's own eye in the middle)
   Galaxy Duo       own eye and the dark brown one; Galaxy Family, Powder Family: three eyes (own, yellow green, dark brown; 2026-11-02: no restoration of the violet brown
@@ -42,7 +43,7 @@ sys.path.insert(0, os.path.join(REPO, "api"))
 sys.dont_write_bytecode = True
 
 EYES = {"own": "own215120_2_enhanced.jpg", "brown": "drv_w03_2_enhanced.jpg", "yellow": "drv_w04_2_enhanced.jpg", "dark": "drv_w06_2_enhanced.jpg",
-        "violet": "drv_w09_2_enhanced.jpg"}
+        "violet": "drv_w09_2_enhanced.jpg", "gallery": "brown_gallery_2_enhanced.jpg"}
 # tile slug -> the eyes it is shown on, in the order of the canvas (keyed by slug, the file name part of the tile images: the registry holds the ids)
 SETS = {
     "clean-iris": ("own",),
@@ -55,6 +56,7 @@ SETS = {
     "collision-infinity": ("own", "yellow"),
     "clean-infinity": ("own", "yellow"),
     "family-colours": ("own", "yellow", "brown"),
+    "infinity-chain": ("own", "gallery", "yellow"),
     "clean-duo": ("own", "yellow"),
     "radiance-duo": ("own", "dark"),
     "family-orbit": ("own", "yellow", "dark", "violet"),

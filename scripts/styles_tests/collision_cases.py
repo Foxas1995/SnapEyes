@@ -39,7 +39,10 @@ WIDE_PUPIL = "wide"                      # a blue iris whose pupil is 0.52 R wid
 # switched off, which is what the step A replay (the scratch prototype's own pictures) passes
 PAIR_FINISH = {"rim": "both", "crumble_aa": 2.2, "dust": "fine", "valley": "deep", "seam_follow": "texture", "band_tone": 0.30, "tongue": "round"}
 PROTOTYPE_FINISH = {"rim": "line", "crumble_aa": 0.0, "dust": "round2c", "valley": "ref", "seam_follow": "line", "band_tone": 0.0, "tongue": "thin"}
-PRODUCTION = {"edge": "ref", "zone_c": True, "seam": "plan", "seam_dust": False, "lens_mode": "auto", "trio_base": "crumble", **PAIR_FINISH}
+# join "flow" (2027-01-02, collision/flow.py) draws the infinities and the chain since ENGINE_V 17; the recorded pictures are the woven lens of before, which the other values of the
+# option still draw (WOVEN): they pin the shared engine (scenes, powder, compositor, words) as they did. test_infinity_flow.py holds the new join.
+WOVEN = {"join": "woven"}
+PRODUCTION = {"join": "flow", "edge": "ref", "zone_c": True, "seam": "plan", "seam_dust": False, "lens_mode": "auto", "trio_base": "crumble", **PAIR_FINISH}
 TEXT = {"names": ["Anna", "Max"], "date": "12 MAY 2026"}
 
 
