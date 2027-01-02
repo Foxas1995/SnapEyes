@@ -19,7 +19,7 @@
 //   auto      (2026-12-11, the owner: "daryk automatinį, tinka") Chrome's fake camera plays a video file made here from the sample eye (a temp folder, never
 //             the repository): without anything in the address (on for everybody since 2026-12-31) the eye video (1.6 s blurred, then sharp) locks and sends the 4 sharpest of 6 pictures with no shutter press;
 //             a video with no eye (skin and lashes) never shoots, says the reason after 3 s and highlights the shutter after 12 s, whose press runs the
-//             countdown and the burst as before; a video of the blurred eye only never shoots and says to hold still. With ?auto=0 none of it shows (the manual parts above run so).
+//             countdown and the burst as before; an eye that stays blurred is taken all the same while it is held (2027-01-02), and one that is gone when the pictures are taken sends nothing. With ?auto=0 none of it shows (the manual parts above run so).
 //             --shots <dir> saves phone screenshots of the automatic view (waiting, with a reason, the shutter offered, at the moment)
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -392,13 +392,37 @@ try {
         ok('auto', locked && sent && at < 6000, `an eye at the side of the view locks by itself (${at} ms after the view was ready) and its 4 sharpest pictures go`);
         await page.close();
       });
-      // the eye, blurred all the time: never shoots, says to hold still
+      // the eye, blurred all the time (2027-01-02: this phone gives no better, and the shutter would take the same): the reason first, then it is taken all the same
       await withFile(files.blur, async (b) => {
         const page = await openIn(b, '/try?lang=lt', IOS_UA);
-        await sleep(5000);
+        const t0 = Date.now();
+        await sleep(600);
+        const early = await j(page, state);
+        const locked = await waitFor(page, `(() => { const s = ${state}; return !!s && (s.locked || !!s.count); })()`, 12000);
+        const at = Date.now() - t0;
+        const sent = await waitFor(page, "window.__sent.filter((b) => b.device && b.device.source === 'live').length >= 4 && !document.querySelector('[data-testid=live-camera]')", 20000);
+        const by = await j(page, 'window.__sent.map((b) => b.device && b.device.cap && b.device.cap.by)');
+        ok('auto', early && early.sent === 0 && !early.locked && locked && at >= 1300 && at < 9000 && sent && by.every((v) => v === 'auto'),
+          `an iPhone with a blurred eye in view: not at once, but it is taken while it is held (${at} ms after the view was ready), and the facts say the page took it (${JSON.stringify(by)})`);
+        await page.close();
+      });
+      // the phone turned away right after the moment (2027-01-02, the owner: "it found something, but I tilted the phone", and bushes were sent): nothing goes, the watch
+      // goes on, and the eye is taken when it is back. From the moment on every picture is drawn as plain skin here, until the test turns "the phone" back.
+      await withFile(files.eye, async (b) => {
+        const page = await openIn(b, '/try?lang=lt', AND_UA);
+        await page.eval(`(() => {
+          const D = CanvasRenderingContext2D.prototype.drawImage; window.__away = false; window.__gone = 0;
+          CanvasRenderingContext2D.prototype.drawImage = function (...a) { if (!window.__away) return D.apply(this, a); this.fillStyle = 'rgb(196,150,128)'; this.fillRect(0, 0, this.canvas.width, this.canvas.height); };
+          new MutationObserver(() => { if (!window.__gone && document.querySelector('[data-testid=live-locked]')) { window.__gone = 1; window.__away = true; } }).observe(document.body, { subtree: true, childList: true, attributes: true });
+        })()`);
+        const locked = await waitFor(page, 'window.__gone === 1', 12000);
+        const back = await waitFor(page, `(() => { const s = ${state}; return !!s && !s.locked && !s.count && !s.done; })()`, 15000);
+        await sleep(1200);
         const st = await j(page, state);
-        ok('auto', st && st.sent === 0 && !st.locked && !st.count && st.why === 'Laikykite ramiai, šiek tiek toliau',
-          `an iPhone with a blurred eye in view: no picture in 5 s, the reason says to hold still (${JSON.stringify(st)})`);
+        ok('auto', locked && back && st && st.sent === 0 && !st.locked && st.line === AUTO_LINE, `an eye that is gone when the pictures are taken: nothing is sent, the view stays and watches again (${JSON.stringify(st)})`);
+        await page.eval('window.__away = false');
+        const sent = await waitFor(page, "window.__sent.filter((b) => b.device && b.device.source === 'live').length >= 4 && !document.querySelector('[data-testid=live-camera]')", 25000);
+        ok('auto', sent && (await j(page, 'window.__sent.length')) === 4, 'and when the eye is back it is found again and its 4 sharpest pictures go');
         await page.close();
       });
     } finally {

@@ -224,7 +224,8 @@ const LIGHT = { js: 277 + 91, css: 0 };
 // The eye found over the whole width of the picture (2027-01-01, the owner's own try on his balcony: the eye was sharp and close, at the side, and nothing happened): the
 // detector of the live camera, not motion, and the landing loads none of it. FINDER is the camera's own chunk, which only /try loads when the camera opens (LiveCamera-*.js
 // 8,116 to 8,845 B, +729 B), measured per chunk, gzip level 6, against its parent (91c092d, both built the same way). Everything else this script counts moved by -6 B.
-const FINDER = { js: 729, css: 0 };
+// 2027-01-02 (the owner at his window: "it does not find it at all"): the detector written anew, the same chunk 8,845 to 8,999 B, +154 B against its parent (5f91f1a).
+const FINDER = { js: 729 + 154, css: 0 };
 // Search engines and AI search (2027-01-01, the owner: "daryk" on the SEO work): the links of the footer to the advice pages in two languages, the shorter titles and
 // descriptions, and the plain text of the page for readers without scripts (its few CSS rules, its removal at the handoff) are content, not motion. Measured per chunk
 // against the build of the parent commit e5368f9: main 269,087 to 269,357 B of JS and 7,494 to 7,554 B of CSS, the dictionaries 12 B less to 7 B more each.

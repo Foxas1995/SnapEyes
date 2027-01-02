@@ -182,6 +182,7 @@ export function valueLt(metric: string, value: string, gateCode: (c: string) => 
     case 'an_how': return CAP_LT[value] ?? value;
     case 'an_lm': case 'an_zoom': case 'an_torch': case 'an_lfail': case 'an_dark': case 'an_zv': return CAP_LT[value] ?? value;
     case 'an_lit': return value === 'yes' ? 'Degė' : value === 'no' ? 'Nedegė' : value;
+    case 'an_by': return value === 'auto' ? 'Nufotografavo pati' : value === 'tap' ? 'Mygtuku' : value;
     case 'an_lres': return value.replace(/^mp(\d+)$/, (_m, n) => (n === '0' ? 'iki 1 MP' : n === '12' ? '12 MP ir daugiau' : `nuo ${n} MP`));
     case 'an_lock': return LOCK_LT[value] ?? value;
     case 'en_gate': return GATE_LT[value] ?? value;

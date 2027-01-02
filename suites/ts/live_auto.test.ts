@@ -1,12 +1,13 @@
 // Automatic capture in the live camera (2026-12-11, the owner: "daryk automatinį, tinka"; src/try/livecam/see.ts seeEye and the wait, logic.ts autoOn): the detector on
-// synthetic frames (a dark disc in a textured ring locks; a flat grey frame, a blurred eye, a dark frame, an eye off the middle and a textured frame with no
-// eye do not), the wait (half a second of good looks, the reason after 3 s at most once a second, the shutter offered after 12 s), the sharpest 4 of 6, the
-// test switch ?auto=1 and its words in every language. Loaded through Vite's module runner by scripts/run_ts_tests.mjs; returns its results.
+// synthetic pictures (light and dark eyes, in the middle and anywhere else, with the light's reflection, with a window mirrored on the pupil; and things that are no eye), the
+// detail it reads, the wait (watchStep), the pictures that may go, the test switch ?auto=1 and its words in every language. The real photos it was measured on are private and
+// not here (see.ts has the numbers). Loaded through Vite's module runner by scripts/run_ts_tests.mjs; returns its results.
 import { readFileSync } from 'node:fs';
 import { AUTO_DEFAULT, AUTO_KEY, TICK_TONE, COUNT_TONE, autoOn } from '../../src/try/livecam/logic';
 import {
-  AUTO_KEEP, AUTO_MAX_TAKES, AUTO_TAKES, FOCUS_WAIT_MS, HINT_AFTER_MS, HINT_EVERY_MS, LOCK_MS, LOCK_TONE, SEE_EVERY_MS, SEE_SIDE, TAP_AFTER_MS,
-  LOCK_SOFT_MS, MID_SOFT, SOFT_AFTER_MS, SURE_SHARP, edgeSharp, eyeCrop, grayOf, pickSharpest, pictureScore, seeAll, seeCrop, seeEye, watchStart, watchStep, wideCrop, withoutLamp, type Seen,
+  AUTO_KEEP, AUTO_MAX_TAKES, AUTO_TAKES, CRISP, CRISP_SOFT, EYE_SCORE, FLANKS_MIN, FOCUS_WAIT_MS, GAP_MS, HINT_AFTER_MS, HINT_EVERY_MS, HOLD_MS, LAST_MS, LOCK_MS, LOCK_TONE,
+  REFOCUS_MS, SEE_EVERY_MS, SEE_SIDE, STEADY, TAP_AFTER_MS,
+  eyeCrop, fibres, grayOf, pickSharpest, scoreOf, seeAll, seeStrip, watchStart, watchStep, withEye, withoutLamp, type Found, type Look, type Why,
 } from '../../src/try/livecam/see';
 import { T, setCopyLang } from '../../src/try/copy';
 
@@ -19,179 +20,147 @@ function rnd(seed: number): () => number {
   return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
 }
 
-/** An eye drawn on gray pixels: skin with a fine texture, an iris ring with radial fibres, a dark pupil; centre (cx, cy), pupil radius pr, iris radius ir. */
-function eye(o: { cx?: number; cy?: number; pr?: number; ir?: number; skin?: number; iris?: number; pupil?: number; seed?: number } = {}): Float32Array {
-  const { cx = N / 2, cy = N / 2, pr = 15, ir = 45, skin = 170, iris = 115, pupil = 14, seed = 7 } = o;
-  const r = rnd(seed), g = new Float32Array(N * N);
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; x++) {
-      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), a = Math.atan2(y - cy, x - cx);
-      let v: number;
-      if (d < pr) v = pupil + 4 * r();
-      else if (d < ir) v = iris + 28 * Math.sin(23 * a + d / 3) + 14 * (r() - 0.5);
-      else v = skin + 10 * (r() - 0.5);
-      g[y * N + x] = v;
+const W2 = 2 * N, H2 = 568, TALL = H2 / 2;       // a picture twice the strip's size (a phone held upright), so the eye's own square is not enlarged
+interface Eye { cx: number; cy: number; pr: number; ir: number; iris?: number; white?: number; skin?: number }
+/** An eye drawn on gray pixels: skin with a fine texture, the white (an almond around the iris), an iris ring with radial fibres, a dark pupil. */
+function draw(o: Eye | null, seed = 7): Float32Array {
+  const r = rnd(seed), g = new Float32Array(W2 * H2), { cx = 0, cy = 0, pr = 0, ir = 0, iris = 115, white = 205, skin = 150 } = o ?? {};
+  for (let y = 0; y < H2; y++) {
+    for (let x = 0; x < W2; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+      let v = skin + 10 * (r() - 0.5);
+      if (o && d < pr) v = 14 + 4 * r();
+      else if (o && d < ir) v = iris + 0.24 * iris * Math.sin(23 * a + d / 3) + 14 * (r() - 0.5);
+      else if (o && (dx / (2.3 * ir)) ** 2 + (dy / (0.95 * ir)) ** 2 < 1) v = white + 6 * (r() - 0.5);
+      g[y * W2 + x] = v;
     }
   }
   return g;
 }
 /** A Gaussian blur (separable, edges clamped). */
-function blur(g: Float32Array, sigma: number): Float32Array {
+function blur(g: Float32Array, sigma: number, w = W2, h = H2): Float32Array {
   const rad = Math.ceil(3 * sigma), k: number[] = [];
   let sum = 0;
-  for (let i = -rad; i <= rad; i++) { const w = Math.exp(-(i * i) / (2 * sigma * sigma)); k.push(w); sum += w; }
-  const kk = k.map((w) => w / sum), tmp = new Float32Array(N * N), out = new Float32Array(N * N);
-  const at = (i: number) => Math.min(N - 1, Math.max(0, i));
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let s = 0; for (let i = -rad; i <= rad; i++) s += kk[i + rad] * g[y * N + at(x + i)]; tmp[y * N + x] = s; }
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let s = 0; for (let i = -rad; i <= rad; i++) s += kk[i + rad] * tmp[at(y + i) * N + x]; out[y * N + x] = s; }
+  for (let i = -rad; i <= rad; i++) { const q = Math.exp(-(i * i) / (2 * sigma * sigma)); k.push(q); sum += q; }
+  const kk = k.map((q) => q / sum), tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+  const at = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let i = -rad; i <= rad; i++) s += kk[i + rad] * g[y * w + at(x + i, w)]; tmp[y * w + x] = s; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let i = -rad; i <= rad; i++) s += kk[i + rad] * tmp[at(y + i, h) * w + x]; out[y * w + x] = s; }
   return out;
 }
 const scale = (g: Float32Array, f: number) => g.map((v) => v * f);
-function texture(seed: number, base = 140, amp = 60): Float32Array {
-  const r = rnd(seed), g = new Float32Array(N * N);
+function texture(seed: number, base = 140, amp = 60, soft = 1.2): Float32Array {
+  const r = rnd(seed), g = new Float32Array(W2 * H2);
   for (let i = 0; i < g.length; i++) g[i] = base + amp * (r() - 0.5);
-  return blur(g, 1.2);
+  return blur(g, soft);
+}
+/** A picture read the way the view reads it (LiveCamera.tsx looker): the strip at half the size, then the square around the eye, or the middle. */
+function look(g: Float32Array): Found & { crisp: number } {
+  const strip = new Float32Array(N * TALL);
+  for (let y = 0; y < TALL; y++) for (let x = 0; x < N; x++) { const i = 2 * y * W2 + 2 * x; strip[y * N + x] = (g[i] + g[i + 1] + g[i + W2] + g[i + W2 + 1]) / 4; }
+  const f = seeAll(strip, N, TALL), p = f.eye && f.pupil ? f.pupil : { x: N / 2, y: TALL / 2 }, q = eyeCrop(seeStrip(W2, H2, 1), N, p, W2, H2), sq = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) sq[y * N + x] = g[(y + q.sy) * W2 + x + q.sx];
+  return { ...f, crisp: fibres(sq, N, 2 * p.x + 1 - q.sx, 2 * p.y + 1 - q.sy) };
 }
 
 export async function run(): Promise<Row[]> {
   const out: Row[] = [];
   const check = (name: string, ok: boolean, detail = '') => out.push([name, ok, detail]);
-  const show = (s: Seen) => JSON.stringify({ ok: s.ok, why: s.why, luma: Math.round(s.luma), r: s.pupil && Math.round(s.pupil.r * 10) / 10, step: Math.round(s.step), sharp: Math.round(s.sharp * 1000) / 1000 });
+  const show = (s: Found & { crisp: number }) => JSON.stringify({ eye: s.eye, why: s.why, at: s.pupil && [Math.round(s.pupil.x), Math.round(s.pupil.y), Math.round(s.pupil.r * 10) / 10],
+    flanks: Math.round(s.flanks * 100) / 100, crisp: Math.round(s.crisp * 1000) / 1000 });
+  const C2 = { x: W2 / 2, y: H2 / 2 }, LIGHT: Eye = { cx: C2.x, cy: C2.y, pr: 24, ir: 68 };
+  const on = (s: Found, e: Eye, far = 3) => !!s.pupil && Math.hypot(2 * s.pupil.x + 1 - e.cx, 2 * s.pupil.y + 1 - e.cy) < 2 * far;
 
-  // ---- the detector
-  const sharp = seeEye(eye(), N);
-  check('a dark round pupil in the middle of a textured, brighter iris ring, in good light and sharp: the detector says ok', sharp.ok && sharp.why === null
-    && !!sharp.pupil && Math.abs(sharp.pupil.x + 0.5 - N / 2) < 2 && Math.abs(sharp.pupil.r - 15) < 2, show(sharp));
-  const small = seeEye(eye({ pr: 9, ir: 28 }), N), big = seeEye(eye({ pr: 26, ir: 70 }), N);
-  const brown = seeEye(eye({ iris: 60, pupil: 12, skin: 175 }), N);
-  check('smaller and larger eyes and a dark brown iris (a step of about 45 from the pupil) are found too', small.ok && big.ok && brown.ok, [show(small), show(big), show(brown)].join(' '));
-  const tiny = seeEye(eye({ pr: 6, ir: 18 }), N);
-  check('an eye from afar: seen, and the reason says so (why far)', !tiny.ok && tiny.why === 'far', show(tiny));
-  // SHARP_MIN was set on real live photos (0.24 on 2027-01-01): see see.ts
-  const soft = [3, 4].map((s) => seeEye(blur(eye(), s), N));
-  check('the same eye blurred by 3 and 4 pixels of the square: found, but not sharp (why blur), so no picture', soft.every((s) => !s.ok && s.why === 'blur' && !!s.pupil), soft.map(show).join(' '));
-  const grey = seeEye(new Float32Array(N * N).fill(128), N);
-  check('a flat grey frame: no pupil (why none)', !grey.ok && grey.why === 'none', show(grey));
-  // the owner's close eye (2026-12-11): a pupil of 0.28 of the square, the mean under 70 only because of the pupil; it locks
-  const close = seeEye(eye({ pr: 0.3 * N, ir: 0.48 * N }), N);
-  check('a close eye with a big pupil (0.3 of the square) is found, and the big pupil does not make it too dark', close.ok, show(close));
-  const dark = seeEye(scale(eye(), 0.35), N);
-  check('the same eye in a dim room (a third of the light, mean luma under 70): too dark (why dark)', !dark.ok && dark.why === 'dark', show(dark));
-  const off = seeEye(eye({ cx: N / 2 + 45, cy: N / 2 + 25 }), N);
-  check('an eye off the middle of the square: the reason is the side, not the distance (why side)', !off.ok && off.why === 'side', show(off));
-  const room = [11, 12, 13].map((s) => seeEye(texture(s), N));
-  check('a textured frame with no eye (a wall, a sleeve): not taken', room.every((s) => !s.ok && s.why === 'none'), room.map(show).join(' '));
-  const lash = new Float32Array(N * N).fill(170);
-  for (let y = 70; y < 90; y++) for (let x = 20; x < 140; x++) lash[y * N + x] = 20;
-  check('a long dark bar (a lash, a crease) is not a pupil', seeEye(lash, N).why === 'none', show(seeEye(lash, N)));
-  const noisy = (() => { const r = rnd(3), g = eye(); for (let i = 0; i < g.length; i++) g[i] += 16 * (r() - 0.5); return g; })();
-  const noisySoft = (() => { const r = rnd(3), g = blur(eye(), 3); for (let i = 0; i < g.length; i++) g[i] += 16 * (r() - 0.5); return g; })();
-  check('noise does not pass for sharpness: a noisy sharp eye is ok, a noisy blurred one is not', seeEye(noisy, N).ok && seeEye(noisySoft, N).why === 'blur',
-    `${show(seeEye(noisy, N))} ${show(seeEye(noisySoft, N))}`);
-  // the light's reflection in the pupil (2026-12-31, the owner: with the light on it did not find the iris): a white spot with a pale haze, small to large
+  // ---- the eye
+  const plain = look(draw(LIGHT));
+  check('a light eye in the middle, sharp: an eye, its place is right, and its detail is clear', plain.eye && plain.why === null && on(plain, LIGHT) && plain.flanks >= FLANKS_MIN && plain.crisp >= CRISP, show(plain));
+  // 2026-12-02..2027-01-02: pupil and iris of a dark brown eye are one dark disc; the old rule took it for a pupil, so its iris "was" three times as wide and it was nearly always at the side
+  const browns = [0, -60, 60].map((dx) => ({ e: { ...LIGHT, cx: C2.x + dx, iris: 24, pr: 26, ir: 62 }, s: look(draw({ ...LIGHT, cx: C2.x + dx, iris: 24, pr: 26, ir: 62 })) }));
+  check('a dark brown eye (pupil and iris one dark disc), in the middle and to both sides: an eye, not "at the side"', browns.every((b) => b.s.eye && on(b.s, b.e, 5)), browns.map((b) => show(b.s)).join(' '));
+  const sizes = [[16, 44], [20, 90], [40, 92]].map(([pr, ir]) => look(draw({ ...LIGHT, pr, ir })));
+  check('smaller and larger eyes, a narrow and a wide pupil: found', sizes.every((s) => s.eye), sizes.map(show).join(' '));
+  const places = [[-75, 0], [75, 0], [0, -190], [0, 190], [60, 120], [-60, -150], [45, 0]].map(([dx, dy]) => { const e = { ...LIGHT, cx: C2.x + dx, cy: C2.y + dy }; return { e, s: look(draw(e)) }; });
+  check('anywhere in the picture (left, right, near its top and its bottom, across): found, and the place is right', places.every((p) => p.s.eye && on(p.s, p.e)), places.map((p) => show(p.s)).join(' '));
+  // the owner's four photos of 2027-01-02: sharp, and refused, because the window was mirrored on the upper edge of his pupil
+  const mirrored = draw(LIGHT).map((v, i) => { const x = i % W2 - C2.x, y = Math.floor(i / W2) - C2.y; return Math.hypot(x, y) < 24 && y < -4 && x > -14 ? v + 48 + (x > 4 ? 18 : 0) : v; });
+  const win = look(mirrored), softEdge = look(draw(LIGHT).map((v, i) => { const d = Math.hypot(i % W2 - C2.x, Math.floor(i / W2) - C2.y); return d > 17 && d < 33 ? 14 + ((v > 60 ? v : 115) - 14) * ((d - 17) / 16) : v; }));
+  check('the owner\'s window: one mirrored on the pupil, or a pupil with a soft edge, hides neither the eye nor its detail', win.eye && win.crisp >= CRISP && softEdge.eye && softEdge.crisp >= CRISP, `${show(win)} ${show(softEdge)}`);
   const lamp = (g: Float32Array, r: number, dx = 0, dy = 0, haze = 1.8) => g.map((v, i) => {
-    const d = Math.hypot((i % N) + 0.5 - N / 2 - dx, Math.floor(i / N) + 0.5 - N / 2 - dy);
+    const d = Math.hypot((i % W2) + 0.5 - C2.x - dx, Math.floor(i / W2) + 0.5 - C2.y - dy);
     return d < r ? 252 : v + (252 - v) * 0.4 * Math.exp(-(((d - r) / (haze * r)) ** 2));
   });
-  const big26 = eye({ pr: 26, ir: 68 });
-  const lit = [lamp(eye(), 3), lamp(eye(), 5), lamp(eye(), 7, 2, 1, 0.6), lamp(big26, 6), lamp(big26, 10, 0, 0, 1), lamp(big26, 10, 4, 2, 0.8)].map((g) => seeEye(g, N));
-  check('with the light on: a white reflection with its haze in the pupil, small to large, in the middle or beside it, does not hide the eye', lit.every((s) => s.ok), lit.map(show).join(' '));
-  const litSoft = seeEye(lamp(blur(eye({ pr: 26, ir: 68 }), 5), 8), N), wall = [21, 22, 23].map((s) => seeEye(lamp(texture(s, 110, 50), 7), N));
-  check('the light does not make an eye of anything else: a blurred eye stays blurred, a wall with a bright spot is no eye', !litSoft.ok && wall.every((s) => !s.ok), [litSoft, ...wall].map(show).join(' '));
-  const plain = eye();
-  check('an eye without a reflection is read as before (nothing is taken out), and an iris inside a dark rim is no reflection', withoutLamp(plain, N) === null && withoutLamp(plain.map((v, i) => {
-    const d = Math.hypot((i % N) + 0.5 - N / 2, Math.floor(i / N) + 0.5 - N / 2); return d > 43 && d < 48 ? 40 : v; }), N) === null);
-  const e1 = edgeSharp(eye(), N, N / 2, N / 2, 15, 100), e2 = edgeSharp(blur(eye(), 2), N, N / 2, N / 2, 15, 100);
-  check('the edge measure does not depend on the light: the same eye at 60 percent light gives the same sharpness', Math.abs(edgeSharp(scale(eye(), 0.6), N, N / 2, N / 2, 15, 60) - e1) < 0.01 && e1 > 2 * e2,
-    JSON.stringify([e1, e2]));
-  check('the square read: the darkness meter\'s crop made square (1280 x 720 with our 2x: the middle 180 x 180; a real zoom: the middle 360 x 360)',
-    JSON.stringify(seeCrop(1280, 720, 2)) === JSON.stringify({ sx: 550, sy: 270, sw: 180, sh: 180 }) && JSON.stringify(seeCrop(1080, 1920, 1)) === JSON.stringify({ sx: 270, sy: 690, sw: 540, sh: 540 }),
-    JSON.stringify([seeCrop(1280, 720, 2), seeCrop(1080, 1920, 1)]));
+  const wide = draw({ ...LIGHT, pr: 34, ir: 74 });
+  const lit = [lamp(draw(LIGHT), 4), lamp(draw(LIGHT), 7, 3, 2, 0.8), lamp(wide, 8), lamp(wide, 12, 5, 3, 0.8)].map(look);
+  check('with the light on (2026-12-31): its white reflection in the pupil, small to large, in the middle or beside it, does not hide the eye', lit.every((s) => s.eye), lit.map(show).join(' '));
+  const flat = new Float32Array(N * N).fill(120);
+  check('a square without a reflection is read as it is', withoutLamp(flat, N) === null);
 
-  // ---- the whole width (2027-01-01, the owner's balcony: his eye was sharp and close, a seventh of the width right of the middle, and nothing happened). A
-  // picture twice the strip's size, its middle half and its strip read the way the view reads them
-  const W2 = 2 * N, H2 = 448, TALL = 224;
-  const scene = (o: { cx: number; cy: number; pr: number; ir: number } | null, soft = 0, light = 1) => {
-    const r = rnd(5), big = new Float32Array(W2 * H2);
-    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
-      const d = o ? Math.hypot(x + 0.5 - o.cx, y + 0.5 - o.cy) : Infinity, a = o ? Math.atan2(y - o.cy, x - o.cx) : 0;
-      const edge = (r0: number) => (soft ? 1 / (1 + Math.exp(-(d - r0) / soft)) : d < r0 ? 0 : 1);
-      const iris = o ? 115 + 24 * Math.sin(23 * a + d / 5) + 10 * (r() - 0.5) : 0, skin = 170 + 12 * (r() - 0.5);
-      const p = o ? edge(o.pr) : 1, q = o ? edge(o.ir) : 1;
-      big[y * W2 + x] = light * (q * skin + (1 - q) * (p * iris + (1 - p) * 14));
-    }
-    const mid = new Float32Array(N * N), strip = new Float32Array(N * TALL);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) mid[y * N + x] = big[(y + (H2 - N) / 2) * W2 + x + N / 2];
-    for (let y = 0; y < TALL; y++) for (let x = 0; x < N; x++) { const i = 2 * y * W2 + 2 * x; strip[y * N + x] = (big[i] + big[i + 1] + big[i + W2] + big[i + W2 + 1]) / 4; }
-    return { mid, strip, s: seeAll(mid, N, strip, TALL) };
-  };
-  const C2 = { x: W2 / 2, y: H2 / 2 };
-  const centre = scene({ cx: C2.x, cy: C2.y, pr: 24, ir: 72 }), right = scene({ cx: C2.x + 45, cy: C2.y, pr: 24, ir: 72 });
-  const places = [[-60, 0], [60, 0], [0, -75], [0, 75], [45, 60], [-45, -60]].map(([dx, dy]) => ({ dx, dy, ...scene({ cx: C2.x + dx, cy: C2.y + dy, pr: 24, ir: 72 }) }));
-  check('an eye in the middle is found by the middle look', centre.s.ok && centre.s.wide === null, show(centre.s));
-  check('the owner\'s balcony: an eye a seventh of the width off the middle is found by the whole-width look (the middle one alone says: at the side)',
-    seeEye(right.mid, N).why === 'side' && right.s.ok && !!right.s.wide && Math.abs(right.s.wide.x + 0.5 - (C2.x + 45) / 2) < 2 && Math.abs(right.s.wide.y + 0.5 - C2.y / 2) < 2, `${show(seeEye(right.mid, N))} ${show(right.s)}`);
-  check('left, right, above, below and across: found, and the place is right', places.every((p) => p.s.ok && (!p.s.wide || (Math.abs(p.s.wide.x + 0.5 - (C2.x + p.dx) / 2) < 2 && Math.abs(p.s.wide.y + 0.5 - (C2.y + p.dy) / 2) < 2))),
-    places.map((p) => `${p.dx},${p.dy} ${show(p.s)}`).join(' | '));
-  const cutEye = [scene({ cx: W2 - 45, cy: C2.y, pr: 24, ir: 72 }), scene({ cx: 50, cy: C2.y, pr: 24, ir: 72 })];
-  check('an eye cut by the edge of the picture is not taken: the reason is the side', cutEye.every((p) => !p.s.ok && p.s.why === 'side'), cutEye.map((p) => show(p.s)).join(' '));
-  const farEye = scene({ cx: C2.x + 30, cy: C2.y + 20, pr: 7, ir: 21 }), softEye = scene({ cx: C2.x + 45, cy: C2.y, pr: 24, ir: 72 }, 6), dim = scene({ cx: C2.x + 45, cy: C2.y, pr: 24, ir: 72 }, 0, 0.3), empty = scene(null);
-  check('an eye from afar, a blurred one at the side, a dim one and an empty picture: not taken, each with its own reason', farEye.s.why === 'far' && softEye.s.why === 'blur' && dim.s.why === 'dark' && empty.s.why === 'none',
-    [farEye, softEye, dim, empty].map((p) => show(p.s)).join(' '));
-  // the same eye in the middle and in the strip (half as large there, so a soft edge seems hard): the middle's finer reading decides
-  const both = (soft: number) => scene({ cx: C2.x + 2, cy: C2.y + 1, pr: 24, ir: 72 }, soft).s;
-  const crisp = both(0), bit = both(1.2), much = both(1.65);
-  check('an eye in the middle: crisp, taken at once; a little soft, taken with the middle look\'s own sharpness (so it must hold the longer time); softer, not yet, and marked so', crisp.ok && !crisp.soft
-    && bit.ok && bit.sharp < SURE_SHARP && !much.ok && much.why === 'blur' && much.soft === true && much.sharp < MID_SOFT, [crisp, bit, much].map((s) => `${show(s)} ${s.soft}`).join(' '));
-  check('the strip read: the whole width the view shows, at most 1.4 times as tall, in the middle (a phone held upright, a wide picture, our 2x zoom)',
-    JSON.stringify([wideCrop(1080, 1920, 1), wideCrop(1280, 720, 1), wideCrop(1080, 1920, 2)]) === JSON.stringify([{ sx: 0, sy: 204, sw: 1080, sh: 1512 }, { sx: 280, sy: 0, sw: 720, sh: 720 }, { sx: 270, sy: 582, sw: 540, sh: 756 }]),
-    JSON.stringify([wideCrop(1080, 1920, 1), wideCrop(1280, 720, 1), wideCrop(1080, 1920, 2)]));
-  const around = eyeCrop(wideCrop(1080, 1920, 1), N, { x: 102, y: 116 }, 1080, 1920), corner = eyeCrop(wideCrop(1080, 1920, 1), N, { x: 158, y: 2 }, 1080, 1920);
-  check('a picture of the burst is scored around its eye: a square half as wide as the picture, inside it', around.sw === 540 && Math.abs(around.sx + 270 - 691.9) <= 1 && Math.abs(around.sy + 270 - (204 + 786.4)) <= 1 && corner.sx === 540 && corner.sy === 0,
+  // ---- what is no eye, and why
+  const grey = look(new Float32Array(W2 * H2).fill(128)), rooms = [11, 12, 13].map((s) => look(texture(s))), bushes = [21, 22, 23, 24, 25, 26].map((s) => look(texture(s, 120, 900, 5)));
+  check('a flat grey picture, a wall, a sleeve: no eye', [grey, ...rooms].every((s) => !s.eye && s.why === 'none'), [grey, ...rooms].map(show).join(' '));
+  check('dark spots everywhere (bushes outside the window, 2027-01-02): hardly ever an eye, and never twice at one place', bushes.filter((s) => s.eye).length <= 1, bushes.map(show).join(' '));
+  // it passes the first sign (round, dark, a brighter ring around it on average), and only the second one turns it down
+  const edge = look(new Float32Array(W2 * H2).map((_, i) => { const x = i % W2 - C2.x, y = Math.floor(i / W2) - C2.y; return Math.hypot(x, y) < 30 ? 100 : x < 0 && Math.abs(y) < 70 ? 132 : 180; }));
+  check('a round dark spot with one bright side only (a shadow, a knob on an edge) is no eye: the second sign', !edge.eye && edge.why === 'none' && edge.step >= 25 && edge.flanks > 0 && edge.flanks < FLANKS_MIN, `${show(edge)} step ${edge.step}`);
+  const bar = new Float32Array(W2 * H2).map((_, i) => { const x = i % W2, y = Math.floor(i / W2); return y > 264 && y < 304 && x > 40 && x < 280 ? 20 : 170; });
+  const clothes = new Float32Array(W2 * H2).map((_, i) => (Math.hypot(i % W2 - C2.x, Math.floor(i / W2) - C2.y) < 95 ? 22 : 170));
+  check('a long dark bar (a lash, a crease) and something dark and large (clothes) are no pupils', !look(bar).eye && !look(clothes).eye, `${show(look(bar))} ${show(look(clothes))}`);
+  const cut = [look(draw({ ...LIGHT, cx: 30 })), look(draw({ ...LIGHT, cx: W2 - 30 }))], tiny = look(draw({ ...LIGHT, pr: 7, ir: 21 })), dim = look(scale(draw(LIGHT), 0.25));
+  check('an eye cut by the edge of the picture, one from afar, one in the dark: each with its own reason', cut.every((s) => !s.eye && s.why === 'side') && !tiny.eye && tiny.why === 'far' && !dim.eye && dim.why === 'dark', [...cut, tiny, dim].map(show).join(' '));
+
+  // ---- the detail
+  const steps = [0, 1, 2, 3.5, 6].map((b) => look(b ? blur(draw(LIGHT), b) : draw(LIGHT)));
+  check('blurred more and more the eye is still found and its detail falls: clear, then some, then plainly blurred', steps.every((s) => s.eye) && steps.every((s, i) => !i || s.crisp < steps[i - 1].crisp)
+    && steps[0].crisp >= CRISP && steps[4].crisp < CRISP_SOFT, steps.map(show).join(' '));
+  const less = look(scale(draw(LIGHT), 0.6));
+  check('the detail does not depend on the light: at 60 percent of it nearly the same', Math.abs(less.crisp - plain.crisp) < 0.15 * plain.crisp, `${less.crisp} ${plain.crisp}`);
+  check('the strip read: the whole width the view shows, at most 1.78 times as tall, in the middle (a phone held upright, a wide picture, our 2x zoom)',
+    JSON.stringify([seeStrip(1080, 1920, 1), seeStrip(1280, 720, 1), seeStrip(1280, 720, 2), seeStrip(1080, 2400, 1)]) === JSON.stringify([{ sx: 0, sy: 0, sw: 1080, sh: 1920 }, { sx: 280, sy: 0, sw: 720, sh: 720 },
+      { sx: 460, sy: 180, sw: 360, sh: 360 }, { sx: 0, sy: 239, sw: 1080, sh: 1922 }]), JSON.stringify([seeStrip(1080, 1920, 1), seeStrip(1280, 720, 1), seeStrip(1280, 720, 2), seeStrip(1080, 2400, 1)]));
+  const around = eyeCrop(seeStrip(1080, 1920, 1), N, { x: 102, y: 116 }, 1080, 1920), corner = eyeCrop(seeStrip(1080, 1920, 1), N, { x: 158, y: 2 }, 1080, 1920);
+  check('the detail is read around the eye: a square half as wide as the picture, inside it', around.sw === 540 && Math.abs(around.sx + 270 - 691.9) <= 1 && Math.abs(around.sy + 270 - 786.4) <= 1 && corner.sx === 540 && corner.sy === 0,
     JSON.stringify([around, corner]));
 
   const px = new Uint8ClampedArray([255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 100, 100, 100, 255]);
   check('RGBA to gray with the darkness meter\'s weights', Array.from(grayOf(px)).map((v) => Math.round(v)).join() === '76,150,29,100');
 
   // ---- the wait
-  const ok: Pick<Seen, 'ok' | 'why'> = { ok: true, why: null }, far: Pick<Seen, 'ok' | 'why'> = { ok: false, why: 'far' };
-  const walk = (looks: Pick<Seen, 'ok' | 'why'>[], every = SEE_EVERY_MS) => {
+  const eye = (crisp: number, x = 0.5, y = 0.9): Look => ({ eye: true, why: null, crisp, at: { x, y } }), miss = (why: Why): Look => ({ eye: false, why, crisp: 0, at: null });
+  const walk = (looks: (i: number) => Look, until = 14000) => {
     let w = watchStart(0);
     const seen: { t: number; lock: boolean; why: string | null; orTap: boolean }[] = [];
-    looks.forEach((l, i) => { w = watchStep(w, l, (i + 1) * every); seen.push({ t: (i + 1) * every, lock: w.lock, why: w.why, orTap: w.orTap }); });
+    for (let i = 0, t = SEE_EVERY_MS; t <= until && !w.lock; i++, t += SEE_EVERY_MS) { w = watchStep(w, looks(i), t); seen.push({ t, lock: w.lock, why: w.why, orTap: w.orTap }); }
     return seen;
   };
-  const a = walk([far, ok, ok, ok, ok, ok]);
-  const lockAt = a.find((s) => s.lock)?.t ?? -1;
-  check('the moment: good looks for half a second on end (the first good one at 280 ms, locked at the look 500 ms or more after it)', LOCK_MS === 500 && lockAt === 840 && !a[4].lock,
-    JSON.stringify(a.map((s) => s.lock)));
-  const softLooks = (sharp: number) => { let w = watchStart(0), t = 0; while (!w.lock && t < 5000) { t += SEE_EVERY_MS; w = watchStep(w, { ok: true, why: null, sharp }, t); } return t; };
-  const never = (soft: boolean) => { let w = watchStart(0), t = 0; while (!w.lock && t < 11000) { t += SEE_EVERY_MS; w = watchStep(w, { ok: false, why: 'blur', soft, sharp: 0.15 }, t); } return w.lock ? t : 0; };
-  check('an eye that never gets sharper is taken after 6 s and the longer hold (the phone gives no better, the shutter would take the same); one not found sharp by any look never is',
-    SOFT_AFTER_MS === 6000 && never(true) >= SOFT_AFTER_MS + LOCK_SOFT_MS && never(true) < 7500 && never(false) === 0, JSON.stringify([never(true), never(false)]));
-  check('a soft edge must hold twice as long, the lens may still be finding the eye; a sharp one half a second', LOCK_SOFT_MS === 1000 && softLooks(SURE_SHARP - 0.02) >= 1000 + SEE_EVERY_MS && softLooks(SURE_SHARP) < 800,
-    JSON.stringify([softLooks(SURE_SHARP - 0.02), softLooks(SURE_SHARP)]));
-  const b = walk([ok, ok, ok, far, ok, ok, ok, ok, ok]);
-  check('one bad look starts the half second again', !b.slice(0, 8).some((s) => s.lock) && b[8].lock, JSON.stringify(b.map((s) => s.lock)));
-  const c = walk(Array.from({ length: 100 }, (_, i) => (i < 40 ? far : { ok: false, why: 'blur' as const })));
-  const hintFrom = c.find((s) => s.why)?.t ?? -1;
-  const changes = c.filter((s, i) => i > 0 && s.why !== c[i - 1].why);
-  check('no moment: the main reason from 3 s on (far, then blur after the camera found the eye), changed at most once a second; the shutter offered from 12 s on',
+  const lockAt = (looks: (i: number) => Look) => walk(looks).find((s) => s.lock)?.t ?? 0;
+  const some = (CRISP + CRISP_SOFT) / 2;
+  const t = { clear: lockAt(() => eye(CRISP)), some: lockAt(() => eye(some)), poor: lockAt(() => eye(CRISP_SOFT / 2)), none: lockAt(() => miss('none')) };
+  check('an eye is always taken in the end: with clear detail after half a second, with some after a second and a half, plainly blurred after five (the phone gives no better); no eye, never',
+    LOCK_MS === 500 && HOLD_MS === 1500 && LAST_MS === 5000 && t.clear >= 500 && t.clear < 1000 && t.some >= 1500 && t.some < 2000 && t.poor >= 5000 && t.poor < 5500 && t.none === 0, JSON.stringify(t));
+  const blink = lockAt((i) => (i % 5 === 3 ? miss('none') : eye(some))), away = lockAt((i) => (i % 8 < 4 ? miss('none') : eye(some)));
+  check('one or two bad looks (a blink) do not end the hold; half a second without the eye does', GAP_MS === 350 && blink > 0 && blink < 2500 && away === 0, JSON.stringify([blink, away]));
+  const moving = lockAt((i) => eye(CRISP, 0.3 + 0.2 * (i % 3))), drift = lockAt((i) => eye(CRISP, 0.3 + 0.03 * i));
+  check('the phone is being raised: an "eye" that jumps about is not held (2027-01-02, bushes were taken for one); a slow drift of the hand is', STEADY === 0.15 && moving === 0 && drift > 0 && drift < 1000, JSON.stringify([moving, drift]));
+  const c = walk((i) => (i < 40 ? miss('far') : eye(CRISP_SOFT / 2, (i % 3) / 2)));
+  const hintFrom = c.find((s) => s.why)?.t ?? -1, changes = c.filter((s, i) => i > 0 && s.why !== c[i - 1].why);
+  check('no moment: the main reason from 3 s on (far, then blur once an eye is seen without detail), changed at most once a second; the shutter offered from 12 s on',
     HINT_AFTER_MS === 3000 && HINT_EVERY_MS === 1000 && TAP_AFTER_MS === 12000 && hintFrom >= 3000 && hintFrom < 3000 + SEE_EVERY_MS && c.find((s) => s.why)?.why === 'far'
       && c[c.length - 1].why === 'blur' && changes.length === 2 && changes[1].t - changes[0].t >= HINT_EVERY_MS && (c.find((s) => s.orTap)?.t ?? -1) >= 12000 && !c.filter((s) => s.t < 12000).some((s) => s.orTap),
     JSON.stringify({ hintFrom, changes, orTap: c.find((s) => s.orTap)?.t }));
-  const d = walk([...Array.from({ length: 30 }, () => ({ ok: false, why: 'dark' as const })), ...Array.from({ length: 4 }, () => far)]);
+  const d = walk((i) => (i < 30 ? miss('dark') : miss('far')), 5000);
   check('the reason is the most frequent of the looks since the last change (dark, after a dim room)', d.find((s) => s.why)?.why === 'dark', JSON.stringify(d.filter((s) => s.why).map((s) => s.why)));
 
-  // ---- the burst keeps the sharpest
+  // ---- the burst: the pictures that may go, the sharpest of them
   const pics = [0.2, 0.9, 0.5, 0.1, 0.7, 0.6].map((score, i) => ({ score, i }));
   const kept = pickSharpest(pics);
   check('six pictures, the four sharpest sent, in the order they were taken; fewer than four: all', AUTO_TAKES === 6 && AUTO_KEEP === 4 && AUTO_MAX_TAKES >= AUTO_TAKES
     && kept.map((p) => p.i).join() === '1,2,4,5' && pickSharpest(pics.slice(0, 2)).length === 2 && pickSharpest([{ score: 1, i: 0 }, { score: 1, i: 1 }], 1)[0].i === 0,
     JSON.stringify(kept.map((p) => p.i)));
-  const sc = [pictureScore(eye(), N), pictureScore(blur(eye(), 1.5), N), pictureScore(blur(eye(), 3), N), pictureScore(texture(11), N), pictureScore(new Float32Array(N * N).fill(128), N)];
-  check('the score of a picture: a sharp eye over a softer one over a blurred one, any eye over a frame with none', sc[0] > sc[1] && sc[1] > sc[2] && sc[2] > sc[3] && sc[3] >= sc[4],
+  const score = (g: Float32Array) => { const s = look(g); return scoreOf(s.eye, s.crisp); }, sc = [score(draw(LIGHT)), score(blur(draw(LIGHT), 1.5)), score(blur(draw(LIGHT), 4)), score(texture(11))];
+  check('the score of a picture: a sharp eye over a softer one over a blurred one, any eye over a picture with none however sharp', sc[0] > sc[1] && sc[1] > sc[2] && sc[2] > sc[3] && scoreOf(false, 99) < scoreOf(true, 0),
     JSON.stringify(sc.map((v) => Math.round(v * 1000) / 1000)));
+  check('the phone turned away during the burst: the pictures without an eye stay behind, and with no eye in any nothing is left to send',
+    withEye([{ score: EYE_SCORE + 0.1 }, { score: 0.4 }, { score: EYE_SCORE }]).length === 2 && withEye([{ score: 0.4 }, { score: 0.2 }]).length === 0);
 
   // ---- the switch: on for everybody since 2026-12-31 (AUTO_DEFAULT, the owner's phone found his eye); ?auto=0 and ?auto=1 are kept for the tab
   const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m }; };
@@ -206,10 +175,13 @@ export async function run(): Promise<Row[]> {
       && app.indexOf('liveAudioRef.current = AUTO ? openAudio()') > app.indexOf('const startCamera = () => {') && app.includes('auto={AUTO}') && app.includes('audio={liveAudioRef.current}')
       && !/from '\.\/livecam\/see'/.test(app) && !logic.includes("from './see'"));   // the detector stays out of /try's own chunk
   check('the view: without auto everything as before (the countdown line, 4 pictures, the darkness meter); with it the detector, the moment\'s buzz and tone, a focus on the eye, then 6 pictures of which the sharpest 4 go',
-    cam.includes('const want = auto ? AUTO_TAKES : BURST;') && cam.includes('}, (k) => setTaken(k), want, auto ? AUTO_MAX_TAKES : MAX_TAKES);') && cam.includes('const kept = auto ? pickSharpest(res.kept, AUTO_KEEP) : res.kept;')
+    cam.includes('const want = auto ? AUTO_TAKES : BURST;') && cam.includes('}, (k) => setTaken(k), want, auto ? AUTO_MAX_TAKES : MAX_TAKES);') && cam.includes('const kept = auto ? pickSharpest(good, AUTO_KEEP) : good;')
       && cam.includes('if (auto) return;') && cam.includes('if (!auto || !ready || busy || finished || counting || locked || settling) return;') && cam.includes('buzz(LOCK_BUZZ);')
-      && cam.includes('tone(audio, LOCK_TONE.hz, LOCK_TONE.ms);') && cam.includes('focusEye();') && cam.includes('c.pointsOfInterest = [eyeRef.current ?? { x: 0.5, y: 0.5 }];') && cam.includes('}, FOCUS_WAIT_MS);') && cam.includes("c.focusMode = 'single-shot';")
+      && cam.includes('tone(audio, LOCK_TONE.hz, LOCK_TONE.ms);') && cam.includes('if (!crispRef.current) focusEye(true);') && cam.includes('c.pointsOfInterest = [eyeRef.current ?? { x: 0.5, y: 0.5 }];') && cam.includes('}, crispRef.current ? LOCK_TONE.ms + 40 : FOCUS_WAIT_MS);') && cam.includes("c.focusMode = 'single-shot';")
       && cam.includes('{taken} / {want}') && cam.includes("${offer && !count && !locked && !busy ? 'ring-4 ring-gold' : ''}") && cam.includes('onClick={tapShutter}'));
+  check('the view: an eye that is seen without clear detail gets the focus while the watch goes on; a burst the page took itself with no eye in any picture sends nothing and watches again, with the same sound; the facts say who took the pictures',
+    REFOCUS_MS === 2000 && cam.includes('seen.crisp < CRISP && now - aimed >= REFOCUS_MS) { aimed = now; focusEye(false); }') && cam.includes('const good = own ? withEye(res.kept) : res.kept;')
+      && /if \(own && !good\.length\) \{[^}]*givenRef\.current = audio;\s*lockRef\.current = false;[^}]*setLocked\(false\);\s*return;\s*\}/.test(cam) && cam.includes("own ? 'auto' : 'tap')"));
   check('the moment\'s tone is its own (between the countdown\'s and the picture\'s), short; the focus has about 400 ms', LOCK_TONE.hz > COUNT_TONE.hz && LOCK_TONE.hz !== TICK_TONE.hz
     && LOCK_TONE.ms <= 150 && FOCUS_WAIT_MS >= 300 && FOCUS_WAIT_MS <= 600 && SEE_EVERY_MS >= 120 && SEE_EVERY_MS <= 170);
 

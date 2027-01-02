@@ -22,6 +22,7 @@ export interface Cap {
   lit?: 'yes' | 'no';       // and it was on for these pictures (live only, where there is one)
   lfail?: LiveFail;
   dark?: 'yes' | 'no';
+  by?: 'auto' | 'tap';      // who took them: the page by itself, or the shutter (live only, 2027-01-02)
   zv?: 'z2' | 'z3';         // the zoom's value (live only)      // the middle of the picture was too dark at the tap (live only)
 }
 
@@ -158,9 +159,9 @@ export function resClass(w: number, h: number): string {
 }
 
 /** The codes of a burst of the live camera. */
-export function liveCap(method: LiveMethod, w: number, h: number, zoom: ZoomMode, torch: boolean, dark?: boolean, zoomValue?: number, lit?: boolean): Cap {
+export function liveCap(method: LiveMethod, w: number, h: number, zoom: ZoomMode, torch: boolean, dark?: boolean, zoomValue?: number, lit?: boolean, by?: 'auto' | 'tap'): Cap {
   return { how: 'live', lm: method, lres: resClass(w, h), zoom, torch: torch ? 'yes' : 'no', ...(dark === undefined ? {} : { dark: dark ? 'yes' : 'no' }),
-    ...(zoomValue === undefined ? {} : { zv: zoomCode(zoomValue) }), ...(lit === undefined || !torch ? {} : { lit: lit ? 'yes' : 'no' }) };
+    ...(zoomValue === undefined ? {} : { zv: zoomCode(zoomValue) }), ...(lit === undefined || !torch ? {} : { lit: lit ? 'yes' : 'no' }), ...(by ? { by } : {}) };
 }
 
 // The phone's own light comes on by itself (2027-01-01, the owner: "the phone's flashlight is a must ... of course they can switch it off"). December's real
