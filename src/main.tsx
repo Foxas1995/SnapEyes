@@ -37,8 +37,8 @@ if (shell) {
       // the entrance of the first screen is under way on the shell: the live hero continues it where it has got to instead of starting again
       adoptIntro(shell, root)
       shell.remove()
-      // the other languages' first screens (src/landing/shell/render.tsx) have done their job too
-      document.querySelectorAll('template[id^="tpl-"]').forEach((t) => t.remove())
+      // the other languages' first screens (src/landing/shell/render.tsx) and the page's plain text (staticText.tsx) have done their job too
+      document.querySelectorAll('[id^="tpl-"],#static').forEach((t) => t.remove())
     }
   })
   handoff.observe(root, { childList: true })

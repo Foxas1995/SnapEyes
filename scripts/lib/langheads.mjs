@@ -32,10 +32,12 @@ export const ogImagePath = (lang) => (lang === 'en' ? '/assets/atelier/og-founde
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** What a language's head says, from the files the page itself reads. lang: the table of src/shared/lang.ts (LOCALES, LANGS, langQuery). */
-export function headData(root, lang, l) {
+/** What a language's head says, from the files the page itself reads. lang: the table of src/shared/lang.ts (LOCALES, LANGS, langQuery). ladder: the default
+ *  market's prices in cents (src/shared/markets.ts priceList), for the product data; without it the edition gets none. */
+export function headData(root, lang, l, ladder) {
   const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8').replace(/^﻿/, ''));
-  const meta = read(`src/landing/copy/${l}.json`).meta;
+  const copy = read(`src/landing/copy/${l}.json`);
+  const meta = copy.meta;
   const share = read('src/landing/shell/share.json');
   if (!meta || !share[l]?.alt) throw new Error(`share head of ${l}: the copy's meta or share.json's alt is missing`);
   return {
@@ -48,15 +50,40 @@ export function headData(root, lang, l) {
     url: `${SITE_ORIGIN}/${lang.langQuery(l)}`,
     image: `${SITE_ORIGIN}${ogImagePath(l)}`,
     alt: share[l].alt,
+    product: ladder ? productData(copy, `${SITE_ORIGIN}/${lang.langQuery(l)}`, `${SITE_ORIGIN}${ogImagePath(l)}`, ladder) : null,
   };
 }
 
+/** The product as search engines read it (schema.org): the digital file and its prices, in the page's language, from the price ladder the shop charges by. Only what
+ *  the page itself says: no rating, no review, no count of customers. */
+function productData(copy, url, image, ladder) {
+  const rows = copy.pricing.rows;
+  const offer = (name, cents) => ({ '@type': 'Offer', name, price: (cents / 100).toFixed(2), priceCurrency: 'EUR', availability: 'https://schema.org/InStock', url });
+  const offers = [offer(rows.black.t, ladder.one_eye_studio_black), offer(rows.art.t, ladder.one_eye_art), offer(rows.two.t, ladder.two_eyes)];
+  return {
+    '@context': 'https://schema.org', '@type': 'Product', name: copy.meta.title.split(' | ')[0], description: copy.meta.description, image, url,
+    brand: { '@type': 'Brand', name: 'SnapEyes' },
+    offers: { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: offers[0].price, highPrice: offers[2].price, offerCount: offers.length, offers },
+  };
+}
+
+const BLOCK_OF = (l) => new RegExp(`<script type="text/html" id="tpl-${l}">[\\s\\S]*?</script>`);
 // every rule: [what it finds in the page, what it is replaced with]; a rule that finds nothing stops the build, so a change of the
 // head in index.html cannot quietly leave a language with the English tag
 const tag = (attr, key) => new RegExp(`(<meta ${attr}="${key.replace(/[.:]/g, '\\$&')}" content=")[^"]*(" ?\\/?>)`);
 
-/** The final index.html of the build as the edition of one language. */
-export function editionOf(html, d) {
+const SHELL = /<div id="shell" class="lp-shell" data-l="([a-z]{2})">([\s\S]*?)<\/div><!-- shell end -->/;
+const BLOCK = /<script type="text\/html" id="tpl-([a-z]{2})">([\s\S]*?)<\/script>/g;
+
+/** The first screens an edition holds: {own: its language, screens: {<lang>: markup}} (the check reads them back with this too). */
+export function shellsOf(html) {
+  const m = SHELL.exec(html);
+  if (!m) throw new Error('langheads: the first screen (<div id="shell">) is not in the page');
+  return { own: m[1], screens: { [m[1]]: m[2], ...Object.fromEntries([...html.matchAll(BLOCK)].map((b) => [b[1], b[2]])) } };
+}
+
+/** The final index.html of the build as the edition of one language. text: the whole page as plain text in it (src/landing/shell/staticText.tsx). */
+export function editionOf(html, d, text) {
   const swap = (re, to, what) => {
     if (!re.test(html)) throw new Error(`langheads: ${what} not found in the page's head (${d.lang})`);
     html = html.replace(re, to);
@@ -80,6 +107,16 @@ export function editionOf(html, d) {
   // one rel=canonical, the page's own address (src/landing/lang.tsx keeps it in step once the script runs); put in front of the language alternates
   if (/<link rel="canonical"/.test(html)) throw new Error('langheads: the source page already has a canonical (the build writes it)');
   swap(/(\s*)<link rel="alternate" hreflang="en"/, (_, ws) => `${ws}<link rel="canonical" href="${esc(d.url)}" />${ws}<link rel="alternate" hreflang="en"`, 'the hreflang block');
+  // the product data: a data block, nothing runs
+  if (d.product) swap(/(<script type="application\/ld\+json">\{"@context":"https:\/\/schema.org","@type":"WebSite"[^<]*<\/script>)/, (m) => `${m}\n    <script type="application/ld+json">${JSON.stringify(d.product).replace(/</g, '\\u003c')}</script>`, 'the WebSite data');
+  // the edition's own first screen in the page, the other languages' as data blocks next to it
+  const { own, screens } = shellsOf(html);
+  if (!screens[d.lang]) throw new Error(`langheads: no first screen in ${d.lang}`);
+  if (d.lang !== own) {
+    swap(BLOCK_OF(d.lang), () => `<script type="text/html" id="tpl-${own}">${screens[own]}</script>`, `the ${d.lang} first screen`);
+    swap(SHELL, () => `<div id="shell" class="lp-shell" data-l="${d.lang}">${screens[d.lang]}</div><!-- shell end -->`, 'the first screen');
+  }
+  if (text !== undefined) swap(/<!-- lp:static -->/, () => `<div id="static">${text}</div><!-- static end -->`, 'the lp:static mark');
   return html;
 }
 

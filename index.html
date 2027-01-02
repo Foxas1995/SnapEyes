@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#07090e" />
-    <title>SnapEyes: Your Real Iris as Art</title>
+    <title>Iris Photo From Your Phone, Made Into Art | SnapEyes</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
@@ -18,10 +18,13 @@
          nothing about ordering: true before and after it opens. -->
     <!-- Google Search Console: proof that the site is the owner's. Must stay: without it Google stops showing the search data. -->
     <meta name="google-site-verification" content="lQMLisNjcuhlQrl939Z3JqbbVP1K-_GTRIIbZ9tRekE" />
+    <!-- Bing Webmaster Tools: the same proof for Bing. Must stay. -->
+    <meta name="msvalidate.01" content="B7F7AC27BCE3E0887B33F64B48D0E41C" />
     <meta name="description" content="Photograph one eye with your phone and see your iris as art, in its own colour and pattern. Free watermarked preview, then a digital file to print anywhere." />
     <!-- This file is the template of the four language editions the build writes (vite.config.ts langPages, scripts/lib/langheads.mjs): dist/lp/en.html,
          de.html, lt.html and hu.html, each with its own <html lang>, title, description, canonical, og:* (url, locale, title, description, picture and its
-         alt text) and twitter:* tags, because a crawler does not run the page's script. There is no dist/index.html: vercel.json rewrites / by ?lang= (and
+         alt text) and twitter:* tags, because a crawler does not run the page's script; each also has its own first screen and, in
+         place of the lp:static mark, the whole page as plain text in its language (src/landing/shell/staticText.tsx). There is no dist/index.html: vercel.json rewrites / by ?lang= (and
          ?m=lt, ?m=hu) to the edition. The English tags written here are the English edition's. rel=canonical is added by the build, self-referencing
          (/ for English, /?lang=de for German), and kept in step by src/landing/lang.tsx once the script runs. Do not add a static canonical here: the
          build stops when it finds one. -->
@@ -47,7 +50,7 @@
     <meta property="og:locale:alternate" content="et_EE" />
     <meta property="og:locale:alternate" content="lv_LV" />
     <meta property="og:locale:alternate" content="fr_FR" />
-    <meta property="og:title" content="SnapEyes: Your Real Iris as Art" />
+    <meta property="og:title" content="Iris Photo From Your Phone, Made Into Art | SnapEyes" />
     <meta property="og:description" content="Photograph one eye with your phone and see your own iris as art. The watermarked preview is free." />
     <!-- The share image is the founder's own eye (phone photo rendered in the Clean Iris look), labelled on the card. This is the English card; the other
          editions get og-founder-eye-de.jpg, -lt.jpg and -hu.jpg (scripts/make_og_cards.py draws the words again in their language, alt text in
@@ -57,11 +60,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Our own iris, photographed at home with a phone and rendered in Clean Iris" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="SnapEyes: Your Real Iris as Art" />
+    <meta name="twitter:title" content="Iris Photo From Your Phone, Made Into Art | SnapEyes" />
     <meta name="twitter:description" content="Photograph one eye with your phone and see your own iris as art. The watermarked preview is free." />
     <meta name="twitter:image" content="https://snapeyes.com/assets/atelier/og-founder-eye.jpg" />
     <!-- who the site is, for search engines (2026-11-10): a data block, nothing runs. The same in every language edition -->
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SnapEyes","url":"https://snapeyes.com/","logo":"https://snapeyes.com/icon-512.png","email":"info@snapeyes.com"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"SnapEyes","url":"https://snapeyes.com/"}</script>
     <!-- lp:head -->
     <!-- vite.config.ts heroShell fills lp:head and lp:shell and writes the title and share texts from src/landing/copy/en.json -->
     <!-- fonts are self-hosted (@font-face in src/index.css): nothing is loaded from Google Fonts -->
@@ -71,6 +75,7 @@
   <body class="lp">
     <!-- lp:shell -->
     <div id="root"></div>
+    <!-- lp:static -->
     <!-- without JavaScript the page is the static first screen above; this line is its footnote (styled in src/landing/css/base.css; it used to
          come first and printed over the fixed header) -->
     <noscript>

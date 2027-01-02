@@ -108,8 +108,8 @@ function assetCheck(): Plugin {
 // the whole React bundle (about 2 s of LCP on a phone over slow 4G instead of about 1.3 s): with it the browser paints the notice
 // bar, the header and the hero, with the LCP picture already preloaded, before a line of script has run.
 //   * lp:shell (body): the first screen of the default market, rendered by the very components the live page uses
-//     (src/landing/SiteTopView.tsx, HeroView.tsx, called by src/landing/shell/render.tsx), inside <div id="shell">, in English; the
-//     German, Lithuanian, Hungarian and Croatian ones follow as <template id="tpl-xx"> and a swap script puts the visitor's language in place
+//     (src/landing/SiteTopView.tsx, HeroView.tsx, called by src/landing/shell/render.tsx), inside <div id="shell">, in English (langPages below gives each
+//     edition its own language's); the others follow as <script type="text/html" id="tpl-xx"> and a swap script puts the visitor's language in place
 //     before the first paint. src/main.tsx takes the shell away the moment React has put the page in its place (createRoot, not
 //     hydrateRoot: the live page renders more than the first screen, so there is nothing to hydrate against). The prices in it are
 //     held back (invisible) like every price of the page until the server has answered.
@@ -181,8 +181,8 @@ function heroShell(): Plugin {
         .replace(/(<meta name="twitter:description" content=")[^"]*(")/, (_, a, b) => `${a}${esc(p.meta.shareDescription)}${b}`)
         .replace('<!-- lp:head -->', () => `<script>${p.decision}</script>\n    <script>${p.prefetch}</script>\n    <script>${p.counter}</script>\n    ${p.pixel ? `<script>${p.pixel}</script>\n    ` : ''}${p.preload}`)
         .replace('<!-- lp:shell -->', () => {
-          const templates = Object.entries(p.templates).map(([l, h]) => `<template id="tpl-${l}">${h}</template>`).join('\n    ')
-          return `<div id="shell" class="lp-shell">${p.html}</div>\n    ${templates}\n    <script>${p.swap}</script>\n    <script>${p.bar}</script>\n    <script>${p.menu}</script>`
+          const blocks = Object.entries(p.templates).map(([l, h]) => `<script type="text/html" id="tpl-${l}">${h}</script>`).join('\n    ')
+          return `<div id="shell" class="lp-shell" data-l="en">${p.html}</div><!-- shell end -->\n    ${blocks}\n    <script>${p.swap}</script>\n    <script>${p.bar}</script>\n    <script>${p.menu}</script>`
         })
     },
   }
@@ -223,7 +223,8 @@ function lateMainScript(): Plugin {
 
 // The landing page in each of its languages (scripts/lib/langheads.mjs has the why). A crawler does not run the page's script, so the
 // share tags of the HTML it is sent are the whole card: this writes one HTML file per language under dist/lp/ (en, de, lt, hu, hr, fi, et, lv, fr), each with
-// its own title, description, og:*, twitter:*, og:locale, og:url, canonical, share picture and <html lang>, made from the final index.html,
+// its own title, description, og:*, twitter:*, og:locale, og:url, canonical, share picture and <html lang>, its own first screen, its product data and the
+// whole page as plain text in its language (src/landing/shell/staticText.tsx), made from the final index.html,
 // and takes dist/index.html away. vercel.json rewrites / (?lang=de, ?lang=lt, ?lang=hu, ?lang=hr, ?lang=fi, ?lang=et, ?lang=lv, ?lang=fr, the market's own language, else English) to the right
 // file. There must be no dist/index.html: Vercel looks in the file system BEFORE the rewrites, so an index.html would answer / itself and
 // the rewrites for the language links would never fire. The checks that read the landing's HTML read dist/lp/en.html (scripts/lib/langheads.mjs).
@@ -240,8 +241,25 @@ function langPages(): Plugin {
       const source = join(dir, 'index.html')
       const final = readFileSync(source, 'utf8')
       mkdirSync(join(dir, heads.LANDING_DIR), { recursive: true })
-      for (const l of lang.LANGS as string[]) writeFileSync(join(dir, heads.landingFile(l)), heads.editionOf(final, heads.headData(process.cwd(), lang, l)))
+      // what the site sells and for how much, for the plain text and the product data: the default market's ladder and every style whose ceiling is live
+      const markets = await load('./src/shared/markets.ts')
+      const market = markets.DEFAULT_MARKET
+      const ladder = markets.priceList(market)
+      const { landingPrices } = await load('./src/landing/priceText.ts')
+      const prices = Object.fromEntries((lang.LANGS as string[]).map((l) => [l, landingPrices(ladder, market, l)]))
+      const answer = (await load('./scripts/lib/stubapi.mjs')).checkoutAnswer(process.cwd(), { open: true, prints: true })
+      const texts = await (await load('./src/landing/shell/staticText.tsx')).renderStatic({ answer, tokens: Object.fromEntries(Object.entries(prices).map(([l, p]: [string, any]) => [l, p.tokens])) })
+      for (const l of lang.LANGS as string[]) writeFileSync(join(dir, heads.landingFile(l)), heads.editionOf(final, heads.headData(process.cwd(), lang, l, ladder), texts[l]))
       rmSync(source)
+      // the advice pages (src/guides/guides.json): plain HTML files with no script of the site, one per address
+      const guides = await load('./scripts/lib/guides.mjs')
+      const { GIFT_AMOUNTS } = await load('./src/shared/gift.ts')
+      for (const g of guides.readGuides(process.cwd())) {
+        const p = prices[g.lang]
+        writeFileSync(join(dir, `${g.slug}.html`), guides.renderGuide(g, guides.readGuides(process.cwd()), {
+          black: p.black, art: p.art, two: p.price2, further: p.price, max: String(answer.orderable_max_eyes), giftMin: p.fmt(GIFT_AMOUNTS[0]), giftMax: p.fmt(GIFT_AMOUNTS[GIFT_AMOUNTS.length - 1]),
+        }))
+      }
       // the page of an unknown address (Vercel serves dist/404.html with status 404): the template and the words in the five languages (src/notfound), no framework
       const words = JSON.stringify(JSON.parse(readFileSync('./src/notfound/notfound.json', 'utf8')))
       writeFileSync(join(dir, '404.html'), readFileSync('./src/notfound/notfound.html', 'utf8').replace('/*WORDS*/null', () => words))

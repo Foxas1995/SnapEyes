@@ -2,11 +2,12 @@
 // Node and writes what it returns into index.html. Nothing here runs in the browser.
 //
 // A first screen is the notice bar, the header, the hero with the LCP picture, the lead and the call to action, of the DEFAULT market,
-// in one language. The English one is the markup of index.html; the German, Lithuanian and Hungarian ones are <template>s next to it
-// (an inert element: its content has no ids in the document, loads nothing and costs no layout), and a small inline script
+// in one language. index.html holds the English one; the build's editions (vite.config.ts langPages) each hold their own language's, and the others
+// stand next to it as <script type="text/html"> blocks (inert: no ids in the document, loads nothing, costs no layout, and no reader of text takes them
+// for the page's words), and a small inline script
 // (scripts.ts swapScript) puts the visitor's own language in place before the first paint. So a Lithuanian or a Hungarian visitor
 // sees their own words and the LCP picture at once, as an English one does, instead of a blank page until React's first render.
-// All four are rendered by the SAME components as the live first screen (src/landing/SiteTopView.tsx and HeroView.tsx), so the shell
+// All of them are rendered by the SAME components as the live first screen (src/landing/SiteTopView.tsx and HeroView.tsx), so the shell
 // and the page cannot drift apart in markup; scripts/check_shell.mjs measures that they also occupy the same boxes, in every language,
 // at 375, 768 and 1280 px.
 //
@@ -44,7 +45,7 @@ export interface ShellInput {
 export interface ShellOutput {
   /** The markup that goes into <div id="shell"> (English). */
   html: string;
-  /** The other languages' markup, each for a <template id="tpl-<lang>"> (the same content as html, in that language). */
+  /** The other languages' markup, each for a <script type="text/html" id="tpl-<lang>"> (the same content as html, in that language). */
   templates: Partial<Record<Lang, string>>;
   /** <link rel="preload"> for the LCP picture, with the same srcset and sizes as the image in the shell. */
   preload: string;

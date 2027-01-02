@@ -8,9 +8,10 @@
 //    and browsers and fails the build's check when they differ. The answer is left in window.__lpShell. Should the script itself
 //    fail, the page is marked "lp-noshell" and the stylesheet hides the shell (src/landing/css/base.css): the visitor then waits
 //    for React's first render.
-// 2. The swap script (right after the shells): the shell in the body is English; German, Lithuanian, Hungarian and Croatian ones sit
-//    next to it as <template id="tpl-xx"> (src/landing/shell/render.tsx). When the visitor reads another language the swap puts that
-//    template's markup in its place, before the first paint; it gives the links to /try the visitor's market (m=), and takes
+// 2. The swap script (right after the shells): the shell in the body speaks the language of its edition (data-l; English at /, German in the file of
+//    ?lang=de, since 2027-01-01: a reader without a script was given English in every language); the other languages sit next to it as
+//    <script type="text/html" id="tpl-xx"> (a data block: no reader of text takes it for the page's words, as some do with a <template>). When the visitor
+//    reads another language than the edition's the swap puts that block's markup in its place, before the first paint; it gives the links to /try the visitor's market (m=), and takes
 //    away the language buttons of a language the visitor's market has no texts in (the Australian one: English and German; the
 //    Hungarian one: all but Croatian).
 // 3. The bar script (right after the swap): sets --bar-h, the height of the notice bar, before the first paint, because the
@@ -41,7 +42,8 @@ export function decisionScript(rule: ShellRule): string {
   const data = JSON.stringify(rule);
   const hide = "document.documentElement.className+=' lp-noshell'";
   return (
-    `(function(){try{var R=${data},q=new URLSearchParams(location.search),` +
+    // the root is marked "js" first: css/base.css then hides the page's plain text (#static, src/landing/shell/staticText.tsx), which is for readers without a script
+    `(function(){document.documentElement.className+=' js';try{var R=${data},q=new URLSearchParams(location.search),` +
     `st=function(k){try{return localStorage.getItem(k)}catch(e){return null}},` +
     `nm=function(v){return typeof v==='string'?v.trim().toLowerCase():null},` +
     `sel=function(v){return R.selectable.indexOf(v)>=0},` +
@@ -64,16 +66,16 @@ export function decisionScript(rule: ShellRule): string {
 export function swapScript(defaultMarket: string, fewer: Record<string, string[]>, langKey: string = LANG_KEY): string {
   return (
     `(function(){var s=window.__lpShell,sh=document.getElementById('shell'),F=${JSON.stringify(fewer)};if(!s||!sh)return;` +
-    // the English markup is the shell's own; put(l) makes the shell read l from it or from l's template, fix() applies the market
-    `var en=sh.innerHTML;function fix(){try{` +
+    // the markup the file came with is its edition's language (B); put(l) makes the shell read l from it or from l's block, fix() applies the market
+    `var B=sh.getAttribute('data-l')||'en',own=sh.innerHTML;function fix(){try{` +
     `if(s.m!==${JSON.stringify(defaultMarket)}){var a=sh.querySelectorAll('a[href^="/try"]');` +
     `for(var i=0;i<a.length;i++)a[i].setAttribute('href',a[i].getAttribute('href')+'&m='+encodeURIComponent(s.m))}` +
     `if(F[s.m]){var b=sh.querySelectorAll('#langSeg button');for(var j=0;j<b.length;j++)if(F[s.m].indexOf(b[j].getAttribute('lang'))<0)b[j].remove()}}catch(e){}}` +
-    `function put(l){try{if(l==='en')sh.innerHTML=en;else{var t=document.getElementById('tpl-'+l);if(t)sh.innerHTML=t.innerHTML}` +
+    `function put(l){try{if(l===B)sh.innerHTML=own;else{var t=document.getElementById('tpl-'+l);if(t)sh.innerHTML=t.innerHTML}` +
     `document.documentElement.lang=l;s.l=l}catch(e){}fix()}` +
-    // English is the shell's own markup, but the file may be another language's edition (a ?lang= the market's edition lacks, such as
-    // ?lang=de&m=us: the edition of de is served, the page reads English), so the html lang is set to English as well
-    `if(s.l!=='en')put(s.l);else{document.documentElement.lang='en';fix()}` +
+    // the visitor may read another language than the file's (a stored choice, the browser's language at /, a ?lang= the market's edition lacks such as
+    // ?lang=de&m=us: the edition of de is served, the page reads English): then the other block is put in place, the html lang with it
+    `if(s.l!==B)put(s.l);else{document.documentElement.lang=B;fix()}` +
     `sh.addEventListener('click',function(e){try{var c=e.target&&e.target.closest&&e.target.closest('#langSeg button[lang]');if(!c)return;` +
     `var l=c.getAttribute('lang');if(!l||l===s.l)return;put(l);` +
     `try{localStorage.setItem('${langKey}',l)}catch(x){}` +

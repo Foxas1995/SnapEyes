@@ -64,6 +64,11 @@
     .lp-lead { font-size: 19px; }
   }
   .lp-lede { font-size: 17px; color: var(--ink-2); max-width: 40em; }
+  /* the page as plain text (src/landing/shell/staticText.tsx): only for a browser without scripts and for robots */
+  :root.js #static { display: none; }
+  #static { max-width: 760px; margin: 0 auto; padding: 48px var(--gut); color: var(--ink-2); }
+  #static :is(h2, h3) { margin: 36px 0 12px; }
+  #static a { text-decoration: underline; }
   .lp-noscript { padding: 28px var(--gut) 96px; text-align: center; font-size: 14px; line-height: 1.6; color: var(--ink-3); }
   .lp-num { font-family: var(--display); font-weight: 600; color: var(--gold); letter-spacing: .06em; }
   /* the line icons (src/landing/Icons.tsx) and the short rows they lead: an icon and two to four words (the lean pass of 2026-10-22) */

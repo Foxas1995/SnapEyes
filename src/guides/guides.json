@@ -1,0 +1,230 @@
+[
+  {
+    "key": "photo", "lang": "en", "slug": "how-to-take-a-picture-of-your-iris", "updated": "2027-01-01",
+    "title": "How to Take a Picture of Your Iris With a Phone | SnapEyes",
+    "description": "Phone light on, a mirror or a second person, 10 to 15 cm from the eye: simple steps for a sharp iris photo at home, and the mistakes that spoil most shots.",
+    "h1": "How to take a picture of your iris with a phone",
+    "lead": "Turn the phone light on, use the back camera and hold the phone 10 to 15 cm from your eye. If you photograph yourself, stand at a mirror so that you can see the screen. It is even easier when someone else takes the photo. Open the eye wide, look at the camera and not into the light, and take a few shots.",
+    "blocks": [
+      { "video": "howto-14-en", "alt": "Guide film: photographing an iris with a phone at a mirror, with two people, and with the phone light on" },
+      { "h2": "What you need" },
+      { "ul": ["A phone with a good back camera. The selfie camera is too soft for this.", "The phone's own light. A room lamp changes the colour of the eye.", "A mirror, or someone who holds the phone for you.", "Two minutes without glasses."] },
+      { "h2": "Step by step" },
+      { "ol": [
+        "**Wipe the camera lens and take your glasses off.** Coloured contact lenses hide the iris; clear ones usually do no harm.",
+        "**Turn the light on.** On our page it comes on by itself where the phone allows it. In the camera app, set the flash to on.",
+        "**Turn away from windows and bright lamps.** They are mirrored in the eye as large pale patches.",
+        "**Stand at a mirror and point the back camera at your eye.** The mirror shows you the screen, so you can keep the eye in the middle of the picture.",
+        "**Hold the phone 10 to 15 cm from the eye and use 2x or 3x zoom.** Closer than that, most phones can no longer focus.",
+        "**Open the eye wide,** so that no lid or lashes cover the iris. Look at the camera, not into the light.",
+        "**Hold still and take three to five shots.** Keep the sharpest one."
+      ] },
+      { "img": "iris-photo-mirror-phone", "w": 720, "h": 480, "alt": "A woman at a mirror photographs her eye with the back camera of a phone; the mirror shows her the screen" },
+      { "h2": "Alone or with someone?" },
+      { "p": "With two people it is easier: one looks at the camera, the other watches the screen and sees when the iris is sharp. Alone, the mirror does that job. Without a mirror you point the camera blindly, and the eye slips out of the frame." },
+      { "img": "iris-photo-two-people-phone-light", "w": 1200, "h": 712, "alt": "A man holds a phone with its light on in front of a woman's eye, about 15 cm away" },
+      { "h2": "Why the phone light makes the difference" },
+      { "p": "In a dim room the pupil opens wide, the iris becomes a narrow dark ring and the phone blurs the picture. The phone light does three things: the pupil gets smaller, the pattern of the iris shows, and the reflection is a small dot instead of a whole window." },
+      { "img": "iris-photo-without-and-with-phone-light", "w": 1200, "h": 474, "alt": "The same eye in a dim room without the phone light and with it: with the light the iris pattern can be seen" },
+      { "p": "We looked at the close-ups people took on our site in December 2026. With the phone light, 12 of 13 visits ended with a usable iris photo. Without it, 21 of 42 did." },
+      { "h2": "What goes wrong most often" },
+      { "table": { "head": ["Problem", "Share of photos", "What helps"], "rows": [
+        ["The iris is blurry", "29%", "Light on, 10 to 15 cm, hold still for a second before the shot"],
+        ["No eye in the picture", "24%", "A mirror or a second person, so that someone sees the screen"],
+        ["The phone is too far away", "8%", "Come closer and use 2x zoom: the iris should fill about a third of the picture"]
+      ] } },
+      { "small": "Shares of all photos checked on our site until the end of December 2026, our own test shots included." },
+      { "h2": "iPhone and Android" },
+      { "p": "Both work, and there is nothing to install: our camera runs in the browser. It looks for the eye, and when the iris is sharp it takes the pictures by itself. If your browser cannot switch the light on, take the photo in the phone's camera app with the flash on and upload it." },
+      { "h2": "Children and other people" },
+      { "p": "Ask first; for a child, a parent or guardian decides. Switch the light off for small children and use daylight from the side instead." },
+      { "h2": "What to do with the photo" },
+      { "img": "iris-phone-photo-and-restored-iris", "w": 1200, "h": 592, "alt": "Left: a phone photo of our own eye with reflections. Right: the same iris restored on black" },
+      { "p": "On the left is a phone photo of our own eye, on the right the same iris after restoration. The colour and the pattern come from the photo; where a phone cannot catch the finest fibres, our AI rebuilds them. You can see your own iris as an artwork in 1 to 3 minutes, free and with a watermark. The digital file costs from {black}." }
+    ],
+    "cta": { "h": "Photograph your eye now", "p": "The camera opens in your browser. The preview is free.", "b": "Create my free preview" }
+  },
+  {
+    "key": "couple", "lang": "en", "slug": "couples-iris-photo", "updated": "2027-01-01",
+    "title": "Couples Iris Photo: Two Eyes in One Artwork | SnapEyes",
+    "description": "Photograph one eye each with a phone and see both irises in one artwork. Styles for couples, how to do it when you live apart, and what the file costs.",
+    "h1": "Couples iris photo: two eyes in one artwork",
+    "lead": "You each photograph one eye with a phone, and both irises come together in one picture, each in its own colour. You see the preview free, with a watermark. The digital file with two eyes costs {two}.",
+    "blocks": [
+      { "img": "couple-iris-art-kiss-collision", "w": 900, "h": 600, "alt": "Kiss Collision: a blue green and a brown iris touch at the edge, with fine powder in both colours" },
+      { "h2": "How it works" },
+      { "ol": [
+        "**Photograph the first eye.** Phone light on, back camera, 10 to 15 cm away. For a couple this is the easy part: one holds the phone, the other looks into the camera.",
+        "**Swap and add the second eye.** If a photo is too blurry, the page says so and you take it again.",
+        "**Choose how your eyes meet.** The same two irises can be seen in every style before you pay.",
+        "**Order the file only if you like it.** It has no watermark and can be printed anywhere."
+      ] },
+      { "h2": "Styles for two" },
+      { "ul": [
+        "**Kiss Collision:** two irises that touch at the edge.",
+        "**Collision Infinity:** two irises overlap like an infinity sign.",
+        "**Clean Duo:** two whole irises joined by one thin gold thread.",
+        "**Radiance Duo:** each iris sends out rays in its own colour, and they meet in between.",
+        "**Nebula Duo, Supernova Duo and Galaxy Duo:** the same two irises among clouds, stardust or the arms of a galaxy."
+      ] },
+      { "img": "couple-iris-art-radiance", "w": 900, "h": 600, "alt": "Radiance Duo: a grey and an amber iris with rays of light that meet between them" },
+      { "h2": "You do not have to be in the same place" },
+      { "p": "If you live apart, your partner can take the photo and send it to you, and you upload both. Ask for the original file by email or as a document: many messaging apps make pictures smaller, and the fine pattern of the iris is the first thing to go. [These steps](/how-to-take-a-picture-of-your-iris) show how to take a sharp photo at the first attempt." },
+      { "h2": "Brown and blue together" },
+      { "p": "Different colours work well: each iris keeps its own, and the contrast is what makes the picture. Brown eyes need the phone light most, because in a dim room they look almost black. With the light on, their copper and amber tones appear." },
+      { "img": "couple-iris-art-infinity", "w": 900, "h": 600, "alt": "Collision Infinity: a blue green and a yellow green iris overlap like an infinity sign" },
+      { "h2": "On the wall" },
+      { "p": "The order is a digital file. You can take it to any print shop, or order a print from us on your order page once the artwork is ready: behind acrylic glass, on glossy metal, on canvas or as a poster. If it is for a date, such as an anniversary or Valentine's Day, allow time for printing and delivery." },
+      { "h2": "Children too?" },
+      { "p": "Up to {max} eyes share one artwork, and each further eye adds {further}. If you want to surprise someone instead, see [how to give an iris artwork as a gift](/iris-photo-gift)." }
+    ],
+    "cta": { "h": "See your two eyes together", "p": "Start with one eye and add the second. The preview is free.", "b": "Create my free preview" }
+  },
+  {
+    "key": "gift", "lang": "en", "slug": "iris-photo-gift", "updated": "2027-01-01",
+    "title": "Iris Photo Gift: Their Own Eye as Art | SnapEyes",
+    "description": "Two ways to give an iris artwork: a voucher by email, or a photo you take together. What each costs, how long it takes and what the person receives.",
+    "h1": "Iris photo gift: someone's own eye as art",
+    "lead": "There are two ways to give it. Buy a gift voucher, and the person photographs their own eye when it suits them. Or take the photo together and give the finished picture. The voucher comes by email, so it also works on the last day.",
+    "blocks": [
+      { "img": "iris-photo-gift-acrylic-block", "w": 1000, "h": 750, "alt": "An acrylic block with an iris artwork on a desk, next to books and a small plant" },
+      { "h2": "Way one: a gift voucher" },
+      { "p": "You choose an amount from {giftMin} to {giftMax} and receive a code by email, with a card you can print. The person opens our page on their phone, photographs their eye, chooses a style and enters the code. The voucher is valid for 12 months and can be spent on artworks and on prints. [Choose a gift voucher](/gift?lang=en)." },
+      { "h2": "Way two: take the photo together" },
+      { "p": "This one cannot be kept secret: the camera has to be 10 to 15 cm from an open eye. An ordinary portrait will not do, because the iris in it is far too small. But taking the photo is part of the present, and many people see their own iris this close for the first time. [How to take the photo](/how-to-take-a-picture-of-your-iris)." },
+      { "h2": "What the person receives" },
+      { "ul": [
+        "A large digital file without a watermark, made from their own photo.",
+        "12 months to download it, for a phone screen or for printing.",
+        "If you like, a print: once the artwork is ready it can be ordered on the order page, behind acrylic glass, on glossy metal, on canvas, as a poster or as an acrylic block."
+      ] },
+      { "img": "iris-photo-gift-metal-print", "w": 1000, "h": 750, "alt": "An iris artwork as a glossy metal print on a light wall" },
+      { "h2": "What it costs" },
+      { "table": { "head": ["Digital file", "Price"], "rows": [
+        ["One eye on black", "{black}"], ["One eye in an art style", "{art}"], ["Two eyes, for example a couple", "{two}"], ["Each further eye, up to {max}", "{further}"]
+      ] } },
+      { "small": "Prices in euros, and final: no VAT is added. A print is ordered and paid for separately." },
+      { "h2": "How much time to allow" },
+      { "p": "The preview takes 1 to 3 minutes, and the finished file is usually ready within minutes of payment. A print is made to order and sent by post, so plan for it ahead. If the day is close, give the voucher or the file, and choose the print together later." },
+      { "h2": "Who it suits" },
+      { "p": "A partner, because nobody looks at that eye more often than you. Parents, as one picture with the eyes of the whole family. Someone who already has everything. For two people, see [couples iris photos](/couples-iris-photo)." },
+      { "h2": "Try it on yourself first" },
+      { "p": "If you are not sure, photograph your own eye. The preview is free, and you will know exactly what you are giving." }
+    ],
+    "cta": { "h": "Give a voucher, or try it first", "p": "The voucher comes by email. The preview is free.", "b": "Create my free preview", "gift": "Choose a gift voucher" }
+  },
+  {
+    "key": "photo", "lang": "lt", "slug": "kaip-nufotografuoti-akies-rainele", "updated": "2027-01-01",
+    "title": "Kaip nufotografuoti akies rainelę telefonu | SnapEyes",
+    "description": "Telefono lemputė, veidrodis arba pagalbininkas ir 10-15 cm atstumas: kaip namuose ryškiai nufotografuoti rainelę ir kokių klaidų vengti.",
+    "h1": "Kaip nufotografuoti akies rainelę telefonu",
+    "lead": "Įjunkite telefono lemputę, naudokite galinę kamerą ir laikykite telefoną 10-15 cm nuo akies. Jei fotografuojate save, atsistokite prieš veidrodį, kad matytumėte ekraną. Dar lengviau, kai fotografuoja kitas žmogus. Plačiai atmerkite akį, žiūrėkite į kamerą, o ne į lemputę, ir padarykite kelis kadrus.",
+    "blocks": [
+      { "video": "howto-14-lt", "alt": "Vaizdo įrašas: kaip fotografuoti rainelę prieš veidrodį, dviese ir su telefono lempute" },
+      { "h2": "Ko reikės" },
+      { "ul": ["Telefono su gera galine kamera. Priekinė kamera tam per silpna.", "Telefono lemputės. Kambario lempa pakeičia akies spalvą.", "Veidrodžio arba žmogaus, kuris palaikys telefoną.", "Poros minučių be akinių."] },
+      { "h2": "Žingsnis po žingsnio" },
+      { "ol": [
+        "**Nuvalykite kameros stikliuką ir nusiimkite akinius.** Spalvoti kontaktiniai lęšiai rainelę paslepia, skaidrūs paprastai netrukdo.",
+        "**Įjunkite lemputę.** Mūsų puslapyje ji įsijungia pati, jei telefonas tai leidžia. Kameros programėlėje įjunkite blykstę.",
+        "**Nusisukite nuo lango ir ryškių lempų.** Akyje jie atsispindi didelėmis šviesiomis dėmėmis.",
+        "**Atsistokite prieš veidrodį ir galinę kamerą nukreipkite į akį.** Veidrodyje matysite telefono ekraną, todėl akį išlaikysite kadro viduryje.",
+        "**Laikykite telefoną 10-15 cm nuo akies ir įjunkite 2x arba 3x priartinimą.** Iš dar arčiau dauguma telefonų vaizdo nebesufokusuoja.",
+        "**Plačiai atmerkite akį,** kad vokai ir blakstienos neuždengtų rainelės. Žiūrėkite į kamerą, o ne į lemputę.",
+        "**Nejudėkite ir padarykite nuo trijų iki penkių kadrų.** Pasilikite ryškiausią."
+      ] },
+      { "img": "iris-photo-mirror-phone", "w": 720, "h": 480, "alt": "Moteris prieš veidrodį fotografuoja savo akį galine telefono kamera, o veidrodyje mato ekraną" },
+      { "h2": "Vienam ar dviese?" },
+      { "p": "Dviese lengviau: vienas žiūri į kamerą, kitas stebi ekraną ir mato, kada rainelė ryški. Kai esate vienas, tą patį padaro veidrodis. Be jo kamerą nukreipiate aklai, ir akis lengvai išslysta iš kadro." },
+      { "img": "iris-photo-two-people-phone-light", "w": 1200, "h": 712, "alt": "Vyras laiko telefoną su įjungta lempute maždaug 15 cm nuo moters akies" },
+      { "h2": "Kodėl lemputė tiek daug keičia" },
+      { "p": "Prieblandoje vyzdys išsiplečia, rainelė virsta siauru tamsiu žiedu, o telefono vaizdas susilieja. Lemputė padeda trejopai: vyzdys susitraukia, išryškėja rainelės raštas, o akyje atsispindi mažas taškelis, ne visas langas." },
+      { "img": "iris-photo-without-and-with-phone-light", "w": 1200, "h": 474, "alt": "Ta pati akis prieblandoje be telefono lemputės ir su ja: su lempute matyti rainelės raštas" },
+      { "p": "Peržiūrėjome, kaip 2026 m. gruodį mūsų puslapyje žmonės akis fotografavo iš arti. Su telefono lempute tinkama nuotrauka pavyko per 12 apsilankymų iš 13, be jos per 21 iš 42." },
+      { "h2": "Kas dažniausiai nepavyksta" },
+      { "table": { "head": ["Bėda", "Nuotraukų dalis", "Kas padeda"], "rows": [
+        ["Rainelė neryški", "29 %", "Lemputė, 10-15 cm atstumas ir sekundė nejudant prieš kadrą"],
+        ["Kadre nėra akies", "24 %", "Veidrodis arba kitas žmogus, kad kas nors matytų ekraną"],
+        ["Telefonas per toli", "8 %", "Priartinkite ir įjunkite 2x: rainelė turi užimti maždaug trečdalį kadro"]
+      ] } },
+      { "small": "Dalis nuo visų nuotraukų, patikrintų mūsų puslapyje iki 2026 m. gruodžio pabaigos, kartu su mūsų pačių bandymais." },
+      { "h2": "„iPhone“ ir „Android“" },
+      { "p": "Tinka abu, o diegti nieko nereikia: mūsų kamera veikia naršyklėje. Ji pati ieško akies ir, kai rainelė ryški, pati nufotografuoja. Jei naršyklė lemputės įjungti negali, nufotografuokite telefono kameros programėle su blykste ir nuotrauką įkelkite." },
+      { "h2": "Vaikai ir kiti žmonės" },
+      { "p": "Pirmiausia paklauskite, ar žmogus sutinka, o dėl vaiko sprendžia tėvai ar globėjai. Fotografuodami mažą vaiką lemputę išjunkite ir naudokite dienos šviesą iš šono." },
+      { "h2": "Ką daryti su nuotrauka" },
+      { "img": "iris-phone-photo-and-restored-iris", "w": 1200, "h": 592, "alt": "Kairėje mūsų pačių akies nuotrauka telefonu su atspindžiais, dešinėje ta pati atkurta rainelė juodame fone" },
+      { "p": "Kairėje yra mūsų pačių akies nuotrauka telefonu, dešinėje ta pati rainelė po atkūrimo. Spalva ir raštas paimti iš nuotraukos, o smulkiausias skaidulas, kurių telefonas neužfiksuoja, atkuria mūsų DI. Savo rainelę kaip kūrinį pamatysite per 1-3 minutes: peržiūra nemokama, su vandens ženklu. Skaitmeninis failas kainuoja nuo {black}." }
+    ],
+    "cta": { "h": "Nufotografuokite savo akį", "p": "Kamera atsidaro naršyklėje. Peržiūra nemokama.", "b": "Sukurti nemokamą peržiūrą" }
+  },
+  {
+    "key": "couple", "lang": "lt", "slug": "akiu-paveikslas-porai", "updated": "2027-01-01",
+    "title": "Akių rainelių paveikslas porai iš nuotraukų | SnapEyes",
+    "description": "Abu telefonu nufotografuojate po vieną akį, ir abi rainelės atsiduria viename kūrinyje. Stiliai porai, kaina ir ką daryti, jei gyvenate atskirai.",
+    "h1": "Akių paveikslas porai: dvi rainelės viename kūrinyje",
+    "lead": "Abu telefonu nufotografuojate po vieną akį, ir abi rainelės susitinka viename paveiksle, kiekviena savo spalvos. Peržiūra su vandens ženklu nemokama. Dviejų akių skaitmeninis failas kainuoja {two}.",
+    "blocks": [
+      { "img": "couple-iris-art-kiss-collision", "w": 900, "h": 600, "alt": "Stilius Kiss Collision: melsvai žalia ir ruda rainelės susiliečia kraštais, aplink smulkūs abiejų spalvų milteliai" },
+      { "h2": "Kaip tai vyksta" },
+      { "ol": [
+        "**Nufotografuokite pirmą akį.** Telefono lemputė, galinė kamera, 10-15 cm atstumas. Dviese tai paprasta: vienas laiko telefoną, kitas žiūri į kamerą.",
+        "**Susikeiskite ir pridėkite antrą akį.** Jei nuotrauka per neryški, puslapis tai pasakys, ir nufotografuosite iš naujo.",
+        "**Pasirinkite, kaip Jūsų akys susitiks.** Tas pačias dvi raineles prieš mokėdami galite pamatyti visais stiliais.",
+        "**Failą užsisakykite tik jei patiks.** Jis be vandens ženklo, atsispausdinti galėsite bet kur."
+      ] },
+      { "h2": "Stiliai dviem" },
+      { "ul": [
+        "**Kiss Collision:** dvi rainelės susiliečia kraštais.",
+        "**Collision Infinity:** dvi rainelės persidengia lyg begalybės ženklas.",
+        "**Clean Duo:** dvi rainelės, sujungtos plonu aukso siūlu.",
+        "**Radiance Duo:** kiekviena rainelė skleidžia savo spalvos spindulius, ir jie susitinka viduryje.",
+        "**Nebula Duo, Supernova Duo ir Galaxy Duo:** tos pačios rainelės tarp ūkų, žvaigždžių dulkių ar galaktikos vijų."
+      ] },
+      { "img": "couple-iris-art-radiance", "w": 900, "h": 600, "alt": "Stilius Radiance Duo: pilka ir gintaro spalvos rainelės, tarp jų susitinka šviesos spinduliai" },
+      { "h2": "Nebūtina būti vienoje vietoje" },
+      { "p": "Jei gyvenate atskirai, antroji pusė gali nusifotografuoti pati ir atsiųsti nuotrauką Jums, o Jūs įkelsite abi. Paprašykite originalaus failo el. paštu arba kaip dokumento: daug žinučių programėlių nuotraukas sumažina, ir pirmiausia dingsta smulkus rainelės raštas. Kad nuotrauka iš karto būtų ryški, padės [šie žingsniai](/kaip-nufotografuoti-akies-rainele)." },
+      { "h2": "Ruda ir mėlyna kartu" },
+      { "p": "Skirtingos spalvos dera: kiekviena rainelė išlaiko savąją, o kontrastas ir kuria paveikslą. Rudoms akims lemputės reikia labiausiai, nes prieblandoje jos atrodo beveik juodos. Apšviestos jos atskleidžia vario ir gintaro atspalvius." },
+      { "img": "couple-iris-art-infinity", "w": 900, "h": 600, "alt": "Stilius Collision Infinity: melsvai žalia ir gelsvai žalia rainelės persidengia lyg begalybės ženklas" },
+      { "h2": "Ant sienos" },
+      { "p": "Užsakote skaitmeninį failą. Jį galite nunešti į bet kurią spaustuvę arba, kai kūrinys bus paruoštas, savo užsakymo puslapyje užsisakyti spaudinį iš mūsų: po akriliniu stiklu, ant blizgaus metalo, ant drobės ar kaip plakatą. Jei dovana skirta konkrečiai dienai, pavyzdžiui, metinėms ar Valentino dienai, palikite laiko spausdinimui ir pristatymui." },
+      { "h2": "O jei su vaikais?" },
+      { "p": "Viename kūrinyje telpa iki {max} akių, kiekviena papildoma akis kainuoja {further}. Jei norite nustebinti, paskaitykite, [kaip akies paveikslą padovanoti](/akies-paveikslas-dovana)." }
+    ],
+    "cta": { "h": "Pamatykite savo akis kartu", "p": "Pradėkite nuo vienos akies ir pridėkite antrą. Peržiūra nemokama.", "b": "Sukurti nemokamą peržiūrą" }
+  },
+  {
+    "key": "gift", "lang": "lt", "slug": "akies-paveikslas-dovana", "updated": "2027-01-01",
+    "title": "Akies rainelės paveikslas dovanų: kaip padovanoti | SnapEyes",
+    "description": "Du būdai padovanoti akies paveikslą: kuponas el. paštu arba kartu padaryta nuotrauka. Kiek kainuoja, kiek užtrunka ir ką žmogus gauna.",
+    "h1": "Akies paveikslas dovanų: artimo žmogaus rainelė kaip kūrinys",
+    "lead": "Padovanoti galite dviem būdais. Nupirkite dovanų kuponą, ir žmogus savo akį nusifotografuos pats, kai jam bus patogu. Arba nufotografuokite akį kartu ir padovanokite jau sukurtą paveikslą. Kuponas ateina el. paštu, todėl tinka ir paskutinę dieną.",
+    "blocks": [
+      { "img": "iris-photo-gift-acrylic-block", "w": 1000, "h": 750, "alt": "Akrilo blokas su rainelės kūriniu ant stalo, šalia knygų ir augalo" },
+      { "h2": "Pirmas būdas: dovanų kuponas" },
+      { "p": "Pasirenkate sumą nuo {giftMin} iki {giftMax} ir el. paštu gaunate kodą su kortele, kurią galite atsispausdinti. Apdovanotas žmogus telefone atsidaro mūsų puslapį, nusifotografuoja akį, pasirenka stilių ir įveda kodą. Kuponas galioja 12 mėnesių, jį galima naudoti ir kūriniams, ir spaudiniams. [Pasirinkti dovanų kuponą](/gift?lang=lt)." },
+      { "h2": "Antras būdas: fotografuojate kartu" },
+      { "p": "Paslapties čia neišlaikysite: kamera turi būti 10-15 cm nuo atmerktos akies. Įprastas portretas netiks, nes rainelė jame per maža. Užtat pats fotografavimas tampa dovanos dalimi, ir daugelis savo rainelę taip arti pamato pirmą kartą. [Kaip nufotografuoti](/kaip-nufotografuoti-akies-rainele)." },
+      { "h2": "Ką žmogus gaus" },
+      { "ul": [
+        "Didelį skaitmeninį failą be vandens ženklo, sukurtą iš jo paties nuotraukos.",
+        "12 mėnesių jam atsisiųsti: telefono ekranui ar spausdinimui.",
+        "Jei norėsite, ir spaudinį: kai kūrinys bus paruoštas, jį galima užsisakyti užsakymo puslapyje po akriliniu stiklu, ant blizgaus metalo, ant drobės, kaip plakatą arba akrilo bloką."
+      ] },
+      { "img": "iris-photo-gift-metal-print", "w": 1000, "h": 750, "alt": "Rainelės kūrinys ant blizgaus metalo, pakabintas ant šviesios sienos" },
+      { "h2": "Kiek kainuoja" },
+      { "table": { "head": ["Skaitmeninis failas", "Kaina"], "rows": [
+        ["Viena akis juodame fone", "{black}"], ["Viena akis meniniu stiliumi", "{art}"], ["Dvi akys, pavyzdžiui, porai", "{two}"], ["Kiekviena papildoma akis, iki {max}", "{further}"]
+      ] } },
+      { "small": "Kainos eurais ir galutinės, PVM netaikomas. Spaudinys užsakomas ir apmokamas atskirai." },
+      { "h2": "Kiek laiko prireiks" },
+      { "p": "Peržiūra užtrunka 1-3 minutes, o sumokėjus failas paprastai paruošiamas per kelias minutes. Spaudinys gaminamas pagal užsakymą ir siunčiamas, todėl juo pasirūpinkite iš anksto. Jei šventė jau čia pat, dovanokite kuponą arba failą, o spaudinį vėliau išsirinkite kartu." },
+      { "h2": "Kam tinka" },
+      { "p": "Antrajai pusei, nes į tą akį niekas nežiūri dažniau už Jus. Tėvams, kai viename paveiksle yra visos šeimos akys. Žmogui, kuris jau viską turi. Jei dovana dviem, žiūrėkite [akių paveikslą porai](/akiu-paveikslas-porai)." },
+      { "h2": "Pirmiausia išbandykite patys" },
+      { "p": "Jei abejojate, nufotografuokite savo akį. Peržiūra nemokama, ir tiksliai žinosite, ką dovanojate." }
+    ],
+    "cta": { "h": "Dovanokite kuponą arba pirma išbandykite", "p": "Kuponas ateina el. paštu. Peržiūra nemokama.", "b": "Sukurti nemokamą peržiūrą", "gift": "Pasirinkti dovanų kuponą" }
+  }
+]

@@ -940,6 +940,15 @@ export async function checkTexts(load, root) {
     }
   } catch { out.push('src/notfound/notfound.json not found or not JSON (the 404 page is made from it)'); }
 
+  // the advice pages (src/guides/guides.json, scripts/lib/guides.mjs): linted like any string of the site, and no price of their own
+  try {
+    const { guideTexts, readGuides } = await import('./lib/guides.mjs');
+    for (const g of readGuides(root)) for (const [at, s] of guideTexts(g)) {
+      lint(`guides.json ${at}`, s.replace(/\*\*/g, ''), g.lang, out);
+      if (/€\s?\d|\d\s?€|\d[.,]\d\d\b/.test(s)) out.push(`src/guides/guides.json ${at}: a price of its own (use a token, scripts/lib/guides.mjs): ${s.slice(0, 120)}`);
+    }
+  } catch (e) { out.push(`src/guides/guides.json could not be checked: ${e instanceof Error ? e.message : e}`); }
+
   // the head of index.html (search and share copy: English only): the same claims, the same dashes
   try {
     const html = readFileSync(join(root, 'index.html'), 'utf8');

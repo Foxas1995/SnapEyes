@@ -12,11 +12,15 @@
 //      edition of the language the link asks for, whose html lang, title, description, canonical, hreflang, og:url, og:locale (and its three alternates), og:title,
 //      og:description, og:image (+ width, height, alt) and twitter tags are the ones the page's own copy (src/landing/copy/<lang>.json meta), src/shared/lang.ts and
 //      src/landing/shell/share.json give, with exactly one canonical, the page's own address (English at /, the others at /?lang=xx);
-//   3. the four editions differ in their head and in nothing else (the body is byte for byte the same), so the language is one thing and the page another;
+//   3. the body of an edition (2027-01-01, for the robots that do not run scripts): its first screen is in its OWN language, the other eight are data blocks
+//      (<script type="text/html">, which no reader takes for text), and under it stands the whole page as plain text in that language (#static: one h1 on the page,
+//      every question of the copy, the prices of the ladder), with the product's data (schema.org) naming the same prices. The first screens of a language are
+//      byte for byte the same in every edition, and nothing but the language's words differs between the editions;
 //   4. the share pictures: the English card and one per language, 1200 x 630, JPEG, under 150 kB each, and every one of them different; the words of the three
 //      made ones are what scripts/make_og_cards.py draws from the copy (it is run with --check when Python and Pillow are there);
 //   5. /try (one file for every language) has its share tags, with an absolute https://snapeyes.com picture that is a file of the build;
 //   6. the source index.html still says what the share.json says in English (the alt text), so the English edition and the template cannot drift.
+// With --browser also: every line of the plain text (#static) is a line of the live page with ordering open and prints on sale, so a robot is told what a visitor is shown.
 // With --browser, in real Chrome (the page's script runs): every edition keeps its own head once the script has run and the first screen has been taken over
 // (a visitor who runs the script is not worse off than a crawler), and a switch of the language on the page changes title, canonical and og:url to the new one.
 import { spawnSync } from 'node:child_process';
@@ -25,8 +29,9 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runnerImport } from 'vite';
 import { launch, sleep } from './lib/cdp.mjs';
-import { LANDING_DIR, SITE_ORIGIN, landingFile, readHead } from './lib/langheads.mjs';
+import { LANDING_DIR, SITE_ORIGIN, landingFile, readHead, shellsOf } from './lib/langheads.mjs';
 import { serve } from './lib/static.mjs';
+import { checkoutAnswer } from './lib/stubapi.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -113,7 +118,17 @@ const LINKS = [
   ['/?lang=es', 'en'], ['/?lang=DE', 'en'], ['/?utm_source=facebook&fbclid=abc', 'en'], ['/?utm_source=x&lang=lt', 'lt'],
 ];
 
-const site = await serve(dist, { vercelFile });
+// the API the live page asks (only in the comparison of the plain text with it): a shop that takes orders and sells prints, as the site does
+let api = false;
+const handler = (req, res) => {
+  const path = (req.url || '/').split('?')[0];
+  if (!path.startsWith('/api/')) return false;
+  if (!api) return false;
+  const answer = path === '/api/checkout' ? checkoutAnswer(ROOT, { open: true, prints: true }) : path === '/api/health' ? { ok: true, stripe: true, stripe_live: true, email: true } : { ok: true };
+  res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(answer));
+  return true;
+};
+const site = await serve(dist, { vercelFile, handler });
 const origin = `http://127.0.0.1:${site.port}`;
 const bodies = {};
 const fetched = {};
@@ -146,10 +161,45 @@ try {
     if (r.status === 200) fail(`${direct}: answered 200 (there is no index.html in the build; on Vercel it is a 308 to /)`);
   }
 
-  // ------------------------------------------------------------------------------------------ 3. the editions differ in their head and nothing else
+  // ------------------------------------------------------------------------------------------ 3. the editions: each in its own language, and otherwise the same page
+  const decode = (s) => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, '\u00a0').replace(/&amp;/g, '&');
+  const STATIC = /<div id="static">([\s\S]*?)<\/div><!-- static end -->/;
+  const firstScreens = {};
+  const skeletons = {};
+  for (const l of LANGS) {
+    const html = fetched[link(l)];
+    if (!html) continue;
+    let sh;
+    try { sh = shellsOf(html); } catch (e) { fail(`${l}: ${e instanceof Error ? e.message : e}`); continue; }
+    if (sh.own !== l) fail(`${l}: the first screen in the page is the ${sh.own} one (a robot without scripts reads another language)`);
+    if (Object.keys(sh.screens).sort().join() !== [...LANGS].sort().join()) fail(`${l}: first screens in ${Object.keys(sh.screens).join(', ')}, expected all ${LANGS.length} languages`);
+    for (const [x, m] of Object.entries(sh.screens)) {
+      if (firstScreens[x] === undefined) firstScreens[x] = m;
+      else if (firstScreens[x] !== m) fail(`${l}: its ${x} first screen is not the one of the other editions`);
+    }
+    const text = STATIC.exec(html)?.[1];
+    if (!text) { fail(`${l}: the page has no plain text (#static)`); continue; }
+    const copy = readJson(`src/landing/copy/${l}.json`);
+    const words = decode(text.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+    for (const [what, s] of [['the steps', copy.how.title], ['the price title', copy.pricing.title], ['the privacy title', copy.trust.privacyTitle], ['the last call', copy.final.title], ...copy.faq.items.map((q) => [`the question ${q.id}`, q.qOpen || q.q])]) {
+      if (!s.includes('{') && !words.includes(s.replace(/\s+/g, ' '))) fail(`${l}: ${what} is missing from the plain text ("${s.slice(0, 60)}")`);
+    }
+    if (/\{\w+\}/.test(words)) fail(`${l}: an unfilled figure in the plain text: ${/.{0,30}\{\w+\}.{0,20}/.exec(words)[0]}`);
+    if ((html.replace(/<script[\s\S]*?<\/script>/g, '').match(/<h1[\s>]/g) || []).length !== 1) fail(`${l}: a reader without scripts does not find exactly one h1`);
+    const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    for (const t of ['Organization', 'WebSite', 'Product']) if (ld.filter((d) => d['@type'] === t).length !== 1) fail(`${l}: ${ld.filter((d) => d['@type'] === t).length} ${t} data blocks, expected one`);
+    const product = ld.find((d) => d['@type'] === 'Product');
+    if (product) {
+      if (/"(?:aggregateRating|review|reviews|ratingValue)"/.test(JSON.stringify(product))) fail(`${l}: the product data name a rating or a review`);
+      for (const o of product.offers.offers) if (!words.replace(/\u00a0| /g, '').includes(Number(o.price).toFixed(2)) && !words.includes(Number(o.price).toFixed(2).replace('.', ','))) fail(`${l}: the product data's ${o.price} is not a price of the page`);
+      if (product.offers.offers.some((o) => o.url !== expected(l).canonical)) fail(`${l}: the product data's address is not the page's`);
+    }
+    // the rest of the body, without the words: the same in every edition
+    skeletons[l] = bodies[l].replace(STATIC, '').replace(/<div id="shell"[\s\S]*?<\/div><!-- shell end -->/, '').replace(/<script type="text\/html" id="tpl-[a-z]{2}">[\s\S]*?<\/script>/g, '').replace(/\s+/g, ' ');
+  }
   for (const a of LANGS) for (const b of LANGS) {
     if (a >= b || !bodies[a] || !bodies[b]) continue;
-    if (bodies[a] !== bodies[b]) fail(`the body of the ${a} and the ${b} edition differ (only the head may)`);
+    if (skeletons[a] !== skeletons[b]) fail(`the ${a} and the ${b} edition differ in more than their words`);
     const ha = readHead(fetched[link(a)] ?? ''), hb = readHead(fetched[link(b)] ?? '');
     for (const k of ['title', 'description', 'ogTitle', 'ogDescription', 'ogUrl', 'canonical', 'ogImage', 'ogImageAlt', 'ogLocale', 'twitterTitle', 'htmlLang']) {
       if (ha[k] && ha[k] === hb[k]) fail(`the ${a} and the ${b} edition have the same ${k}: ${JSON.stringify(ha[k]).slice(0, 80)}`);
@@ -190,6 +240,56 @@ try {
   if (/<link rel="canonical"/.test(src)) fail('index.html (the template) has a static canonical: the build writes one per edition');
   const alt = /<meta property="og:image:alt" content="([^"]*)"/.exec(src)?.[1];
   if (alt !== share.en.alt) fail(`index.html's og:image:alt (${alt}) is not share.json's English alt text (${share.en.alt})`);
+
+  // ------------------------------------------------------------------------------------------ the plain text against the live page (--browser)
+  if (args.includes('--browser') && !problems.length) {
+    api = true;
+    const chrome = await launch();
+    // the words of an element, every text node on its own and without its spaces (the live page breaks lines and spaces words its own way)
+    const NODES = `((root, skip) => { const out = []; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement; if (e.closest('script,style,noscript' + skip)) continue; const t = n.data.replace(/\\s+/g, ''); if (t) out.push(t); } return out; })`;
+    try {
+      const wipe = await chrome.page({ width: 400, height: 300 });
+      await wipe.goto(`${origin}/imprint?lang=en`);
+      await wipe.loaded();
+      await wipe.send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' }).catch(() => undefined);
+      await wipe.close();
+      await Promise.all([LANGS.slice(0, 3), LANGS.slice(3, 6), LANGS.slice(6)].map(async (part) => {
+        for (const l of part) {
+          // what a reader without scripts has: the served page parsed in an empty document
+          const page = await chrome.page({ width: 1280, height: 900, reduceMotion: true });
+          await page.goto(origin + link(l));
+          await page.loaded();
+          // the sections under the first screen come in later chunks: wait for the words of the questions and of the footer, not for their places
+          for (let i = 0; i < 300; i++) {
+            if (await page.eval("!document.getElementById('shell') && (document.getElementById('faq')?.textContent.length ?? 0) > 1500 && (document.getElementById('pricing')?.textContent.length ?? 0) > 400 && !!document.getElementById('ftrNav')")) break;
+            await sleep(100);
+          }
+          await sleep(500);
+          if (await page.eval("!!document.querySelector('#static, [id^=tpl-]')")) fail(`live ${l}: the plain text or a first screen in another language is still in the page after the live page took over`);
+          const said = JSON.parse(await page.eval(`fetch(${JSON.stringify(link(l))}).then((r) => r.text()).then((h) => { const d = new DOMParser().parseFromString(h, 'text/html'); const s = d.getElementById('static'); s.querySelectorAll('nav').forEach((n) => n.remove()); return JSON.stringify(${NODES}(s, '')); })`));
+          // the live page: its text with each group of styles opened in turn
+          // (the description of a style is its picture's alt text), as one string without spaces
+          let live = '';
+          const take = async () => { live += `\n${JSON.parse(await page.eval(`JSON.stringify([${NODES}(document.body, '').join(''), ...[...document.images].map((i) => i.alt.replace(/\\s+/g, ''))])`)).join('\n')}`; };
+          await take();
+          const tabs = await page.eval("document.querySelectorAll('#styles [role=tab]').length");
+          for (let i = 0; i < tabs; i++) {
+            await page.eval(`document.querySelectorAll('#styles [role=tab]')[${i}].click()`);
+            await sleep(450);
+            await take();
+          }
+          const missing = said.filter((t) => !live.includes(t));
+          if (missing.length) fail(`live ${l}: html lang ${await page.eval('document.documentElement.lang')}, address ${await page.eval('location.search')}, ${live.length} letters`);
+          if (missing.length) fail(`live ${l}: ${missing.length} of ${said.length} lines of the plain text are not on the live page: ${missing.slice(0, 6).map((t) => t.slice(0, 70)).join(' | ')}`);
+          else console.log(`  live ${l}: all ${said.length} lines of the plain text are on the live page (${tabs} groups of styles opened)`);
+          await page.close();
+        }
+      }));
+    } finally {
+      await chrome.close();
+      api = false;
+    }
+  }
 
   // ------------------------------------------------------------------------------------------ the page's own script (--browser)
   if (args.includes('--browser') && !problems.length) {

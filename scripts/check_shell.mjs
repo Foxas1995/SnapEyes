@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { runnerImport } from 'vite';
 import { launch, sleep } from './lib/cdp.mjs';
-import { landingFile } from './lib/langheads.mjs';
+import { landingFile, shellsOf } from './lib/langheads.mjs';
 import { serve } from './lib/static.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -208,17 +208,12 @@ async function browser(dist, shotsDir) {
   const LANGS = ['en', 'de', 'lt', 'hu', 'hr', 'fi', 'et', 'lv', 'fr'];
   const COPY = Object.fromEntries(LANGS.map((l) => [l, JSON.parse(readFileSync(join(ROOT, `src/landing/copy/${l}.json`), 'utf8'))]));
   try {
-    // static HTML facts (what a crawler or a script-less visitor gets): the English shell, and a template per other language
-    const shellHtml = html.slice(html.indexOf('<div id="shell"'), html.indexOf('<div id="root">'));
+    // static HTML facts (what a crawler or a script-less visitor gets): the edition's own shell, and a data block per other language
+    const { screens: parts } = shellsOf(html);
     const decode = (s) => s.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
     const pre = /<link rel="preload" as="image"[^>]*imagesrcset="([^"]+)"[^>]*imagesizes="([^"]+)"/.exec(html.slice(0, html.indexOf('<body')));
     if (!pre) note('head: no preload of the LCP picture');
-    const parts = { en: shellHtml.slice(0, shellHtml.indexOf('<template')) };
-    for (const l of LANGS) if (l !== 'en') {
-      const a = shellHtml.indexOf(`<template id="tpl-${l}">`);
-      parts[l] = a < 0 ? '' : shellHtml.slice(a, shellHtml.indexOf('</template>', a));
-      if (a < 0) note(`static HTML: the ${l} first screen (template tpl-${l}) is missing`);
-    }
+    for (const l of LANGS) if (!parts[l]) { note(`static HTML: the ${l} first screen (tpl-${l}) is missing`); parts[l] = ''; }
     for (const l of LANGS) {
       const copy = COPY[l];
       const f = (s) => s.replace(/\{(\w+)\}/g, (w, k) => copy.facts[k] ?? w);
@@ -266,11 +261,11 @@ async function browser(dist, shotsDir) {
         await b.eval(HIDE_PRICE);
         const liveM = JSON.parse(await b.eval(MEASURE));
         const livePng = await b.shot();
-        const templates = await b.eval("document.querySelectorAll('template[id^=\"tpl-\"]').length");
+        const templates = await b.eval("document.querySelectorAll('[id^=\"tpl-\"], #static').length");
         await b.close();
         if (!shellM.shell) note(`${tag}: the shell is not on screen before React`);
         if (liveM.shell) note(`${tag}: the shell is still on screen after React took over`);
-        if (templates) note(`${tag}: ${templates} language templates are still in the page after the handoff`);
+        if (templates) note(`${tag}: ${templates} first screens of other languages (or the plain text) are still in the page after the handoff`);
         if (liveM.ids.length) note(`${tag}: ids used twice in the live page: ${liveM.ids.join(', ')}`);
         if (shellM.ids.length) note(`${tag}: ids used twice in the shell page: ${shellM.ids.join(', ')}`);
         if (shellM.bar !== liveM.bar) note(`${tag}: --bar-h is ${shellM.bar} in the shell and ${liveM.bar} in the live page`);
