@@ -11,6 +11,7 @@ import type { ServerPrints } from '../shared/prints';
 import type { PrintOfferReply } from './printAddon';
 import { withCamp } from '../shared/counter';
 import { metaIds } from '../shared/metaPixel';
+import { ownHead } from '../shared/own';
 
 export interface ApiReply<T> {
   ok: boolean;          // HTTP 2xx and the body did not say ok: false
@@ -33,7 +34,7 @@ export async function callApi<T>(path: string, opts: { body?: Record<string, unk
     const post = opts.body !== undefined;
     const r = await fetch(path, {
       method: post ? 'POST' : 'GET',
-      headers: post ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
+      headers: post ? { 'Content-Type': 'application/json', Accept: 'application/json', ...(opts.body && 'lead' in opts.body ? ownHead() : {}) } : { Accept: 'application/json' },
       body: post ? JSON.stringify(/^[/]api[/](checkout|compose)([?]|$)/.test(path)
         ? { ...withCamp(opts.body as Record<string, unknown>), ...(/^[/]api[/]checkout([?]|$)/.test(path) ? metaIds() : {}) } : opts.body) : undefined,
       cache: 'no-store',

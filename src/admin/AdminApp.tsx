@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { adminCall, dropKey, KEY_RE, loadKey, saveKey } from './api';
+import { saveOwn } from '../shared/own';
 import type { Me, Reply } from './api';
 import { explain, fmtDate } from './format';
 import { BTN, GOLD, INPUT, MUTED, Notice, Spinner } from './ui';
@@ -64,7 +65,7 @@ const Login: React.FC<{ onIn: (key: string, me: Me) => void; message: string }> 
     setBusy(true); setErr('');
     const r = await adminCall<Me>('me', {}, k, 20_000);
     setBusy(false);
-    if (r.ok && r.data) { saveKey(k); onIn(k, r.data); } else setErr(explain(r));
+    if (r.ok && r.data) { saveKey(k); saveOwn(r.data.own); onIn(k, r.data); } else setErr(explain(r));
   };
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-10">
@@ -114,7 +115,7 @@ export const AdminApp: React.FC = () => {
     adminCall<Me>('me', {}, key, 20_000).then((r) => {
       if (!live) return;
       setChecking(false);
-      if (r.ok && r.data) setMe(r.data);
+      if (r.ok && r.data) { saveOwn(r.data.own); setMe(r.data); }      // this device's own previews are not counted (src/shared/own.ts)
       // only a key the server refuses as such is forgotten; a 429 (wait), a refusal by the platform or a server
       // that is not set up keeps it, so the owner can simply try again
       else if (r.status === 403 && r.reason === 'admin_denied') logout(explain(r));

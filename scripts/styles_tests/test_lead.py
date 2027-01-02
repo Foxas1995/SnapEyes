@@ -256,6 +256,12 @@ for i in range(LD.TAG_DAY_MAX + 1):
     got.append(start(f"diena{i}@example.com")[0])
 check("... and after TAG_DAY_MAX starts in a day, counted in storage by a keyed hash of the connection that is not its address", got == [200] * LD.TAG_DAY_MAX + [429]
       and not any(IP[0] in f for f in files()), got)
+# 2027-01-02: a device of the owner (previewcap.mint_own) is not counted and not held back, on the very connection that has just used up its day
+n_cap = len(files(f"leads/cap/{pay.day()}"))
+got = [post("/api/checkout", {"lead": {"do": "start", "kind": "result", "email": f"savas{i}@example.com"}, "lang": "lt", "market": "lt"}, **{"X-Snapeyes-Own": v})[0]
+       for i, v in enumerate([LD.previewcap.mint_own(), LD.previewcap.mint_own(), L.mint_ticket("work"), ""])]
+check("the owner's own device still gives its address there, and leaves no mark in the day's count; another ticket, or none, does not (429)",
+      got == [200, 200, 429, 429] and len(files(f"leads/cap/{pay.day()}")) == n_cap, got)
 new_ip()
 LD._CLIENTS.clear()
 real_max, LD.DAY_MAX = LD.DAY_MAX, len(files(f"leads/cap/{pay.day()}"))

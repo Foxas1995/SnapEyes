@@ -311,7 +311,7 @@ def _start(q, ctx, now, lang):
     if len(email) > EMAIL_MAX or not pay._EMAIL.fullmatch(email):
         raise store.Answer(400, "bad_email", words(lang)["bad_email"], False)
     kind = "later" if q.get("kind") == "later" else "result"
-    if not _client_ok(ctx.get("tag"), now, "start", CLIENT_MAX) or not _day_room():
+    if not previewcap.own(L.request()) and (not _client_ok(ctx.get("tag"), now, "start", CLIENT_MAX) or not _day_room()):      # the owner's own device is not counted
         raise _too_many(lang)
     eh = mail_hash(email)
     if is_off(eh):

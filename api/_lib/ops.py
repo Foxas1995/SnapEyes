@@ -63,6 +63,7 @@ from . import counter as CN
 from . import traffic as TR
 from . import ads as AD
 from . import feedback as FBK
+from . import previewcap as PCAP
 from .styles import steps as SP
 
 ADMIN_TTL_MAX = 90 * 86400   # a key may live this long at most (scripts/mint_admin.py mints 1 to 90 days)
@@ -545,7 +546,7 @@ def _slim(agg):
 # ----------------------------------------------------------------------------- read-only actions
 def a_me(body, who):
     return {"ok": True, "kind": who["kind"], "expires_at": who["exp"], "storage": store.configured(),
-            "now": int(time.time())}
+            "now": int(time.time()), "own": PCAP.mint_own()}      # own: the pass that lifts the day's counts of previews and letters for this device (previewcap.py)
 
 
 def a_summary(body, who):

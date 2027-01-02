@@ -768,7 +768,9 @@ async function checkGuide() {
 // The print chosen together with the artwork (2027-01-02, the owner: the choice of a file, a canvas or a metal print on the buy card): the rows, the words and sizes of the prints
 // (prints-*.js, until now the order page's only) and the picture of a print, which /try and /order now share, moved the base of /try by +11,102 B JS (227,185 to 238,287 B) and of both
 // pages by +13 B CSS (14,803 to 14,816 B), measured on a3d2e26 against the tree with it (/order +587 B JS, left in the budget). A product, not motion.
-const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852 + 9372 + 365 + 584 + 628 + 11102, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 + 13 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707 + 5510, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 + 13 } };
+// The pass of the owner's own devices (2027-01-02, src/shared/own.ts) moved the base of /try by +489 B JS (227,185 to 227,674 B), measured on a3d2e26 against the tree with it
+// (/order +389 B JS, left in the budget; the CSS did not move). Not motion.
+const BEFORE = { try: { js: 152765 + 1961 + 4483 + 1144 + 1108 - 1373 - 3730 + 8838 + 5366 + 3068 + 29190 - 5390 + 632 + 1970 + 1077 + 637 + 1167 + 711 + 1138 + 3478 + 2527 + 608 + 852 + 9372 + 365 + 584 + 628 + 11102 + 489, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 + 13 }, order: { js: 108723 + 414 + 110 + 3953 + 4052 + 794 + 13127 + 7903 + 483 + 2024 + 709 + 117 + 1707 + 5510, css: 10975 + 245 + 494 + 261 + 74 + 135 + 94 + 36 + 197 + 66 + 4 + 35 + 71 + 64 + 8 + 13 } };
 function firstLoad(page) {
   const html = readFileSync(join(dist, page), 'utf8');
   const seen = new Map();

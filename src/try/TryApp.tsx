@@ -54,6 +54,7 @@ import { NO_SAVE } from './noSave';
 import { GatedResult, LaterLine, MailCard, ReturnNote, useLead } from './MailGate';
 import { type Opened, eyeOf, noteLeads } from './lead';
 import { mailWords } from './mailCopy';
+import { OWN_TAKEN, ownHead } from '../shared/own';
 import { parseReveal } from '../reveal/revealMath';
 import { type Cap, type LiveFail, BURST, LIVE_DONE_MS, VIDEO, autoOn, camMode, liveSupported } from './livecam/logic';
 import { openAudio } from './livecam/sound';
@@ -176,7 +177,7 @@ async function post<R>(path: string, body: Record<string, unknown>, answerNotOk 
   try {
     const pending = fetch(path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...ownHead() },
       // visit: this tab's random visit (src/shared/visit.ts), so that the server's kept copies of its photo step lie together (api/_lib/keep.py)
       body: JSON.stringify(withCamp({ lang: T.lang, market: currentMarket(), visit: VISIT, ...body })),
     });
@@ -1223,6 +1224,7 @@ export const TryApp: React.FC = () => {
           onChange={(e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; if (fs.length) onFiles(fs); }} />
 
         {step === 'capture' && lead.back && <ReturnNote state={lead.back} />}
+        {step === 'capture' && OWN_TAKEN && <p role="status" data-testid="own-note" className="mb-4 text-sm text-emerald-300 text-center">Šiame įrenginyje peržiūros neribojamos.</p>}
         {step === 'capture' && lead.back !== 'opening' && (
           <section className={`flex flex-col gap-5${stepped ? ' fx-step' : ''}`}>
             {adding ? (

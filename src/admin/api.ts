@@ -84,7 +84,7 @@ export interface Health {
   deglare_model?: boolean; sr_model?: boolean;
 }
 
-export interface Me { kind: string; expires_at: number; storage: boolean; now: number }
+export interface Me { kind: string; expires_at: number; storage: boolean; now: number; own?: unknown }      // own: the pass of the owner's own devices (src/shared/own.ts)
 
 export interface Prices { vision: number; image_1k: number; image_4k: number }
 

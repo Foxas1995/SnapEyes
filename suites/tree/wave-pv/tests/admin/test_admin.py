@@ -264,6 +264,13 @@ if section("auth"):
     r = adm("me")
     check("a valid key logs in (200, kind admin-v1)", r.status_code == 200 and r.json().get("kind") == "admin-v1", r.text[:200])
     check("me says when the key expires", abs(r.json().get("expires_at", 0) - (time.time() + 30 * 86400)) < 60)
+    own = adm("me").json().get("own")
+    from _lib import previewcap as _PC
+    class _Own:
+        headers = {"x-snapeyes-own": own}
+    check("me gives the signed-in device the pass that lifts the day's counts of previews and letters for it, and that pass is no admin key",
+          _PC.own(_Own()) and adm("me", key=own).status_code == 403, type(own))
+    reset_limits()
     r = adm("me", key=False)
     check("no Authorization header: 403 admin_denied", r.status_code == 403 and r.json().get("reason") == "admin_denied", r.text[:200])
     bad = KEY[:-1] + ("0" if KEY[-1] != "0" else "1")

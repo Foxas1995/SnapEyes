@@ -479,8 +479,8 @@ PCAP = H.MODS["enhance"].PC
 os.environ.update({"SNAPEYES_PREVIEW_DAY": "2", "CRON_SECRET": "c" * 40})
 
 
-def post_from(path, body, ip):
-    r = requests.post(BASE + path, data=json.dumps(body), headers={"Content-Type": "application/json", "x-real-ip": ip}, timeout=180)
+def post_from(path, body, ip, **more):
+    r = requests.post(BASE + path, data=json.dumps(body), headers={"Content-Type": "application/json", "x-real-ip": ip, **more}, timeout=180)
     try:
         return r.status_code, r.json()
     except ValueError:
@@ -527,6 +527,17 @@ class _Req:
 check("G4 the tag is the address and the day keyed: another day gives the same address another tag",
       PCAP.tag(_Req()) in {n[:12] for n in names} and PCAP.tag(_Req(), now=time.time() + 86400) != PCAP.tag(_Req()),
       (PCAP.tag(_Req()), names))
+# 2027-01-02: a device of the owner sends a signed pass (X-Snapeyes-Own): from a connection that has had its ceiling it still makes its preview, and no marker is left
+good_own, n_own = PCAP.mint_own(), len(files_under(TODAY))
+own_ok = [post_from("/api/enhance", enh(), ONE, **{"X-Snapeyes-Own": good_own}) for _ in range(3)]
+c_an, j_an = post_from("/api/analyze", {"image": "", "lang": "lt"}, ONE, **{"X-Snapeyes-Own": good_own})
+check("G9 the owner's pass: three more previews from the refused connection, each 200, none counted, and the reply names no number left; /api/analyze does not refuse it either",
+      [x[0] for x in own_ok] == [200] * 3 and all("previews" not in x[1] or x[1]["previews"] is None for x in own_ok) and len(files_under(TODAY)) == n_own
+      and c_an != 429 and j_an.get("reason") != "preview_limit", ([x[0] for x in own_ok], [x[1].get("previews") for x in own_ok], c_an, j_an))
+bad_own = {"another kind of ticket": L.mint_ticket("work"), "a changed signature": good_own[:-1] + ("0" if good_own[-1] != "0" else "1"), "an old one": L.mint_ticket(PCAP.OWN_KIND, -5), "empty": "", "no ticket": "own1"}
+got_own = {k: post_from("/api/enhance", enh(), ONE, **{"X-Snapeyes-Own": v})[0] for k, v in bad_own.items()}
+check("G10 a pass that is another ticket, changed, expired or empty lifts nothing (429), and a pass is no work ticket: without one /api/enhance still refuses",
+      all(v == 429 for v in got_own.values()) and not L.check_ticket(good_own) and not L.check_ticket(good_own, "admin-v1"), got_own)
 os.environ["SNAPEYES_PREVIEW_DAY"] = "0"
 c0, _ = post_from("/api/enhance", enh(), ONE)
 os.environ["SNAPEYES_PREVIEW_DAY"] = "2"

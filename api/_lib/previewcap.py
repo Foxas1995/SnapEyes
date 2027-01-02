@@ -9,7 +9,11 @@ daily clean-up deletes the days older than two (events.purge_old), as the privac
 
 It counts only where that clean-up runs (events.retention_ok: CRON_SECRET is set) and storage is configured; elsewhere nothing is stored and
 nothing is refused. SNAPEYES_PREVIEW_DAY sets the ceiling (0 turns it off); unset it is DAY_MAX on Vercel and off on a developer's machine and in
-the suites, which set it themselves where they test it. A storage error lets the preview through: the page must not stop on our bookkeeping."""
+the suites, which set it themselves where they test it. A storage error lets the preview through: the page must not stop on our bookkeeping.
+
+The owner's own devices are not counted and not refused (2027-01-02, the owner: "make it so that my connection is not blocked"). Not by address, which changes
+between his home and his phone: such a device sends a pass signed with the ticket secret (header X-Snapeyes-Own, src/shared/own.ts), which it got from the
+admin page after a sign-in (ops.a_me) or from a link made for it. The pass lifts the day's counts per connection and nothing else."""
 import os, time, hmac, hashlib, secrets
 from . import iris as L
 from . import store
@@ -18,6 +22,9 @@ from . import events as E
 TOP = "ops/previewcap"
 DAY_MAX = 8
 KEEP_DAYS = 2
+OWN_HEADER = "x-snapeyes-own"
+OWN_KIND = "own1"            # raise the number to end every pass given out
+OWN_TTL = 400 * 86400
 
 
 def ceiling():
@@ -64,11 +71,22 @@ class Tag(str):
     used = None
 
 
+def mint_own():
+    """A pass for a device of the owner."""
+    return L.mint_ticket(OWN_KIND, OWN_TTL)
+
+
+def own(req):
+    """Does this request come from a device of the owner (a good pass in its header)?"""
+    h = getattr(req, "headers", None)
+    return h is not None and L.check_ticket(str(h.get(OWN_HEADER) or "").strip()[:200], OWN_KIND)
+
+
 def check():
     """Refuse (iris.PreviewLimit) the request this thread serves when its connection has had its ceiling of previews today. Returns the tag
     to mark a made preview with, or None when nothing is counted here."""
     req = L.request()
-    if req is None or not active():
+    if req is None or not active() or own(req):
         return None
     t = Tag(tag(req))
     try:
